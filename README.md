@@ -26,6 +26,11 @@ skupin, lestvice in prijave; nič se ne shranjuje. Uporablja `js/drzave.js` in `
 učiteljevega kviza (`zastave.html`) se ne dotika. Pri vpisu šumniki, velike črke in ena tipkarska
 napaka (pri imenih s 6 ali več črkami) niso pomembni; druga imena (ZDA, VB …) so v `DRUGA_IMENA`.
 
+**Napredek** (samo prijavljen učenec Brihte, `brihta_profile_v1` v localStorage): po vsakem Preveri se
+rezultat shrani v Supabase (`supabase_zastave.sql` v repozitoriju `sola`). Zastavo »zna«, ko jo dvakrat
+zapored ugane. Na začetku vidi, koliko zastav zna (skupaj in po celinah), in zastave, ki jih še vadi
+(gumb 🎯 Vadi te zastave). Krogi dajo najprej do 2 zastavi, ki jih vadi, nato nove.
+
 ## Datoteke
 
 | | |
