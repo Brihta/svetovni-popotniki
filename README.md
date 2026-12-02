@@ -18,11 +18,20 @@ zaledja ni.
 Tipkovnica med kvizom: `preslednica` časovnik, `1`–`6` skok na zastavo,
 `Enter` naprej, `Esc` zapri.
 
+## Vadba za učence (`vadba.html`)
+
+Samostojna stran za otroke (povezava z Brihta Šole › Programi in igre): 6 naključnih zastav,
+otrok ime vpiše ali izbere med 4 državami (napačne z iste celine), nato Preveri. Brez točk,
+skupin, lestvice in prijave; nič se ne shranjuje. Uporablja `js/drzave.js` in `assets/zastave/`,
+učiteljevega kviza (`zastave.html`) se ne dotika. Pri vpisu šumniki, velike črke in ena tipkarska
+napaka (pri imenih s 6 ali več črkami) niso pomembni; druga imena (ZDA, VB …) so v `DRUGA_IMENA`.
+
 ## Datoteke
 
 | | |
 |---|---|
 | `zastave.html` | stran; `index.html` samo preusmeri nanjo |
+| `vadba.html` | vadba za učence (brez točk) |
 | `css/zastave.css` | videz |
 | `js/zastave.js` | logika kviza, točkovanje, sinhronizacija |
 | `js/drzave.js` | 200 držav — koda zastave, slovensko in angleško ime, celina |

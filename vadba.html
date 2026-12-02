@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zastave sveta — vadba</title>
+<meta name="description" content="Vadba zastav za otroke: 6 naključnih zastav, vpiši ali izberi državo.">
+<meta name="theme-color" content="#fff8ef">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<!--
+  Vadba zastav za učence (povezava z Brihta Šole › Programi in igre).
+  Brez točk, skupin, lestvice in prijave; nič se ne shranjuje.
+  Podatki: js/drzave.js (DRZAVE, CELINE), zastave: assets/zastave/<k>.svg.
+  Pisave: samo sistemske (brez Google Fonts, GDPR).
+-->
+<style>
+  :root {
+    --bg: #fff8ef; --surface: #fff; --ink: #1f2340; --muted: #6b6f8a; --line: #efe6d8; --line-2: #e4d9c7;
+    --accent: #2266ff; --accent-ink: #1a4fd1; --good: #16a34a; --good-bg: #dcfce7; --bad: #e11d48; --bad-bg: #ffe4e6;
+    --sun: #ffb020; --r-lg: 20px; --r-md: 14px;
+    --shadow: 0 1px 2px rgba(31,35,64,.05), 0 10px 30px -14px rgba(31,35,64,.28);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: ui-rounded, 'SF Pro Rounded', 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    color: var(--ink); background: var(--bg) radial-gradient(rgba(31,35,64,.07) 1.2px, transparent 1.3px) 0 0 / 22px 22px;
+    font-size: 17px; line-height: 1.45; min-height: 100vh; -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 18px 16px 40px; }
+  header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  header h1 { margin: 0; font-size: clamp(1.5rem, 4vw, 2.1rem); font-weight: 900; }
+  header .domov { margin-left: auto; color: var(--muted); font-weight: 800; text-decoration: none; font-size: .95rem; }
+  header .domov:hover { color: var(--ink); }
+  button { font: inherit; cursor: pointer; }
+
+  /* ── Začetek ── */
+  .start { background: var(--surface); border-radius: 28px; box-shadow: var(--shadow); padding: 26px 22px; max-width: 680px; margin: 10px auto 0; text-align: center; }
+  .start h2 { margin: 0 0 4px; font-size: 1.5rem; }
+  .start p { margin: 0 0 18px; color: var(--muted); font-weight: 700; }
+  .izbira { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 22px; }
+  .nacin { border: 3px solid var(--line-2); background: var(--bg); border-radius: var(--r-lg); padding: 18px 12px; font-weight: 900; font-size: 1.15rem; color: var(--ink); }
+  .nacin span { display: block; font-size: 2.6rem; line-height: 1.1; margin-bottom: 6px; }
+  .nacin small { display: block; font-weight: 700; color: var(--muted); font-size: .85rem; margin-top: 4px; }
+  .nacin[aria-pressed="true"] { border-color: var(--accent); background: #eaf0ff; }
+  .celine { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 6px 0 24px; }
+  .celina { border: 2px solid var(--line-2); background: var(--surface); border-radius: 999px; padding: 6px 14px; font-weight: 800; font-size: .92rem; color: var(--ink); }
+  .celina[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .velik { border: 0; background: var(--accent); color: #fff; font-weight: 900; font-size: 1.2rem; padding: 14px 30px; border-radius: 999px; box-shadow: 0 8px 20px -8px rgba(34,102,255,.7); }
+  .velik:hover { background: var(--accent-ink); }
+  .velik:disabled { background: #c9cede; box-shadow: none; cursor: default; }
+  .tih { border: 2px solid var(--line-2); background: var(--surface); color: var(--ink); font-weight: 800; padding: 11px 20px; border-radius: 999px; }
+  .tih:hover { border-color: var(--ink); }
+
+  /* ── Igra ── */
+  .zastave { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .z { background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 14px; border: 3px solid transparent; display: flex; flex-direction: column; gap: 12px; }
+  .z .slika { aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; }
+  .z img { max-width: 100%; max-height: 100%; border-radius: 6px; box-shadow: 0 0 0 1px rgba(31,35,64,.12), 0 6px 14px -8px rgba(31,35,64,.5); }
+  .z input { width: 100%; border: 2.5px solid var(--line-2); border-radius: var(--r-md); padding: 11px 12px; font: inherit; font-weight: 800; text-align: center; background: var(--bg); color: var(--ink); }
+  .z input:focus { outline: none; border-color: var(--accent); background: #fff; }
+  .moznosti { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .moznost { border: 2.5px solid var(--line-2); background: var(--bg); border-radius: var(--r-md); padding: 9px 6px; font-weight: 800; font-size: .92rem; color: var(--ink); line-height: 1.2; min-height: 52px; }
+  .moznost:hover:not(:disabled) { border-color: var(--accent); }
+  .moznost[aria-pressed="true"] { border-color: var(--accent); background: #eaf0ff; }
+  .z.prav { border-color: var(--good); background: linear-gradient(var(--good-bg), #fff 60%); }
+  .z.narobe { border-color: var(--bad); background: linear-gradient(var(--bad-bg), #fff 60%); }
+  .z .odg { display: none; text-align: center; font-weight: 900; font-size: 1.05rem; }
+  .z.prav .odg, .z.narobe .odg { display: block; }
+  .z.prav .odg { color: var(--good); }
+  .z.narobe .odg { color: var(--bad); }
+  .z.narobe .odg small { display: block; color: var(--muted); font-weight: 700; font-size: .85rem; }
+  .moznost.pravilna { border-color: var(--good); background: var(--good-bg); }
+  .moznost.napacna { border-color: var(--bad); background: var(--bad-bg); text-decoration: line-through; }
+  .moznost:disabled, .z input:disabled { cursor: default; opacity: 1; }
+  .noga { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+  .sporocilo { width: 100%; text-align: center; font-weight: 900; font-size: 1.3rem; margin: 0 0 4px; }
+  .sporocilo:empty { display: none; }
+  .vir { text-align: center; color: var(--muted); font-size: .78rem; margin-top: 30px; }
+  .vir a { color: inherit; }
+  [hidden] { display: none !important; }
+
+  @media (max-width: 820px) { .zastave { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+  @media (max-width: 460px) {
+    .zastave { grid-template-columns: minmax(0, 1fr); }
+    .izbira { grid-template-columns: 1fr; }
+    .z .slika { aspect-ratio: auto; height: 170px; }
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #14162b; --surface: #1f2240; --ink: #f2f3fa; --muted: #a3a7c2; --line: #2c3056; --line-2: #3a3f6b; --good-bg: #123a24; --bad-bg: #44121f; }
+    :root:not([data-theme="light"]) body { background-image: radial-gradient(rgba(255,255,255,.06) 1.2px, transparent 1.3px); }
+    :root:not([data-theme="light"]) .nacin[aria-pressed="true"], :root:not([data-theme="light"]) .moznost[aria-pressed="true"] { background: #23336b; }
+    :root:not([data-theme="light"]) .z.prav { background: linear-gradient(var(--good-bg), var(--surface) 60%); }
+    :root:not([data-theme="light"]) .z.narobe { background: linear-gradient(var(--bad-bg), var(--surface) 60%); }
+    :root:not([data-theme="light"]) .celina[aria-pressed="true"] { background: #fff; color: #14162b; border-color: #fff; }
+    :root:not([data-theme="light"]) .z input:focus { background: var(--surface); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🌍 Zastave sveta</h1>
+    <a class="domov" href="https://brihta.github.io/sola/">← Brihta</a>
+  </header>
+
+  <!-- Začetek: način in celina -->
+  <section class="start" id="start">
+    <h2>Katere države so to?</h2>
+    <p>Dobiš 6 zastav. Ugani, kateri državi pripadajo.</p>
+    <div class="izbira">
+      <button class="nacin" type="button" data-nacin="vpis" aria-pressed="false"><span>✍️</span>Vpišem<small>sam napišem ime države</small></button>
+      <button class="nacin" type="button" data-nacin="izbira" aria-pressed="true"><span>🔘</span>Izberem<small>izberem med 4 državami</small></button>
+    </div>
+    <div class="celine" id="celine" role="group" aria-label="Celina"></div>
+    <button class="velik" type="button" id="zacni">Začni ▸</button>
+  </section>
+
+  <!-- Igra -->
+  <section id="igra" hidden>
+    <div class="zastave" id="zastave"></div>
+    <div class="noga">
+      <p class="sporocilo" id="sporocilo" aria-live="polite"></p>
+      <button class="velik" type="button" id="preveri">Preveri ✔</button>
+      <button class="velik" type="button" id="nove" hidden>🔁 Novih 6 zastav</button>
+      <button class="tih" type="button" id="nazaj">Zamenjaj način</button>
+    </div>
+  </section>
+
+  <p class="vir">Zastave: <a href="https://github.com/lipis/flag-icons" target="_blank" rel="noopener">flag-icons</a> (prosta licenca MIT).</p>
+</div>
+
+<script src="js/drzave.js"></script>
+<script>
+'use strict';
+const STEVILO = 6;
+/* Druga sprejemljiva imena pri vpisu (ključ = koda zastave). */
+const DRUGA_IMENA = {
+  us: ['ZDA', 'Amerika'], gb: ['Velika Britanija', 'VB', 'Britanija'], ae: ['ZAE', 'Emirati'],
+  cd: ['Kongo', 'DR Kongo'], kr: ['Koreja'], cz: ['Češka republika'], nl: ['Holandija'],
+  ci: ['Slonokoščena obala', 'Obala slonovine'], mk: ['Makedonija'], va: ['Vatikan', 'Sveti sedež'],
+  sz: ['Svazi'], mm: ['Burma'], tl: ['Timor'], ba: ['BiH', 'Bosna'], sa: ['Savdska Arabija'],
+};
+
+const $ = id => document.getElementById(id);
+let nacin = 'izbira', celina = '', krog = [], videne = new Set();
+
+/* Primerjava pri vpisu: brez šumnikov, velikih črk, presledkov, ločil; 1 tipkarska napaka je OK pri daljših imenih. */
+const cisto = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+function razdalja(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+function pravilno(vnos, drz) {
+  const v = cisto(vnos);
+  if (!v) return false;
+  return [drz.sl, ...(DRUGA_IMENA[drz.k] || [])].some(ime => {
+    const c = cisto(ime);
+    return v === c || (c.length >= 6 && razdalja(v, c) <= 1);
+  });
+}
+const premesaj = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ── Začetek ── */
+$('celine').innerHTML = ['', ...CELINE].map(c => `<button class="celina" type="button" data-celina="${esc(c)}" aria-pressed="${c === '' ? 'true' : 'false'}">${c || '🌍 Ves svet'}</button>`).join('');
+$('celine').addEventListener('click', e => {
+  const b = e.target.closest('.celina'); if (!b) return;
+  celina = b.dataset.celina; videne.clear();
+  $('celine').querySelectorAll('.celina').forEach(x => x.setAttribute('aria-pressed', x === b));
+});
+document.querySelectorAll('.nacin').forEach(b => b.addEventListener('click', () => {
+  nacin = b.dataset.nacin;
+  document.querySelectorAll('.nacin').forEach(x => x.setAttribute('aria-pressed', x === b));
+}));
+$('zacni').addEventListener('click', novKrog);
+$('nove').addEventListener('click', novKrog);
+$('nazaj').addEventListener('click', () => { $('igra').hidden = true; $('start').hidden = false; window.scrollTo(0, 0); });
+
+/* ── Krog: 6 zastav, ki jih v tej seji še ni bilo (ko zmanjka, znova od začetka). ── */
+function novKrog() {
+  const bazen = DRZAVE.filter(d => !celina || d.c === celina);
+  let proste = bazen.filter(d => !videne.has(d.k));
+  if (proste.length < STEVILO) { videne.clear(); proste = bazen; }
+  krog = premesaj(proste).slice(0, STEVILO).map(d => {
+    videne.add(d.k);
+    /* 3 napačne z iste celine (da ni prelahko), če jih je premalo, še od drugod. */
+    const iste = premesaj(DRZAVE.filter(x => x.c === d.c && x.k !== d.k));
+    const druge = premesaj(DRZAVE.filter(x => x.c !== d.c));
+    return { d, moznosti: premesaj([d, ...[...iste, ...druge].slice(0, 3)]), izbrana: null };
+  });
+  $('zastave').innerHTML = krog.map((r, i) => `<div class="z" data-i="${i}">
+      <div class="slika"><img src="assets/zastave/${esc(r.d.k)}.svg" alt="Zastava ${i + 1}" width="320" height="240"></div>
+      ${nacin === 'vpis'
+        ? `<input type="text" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Katera država?" aria-label="Država za zastavo ${i + 1}">`
+        : `<div class="moznosti" role="group" aria-label="Država za zastavo ${i + 1}">${r.moznosti.map(m => `<button class="moznost" type="button" data-k="${esc(m.k)}" aria-pressed="false">${esc(m.sl)}</button>`).join('')}</div>`}
+      <div class="odg"></div>
+    </div>`).join('');
+  $('sporocilo').textContent = '';
+  $('preveri').hidden = false; $('nove').hidden = true;
+  $('start').hidden = true; $('igra').hidden = false;
+  window.scrollTo(0, 0);
+  if (nacin === 'vpis') {
+    const polja = [...$('zastave').querySelectorAll('input')];
+    polja.forEach((p, i) => p.addEventListener('keydown', e => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      if (polja[i + 1]) polja[i + 1].focus(); else $('preveri').click();
+    }));
+    if (matchMedia('(pointer: fine)').matches) polja[0].focus();
+  }
+}
+
+$('zastave').addEventListener('click', e => {
+  const b = e.target.closest('.moznost'); if (!b || b.disabled) return;
+  const z = b.closest('.z'), r = krog[z.dataset.i];
+  r.izbrana = b.dataset.k;
+  z.querySelectorAll('.moznost').forEach(x => x.setAttribute('aria-pressed', x === b));
+});
+
+$('preveri').addEventListener('click', () => {
+  let prav = 0;
+  $('zastave').querySelectorAll('.z').forEach(z => {
+    const r = krog[z.dataset.i];
+    let ok;
+    if (nacin === 'vpis') {
+      const inp = z.querySelector('input');
+      ok = pravilno(inp.value, r.d); inp.disabled = true;
+      if (!inp.value.trim()) { inp.placeholder = '—'; }
+    } else {
+      ok = r.izbrana === r.d.k;
+      z.querySelectorAll('.moznost').forEach(m => {
+        m.disabled = true;
+        if (m.dataset.k === r.d.k) m.classList.add('pravilna');
+        else if (m.dataset.k === r.izbrana) m.classList.add('napacna');
+      });
+    }
+    if (ok) prav++;
+    z.classList.add(ok ? 'prav' : 'narobe');
+    z.querySelector('.odg').innerHTML = ok ? `✔ ${esc(r.d.sl)}` : `✘ To je ${esc(r.d.sl)}<small>${r.d.c}</small>`;
+    z.querySelector('img').alt = 'Zastava: ' + r.d.sl;
+  });
+  $('sporocilo').textContent = prav === STEVILO ? 'Vse prav! Odlično! 🎉' : prav >= 4 ? 'Zelo dobro! 👏' : prav >= 2 ? 'Dobro! Poskusi še enkrat. 💪' : 'Nič hudega, zastave se naučiš z vajo! 🌱';
+  $('preveri').hidden = true; $('nove').hidden = false; $('nove').focus();
+});
+</script>
+</body>
+</html>
