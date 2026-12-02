@@ -76,6 +76,39 @@
   .noga { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
   .sporocilo { width: 100%; text-align: center; font-weight: 900; font-size: 1.3rem; margin: 0 0 4px; }
   .sporocilo:empty { display: none; }
+  /* ── Moj napredek (samo prijavljen učenec) ── */
+  .napredek { background: var(--surface); border-radius: 28px; box-shadow: var(--shadow); padding: 22px; max-width: 680px; margin: 0 auto 18px; }
+  .np-glava { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .np-glava .ava { font-size: 2.4rem; line-height: 1; }
+  .np-glava h2 { margin: 0; font-size: 1.25rem; }
+  .np-glava p { margin: 0; color: var(--muted); font-weight: 700; font-size: .85rem; }
+  .np-veliko { font-weight: 800; font-size: 1.05rem; margin-bottom: 8px; }
+  .np-veliko b { font-size: 2.2rem; font-weight: 900; color: var(--good); margin-right: 4px; }
+  .trak { display: flex; height: 16px; border-radius: 999px; background: var(--line); overflow: hidden; }
+  .trak i { display: block; height: 100%; }
+  .trak .znam { background: var(--good); } .trak .skoraj { background: var(--sun); } .trak .vadim { background: #fb7185; }
+  .legenda { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0 16px; font-size: .85rem; font-weight: 700; color: var(--muted); }
+  .legenda span::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
+  .legenda .l-znam::before { background: var(--good); } .legenda .l-skoraj::before { background: var(--sun); }
+  .legenda .l-vadim::before { background: #fb7185; } .legenda .l-nova::before { background: var(--line-2); }
+  .np-celine { display: grid; gap: 7px; }
+  .np-cel { display: grid; grid-template-columns: 130px 1fr 54px; align-items: center; gap: 10px; font-weight: 800; font-size: .9rem; }
+  .np-cel .trak { height: 10px; }
+  .np-cel em { font-style: normal; color: var(--muted); text-align: right; font-size: .82rem; }
+  .np-tezke { margin-top: 18px; padding-top: 16px; border-top: 2px dashed var(--line); }
+  .np-tezke h3 { margin: 0 0 10px; font-size: 1.02rem; }
+  .mini { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .mini figure { margin: 0; width: 74px; text-align: center; font-size: .72rem; font-weight: 800; line-height: 1.15; }
+  .mini img { width: 74px; height: 55px; object-fit: cover; border-radius: 5px; box-shadow: 0 0 0 1px rgba(31,35,64,.14); display: block; margin-bottom: 4px; }
+  .np-gumbi { display: flex; gap: 10px; flex-wrap: wrap; }
+  .prijava { text-align: center; color: var(--muted); font-weight: 700; font-size: .9rem; margin: -4px auto 16px; max-width: 680px; }
+  .prijava a { color: var(--accent-ink); }
+  .nove-znane { width: 100%; text-align: center; font-weight: 800; color: var(--good); margin: -4px 0 4px; }
+  .nove-znane:empty { display: none; }
+  .np-skupaj { width: 100%; text-align: center; color: var(--muted); font-weight: 800; margin: -4px 0 6px; }
+  .np-skupaj:empty { display: none; }
+  @media (max-width: 460px) { .np-cel { grid-template-columns: 96px 1fr 46px; } }
+
   .vir { text-align: center; color: var(--muted); font-size: .78rem; margin-top: 30px; }
   .vir a { color: inherit; }
   [hidden] { display: none !important; }
@@ -104,6 +137,10 @@
     <a class="domov" href="https://brihta.github.io/sola/">← Brihta</a>
   </header>
 
+  <!-- Moj napredek: samo prijavljen učenec (račun Brihte, localStorage brihta_profile_v1) -->
+  <section class="napredek" id="napredek" hidden></section>
+  <p class="prijava" id="prijava-namig" hidden>💡 <a href="https://brihta.github.io/sola/">Prijavi se na Brihti</a>, pa si bo stran zapomnila, katere zastave že znaš.</p>
+
   <!-- Začetek: način in celina -->
   <section class="start" id="start">
     <h2>Katere države so to?</h2>
@@ -121,9 +158,11 @@
     <div class="zastave" id="zastave"></div>
     <div class="noga">
       <p class="sporocilo" id="sporocilo" aria-live="polite"></p>
+      <p class="nove-znane" id="nove-znane"></p>
+      <p class="np-skupaj" id="np-skupaj"></p>
       <button class="velik" type="button" id="preveri">Preveri ✔</button>
       <button class="velik" type="button" id="nove" hidden>🔁 Novih 6 zastav</button>
-      <button class="tih" type="button" id="nazaj">Zamenjaj način</button>
+      <button class="tih" type="button" id="nazaj">↩ Začetek</button>
     </div>
   </section>
 
@@ -144,6 +183,56 @@ const DRUGA_IMENA = {
 
 const $ = id => document.getElementById(id);
 let nacin = 'izbira', celina = '', krog = [], videne = new Set();
+
+/* ── Napredek prijavljenega učenca (Supabase, supabase_zastave.sql v repozitoriju sola) ── */
+const SUPABASE = { url: 'https://ldczgbajbarlgwqzcggh.supabase.co', key: 'sb_publishable_888IYcEb-nSmGO0d67hEwA_rBFuXnv8' };
+async function rpc(fn, params) {
+  try {
+    const r = await fetch(`${SUPABASE.url}/rest/v1/rpc/${fn}`, { method: 'POST',
+      headers: { apikey: SUPABASE.key, Authorization: `Bearer ${SUPABASE.key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(params) });
+    return r.ok ? await r.json() : null;
+  } catch (e) { return null; }
+}
+let ucenec = null;
+try { const u = JSON.parse(localStorage.getItem('brihta_profile_v1') || 'null'); if (u && u.id && u.username) ucenec = u; } catch (e) {}
+let MOJE = null;   // { k: {prav, narobe, zadnji} } ali null (ni prijave / ni povezave)
+/* Zastavo »znaš«, ko jo dvakrat zapored uganeš; »skoraj«, ko si jo zadnjič uganil; »vadiš«, ko si jo zadnjič zgrešil. */
+const stanje = k => { const z = MOJE && MOJE[k] ? MOJE[k].zadnji : ''; return !z ? 'nova' : z.endsWith('11') ? 'znam' : z.endsWith('1') ? 'skoraj' : 'vadim'; };
+const zastaveTezke = () => DRZAVE.filter(d => stanje(d.k) === 'vadim' || (stanje(d.k) === 'skoraj' && MOJE[d.k].narobe > 0));
+function trak(ds) {
+  const n = { znam: 0, skoraj: 0, vadim: 0, nova: 0 };
+  ds.forEach(d => n[stanje(d.k)]++);
+  const pct = x => (100 * x / ds.length).toFixed(2) + '%';
+  return { n, html: `<div class="trak" aria-hidden="true"><i class="znam" style="width:${pct(n.znam)}"></i><i class="skoraj" style="width:${pct(n.skoraj)}"></i><i class="vadim" style="width:${pct(n.vadim)}"></i></div>` };
+}
+function izrisiNapredek() {
+  const $n = $('napredek');
+  $('prijava-namig').hidden = !!ucenec;
+  if (!ucenec || !MOJE) { $n.hidden = true; return; }
+  const t = trak(DRZAVE), tezke = zastaveTezke();
+  const ime = ucenec.display_name || ucenec.username;
+  $n.innerHTML = `<div class="np-glava"><span class="ava" aria-hidden="true">${esc(ucenec.emoji || '🙂')}</span>
+      <div><h2>Tvoj napredek, ${esc(ime)}</h2><p>Zastavo znaš, ko jo dvakrat zapored uganeš.</p></div></div>
+    <div class="np-veliko"><b>${t.n.znam}</b> od ${DRZAVE.length} zastav že znaš${t.n.znam ? ' 🌟' : ''}</div>
+    ${t.html}
+    <div class="legenda"><span class="l-znam">Znam ${t.n.znam}</span><span class="l-skoraj">Skoraj ${t.n.skoraj}</span><span class="l-vadim">Še vadim ${t.n.vadim}</span><span class="l-nova">Še ne poznam ${t.n.nova}</span></div>
+    <div class="np-celine">${CELINE.map(c => { const ds = DRZAVE.filter(d => d.c === c), x = trak(ds);
+      return `<div class="np-cel"><span>${esc(c)}</span>${x.html}<em>${x.n.znam}/${ds.length}</em></div>`; }).join('')}</div>
+    ${tezke.length ? `<div class="np-tezke"><h3>🔁 Te zastave še vadiš</h3>
+      <div class="mini">${tezke.slice(0, 12).map(d => `<figure><img src="assets/zastave/${esc(d.k)}.svg" alt="" loading="lazy">${esc(d.sl)}</figure>`).join('')}</div>
+      <div class="np-gumbi"><button class="velik" type="button" id="vadi-tezke">🎯 Vadi te zastave</button></div></div>` : ''}`;
+  $n.hidden = false;
+  const b = $('vadi-tezke');
+  if (b) b.onclick = () => novKrog('tezke');
+}
+async function naloziNapredek() {
+  if (!ucenec) { izrisiNapredek(); return; }
+  const r = await rpc('sola_zastave_moje', { p_student: ucenec.id });
+  if (Array.isArray(r)) { MOJE = {}; r.forEach(x => { MOJE[x.k] = { prav: x.prav, narobe: x.narobe, zadnji: x.zadnji }; }); }
+  izrisiNapredek();
+}
+naloziNapredek();
 
 /* Primerjava pri vpisu: brez šumnikov, velikih črk, presledkov, ločil; 1 tipkarska napaka je OK pri daljših imenih. */
 const cisto = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, '');
@@ -176,16 +265,34 @@ document.querySelectorAll('.nacin').forEach(b => b.addEventListener('click', () 
   nacin = b.dataset.nacin;
   document.querySelectorAll('.nacin').forEach(x => x.setAttribute('aria-pressed', x === b));
 }));
-$('zacni').addEventListener('click', novKrog);
-$('nove').addEventListener('click', novKrog);
-$('nazaj').addEventListener('click', () => { $('igra').hidden = true; $('start').hidden = false; window.scrollTo(0, 0); });
+$('zacni').addEventListener('click', () => novKrog());
+$('nove').addEventListener('click', () => novKrog(zadnjaVrsta));
+$('nazaj').addEventListener('click', () => {
+  $('igra').hidden = true; $('start').hidden = false;
+  izrisiNapredek(); window.scrollTo(0, 0);
+});
 
-/* ── Krog: 6 zastav, ki jih v tej seji še ni bilo (ko zmanjka, znova od začetka). ── */
-function novKrog() {
-  const bazen = DRZAVE.filter(d => !celina || d.c === celina);
+/* ── Krog: 6 zastav, ki jih v tej seji še ni bilo (ko zmanjka, znova od začetka).
+   Prijavljen učenec: najprej do 2 zastavi, ki jih še vadi, nato tiste, ki jih še ne zna;
+   znane pridejo na vrsto šele, ko drugih zmanjka. vrsta 'tezke' = samo zastave, ki jih vadi. ── */
+let zadnjaVrsta = '';
+function novKrog(vrsta = '') {
+  zadnjaVrsta = vrsta;
+  let bazen = DRZAVE.filter(d => !celina || d.c === celina);
+  if (vrsta === 'tezke') {
+    const t = zastaveTezke();
+    bazen = t.length ? t : bazen;
+  }
   let proste = bazen.filter(d => !videne.has(d.k));
   if (proste.length < STEVILO) { videne.clear(); proste = bazen; }
-  krog = premesaj(proste).slice(0, STEVILO).map(d => {
+  let izbor;
+  if (MOJE && vrsta !== 'tezke') {
+    const po = s => premesaj(proste.filter(d => stanje(d.k) === s));
+    const vadim = po('vadim').slice(0, 2);
+    const ostalo = [...premesaj([...po('nova'), ...po('skoraj')]), ...po('vadim').filter(d => !vadim.includes(d)), ...po('znam')];
+    izbor = premesaj([...vadim, ...ostalo.slice(0, STEVILO - vadim.length)]);
+  } else izbor = premesaj(proste).slice(0, STEVILO);
+  krog = izbor.map(d => {
     videne.add(d.k);
     /* 3 napačne z iste celine (da ni prelahko), če jih je premalo, še od drugod. */
     const iste = premesaj(DRZAVE.filter(x => x.c === d.c && x.k !== d.k));
@@ -199,7 +306,7 @@ function novKrog() {
         : `<div class="moznosti" role="group" aria-label="Država za zastavo ${i + 1}">${r.moznosti.map(m => `<button class="moznost" type="button" data-k="${esc(m.k)}" aria-pressed="false">${esc(m.sl)}</button>`).join('')}</div>`}
       <div class="odg"></div>
     </div>`).join('');
-  $('sporocilo').textContent = '';
+  $('sporocilo').textContent = ''; $('nove-znane').textContent = ''; $('np-skupaj').textContent = '';
   $('preveri').hidden = false; $('nove').hidden = true;
   $('start').hidden = true; $('igra').hidden = false;
   window.scrollTo(0, 0);
@@ -223,6 +330,7 @@ $('zastave').addEventListener('click', e => {
 
 $('preveri').addEventListener('click', () => {
   let prav = 0;
+  const rezultati = [];
   $('zastave').querySelectorAll('.z').forEach(z => {
     const r = krog[z.dataset.i];
     let ok;
@@ -239,13 +347,31 @@ $('preveri').addEventListener('click', () => {
       });
     }
     if (ok) prav++;
+    rezultati.push({ k: r.d.k, ok });
     z.classList.add(ok ? 'prav' : 'narobe');
     z.querySelector('.odg').innerHTML = ok ? `✔ ${esc(r.d.sl)}` : `✘ To je ${esc(r.d.sl)}<small>${r.d.c}</small>`;
     z.querySelector('img').alt = 'Zastava: ' + r.d.sl;
   });
-  $('sporocilo').textContent = prav === STEVILO ? 'Vse prav! Odlično! 🎉' : prav >= 4 ? 'Zelo dobro! 👏' : prav >= 2 ? 'Dobro! Poskusi še enkrat. 💪' : 'Nič hudega, zastave se naučiš z vajo! 🌱';
+  $('sporocilo').textContent = prav === krog.length ? 'Vse prav! Odlično! 🎉' : prav >= krog.length - 2 ? 'Zelo dobro! 👏' : prav >= 2 ? 'Dobro! Poskusi še enkrat. 💪' : 'Nič hudega, zastave se naučiš z vajo! 🌱';
   $('preveri').hidden = true; $('nove').hidden = false; $('nove').focus();
+  shraniKrog(rezultati);
 });
+
+/* Napredek: lokalno takoj (za sporočilo), v bazo v ozadju. */
+function shraniKrog(rezultati) {
+  if (!ucenec || !MOJE) return;
+  const nove = [];
+  rezultati.forEach(({ k, ok }) => {
+    const prej = stanje(k);
+    const m = MOJE[k] || (MOJE[k] = { prav: 0, narobe: 0, zadnji: '' });
+    if (ok) m.prav++; else m.narobe++;
+    m.zadnji = (m.zadnji + (ok ? '1' : '0')).slice(-3);
+    if (prej !== 'znam' && stanje(k) === 'znam') nove.push(DRZAVE.find(d => d.k === k).sl);
+  });
+  $('nove-znane').textContent = nove.length ? `⭐ ${nove.length === 1 ? 'Novo znaš' : 'Nove znaš'}: ${nove.join(', ')}` : '';
+  $('np-skupaj').textContent = `Skupaj že znaš ${DRZAVE.filter(d => stanje(d.k) === 'znam').length} od ${DRZAVE.length} zastav.`;
+  rpc('sola_zastave_shrani', { p_student: ucenec.id, p_rezultati: rezultati });
+}
 </script>
 </body>
 </html>
