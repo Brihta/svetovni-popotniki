@@ -44,6 +44,7 @@
   .nacin span { display: block; font-size: 2.6rem; line-height: 1.1; margin-bottom: 6px; }
   .nacin small { display: block; font-weight: 700; color: var(--muted); font-size: .85rem; margin-top: 4px; }
   .nacin[aria-pressed="true"] { border-color: var(--accent); background: #eaf0ff; }
+  .celine-nav { margin: 0 0 8px !important; font-size: .9rem; }
   .celine { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 6px 0 24px; }
   .celina { border: 2px solid var(--line-2); background: var(--surface); border-radius: 999px; padding: 6px 14px; font-weight: 800; font-size: .92rem; color: var(--ink); }
   .celina[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
@@ -159,7 +160,8 @@
       <button class="nacin" type="button" data-nacin="vpis" aria-pressed="false"><span>✍️</span>Vpišem<small>sam napišem ime države</small></button>
       <button class="nacin" type="button" data-nacin="izbira" aria-pressed="true"><span>🔘</span>Izberem<small>izberem med 4 državami</small></button>
     </div>
-    <div class="celine" id="celine" role="group" aria-label="Celina"></div>
+    <p class="celine-nav">Izberi eno ali več celin:</p>
+    <div class="celine" id="celine" role="group" aria-label="Celine"></div>
     <button class="velik" type="button" id="zacni">Začni ▸</button>
   </section>
 
@@ -192,7 +194,7 @@ const DRUGA_IMENA = {
 };
 
 const $ = id => document.getElementById(id);
-let nacin = 'izbira', celina = '', krog = [], videne = new Set();
+let nacin = 'izbira', celine = new Set(), krog = [], videne = new Set();
 
 /* ── Napredek prijavljenega učenca (Supabase, supabase_zastave.sql v repozitoriju sola) ── */
 const SUPABASE = { url: 'https://ldczgbajbarlgwqzcggh.supabase.co', key: 'sb_publishable_888IYcEb-nSmGO0d67hEwA_rBFuXnv8' };
@@ -265,11 +267,22 @@ const premesaj = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { con
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* ── Začetek ── */
-$('celine').innerHTML = ['', ...CELINE].map(c => `<button class="celina" type="button" data-celina="${esc(c)}" aria-pressed="${c === '' ? 'true' : 'false'}">${c || '🌍 Ves svet'}</button>`).join('');
+/* Celine: izbereš lahko več naenkrat (npr. Evropa + Afrika). Brez izbrane = ves svet. Naprava si izbiro zapomni. */
+try { (JSON.parse(localStorage.getItem('zastave_celine') || '[]')).forEach(c => { if (CELINE.includes(c)) celine.add(c); }); } catch (e) {}
+$('celine').innerHTML = ['', ...CELINE].map(c => `<button class="celina" type="button" data-celina="${esc(c)}">${c || '🌍 Ves svet'}</button>`).join('');
+function oznaciCeline() {
+  $('celine').querySelectorAll('.celina').forEach(x => x.setAttribute('aria-pressed', x.dataset.celina ? celine.has(x.dataset.celina) : !celine.size));
+}
+oznaciCeline();
 $('celine').addEventListener('click', e => {
   const b = e.target.closest('.celina'); if (!b) return;
-  celina = b.dataset.celina; videne.clear();
-  $('celine').querySelectorAll('.celina').forEach(x => x.setAttribute('aria-pressed', x === b));
+  const c = b.dataset.celina;
+  if (!c) celine.clear();
+  else if (celine.has(c)) celine.delete(c);
+  else celine.add(c);
+  if (celine.size === CELINE.length) celine.clear();   // vse izbrane = ves svet
+  videne.clear(); oznaciCeline(); ZVOK.klik();
+  try { localStorage.setItem('zastave_celine', JSON.stringify([...celine])); } catch (e) {}
 });
 document.querySelectorAll('.nacin').forEach(b => b.addEventListener('click', () => {
   nacin = b.dataset.nacin;
@@ -288,7 +301,7 @@ $('nazaj').addEventListener('click', () => {
 let zadnjaVrsta = '';
 function novKrog(vrsta = '') {
   zadnjaVrsta = vrsta;
-  let bazen = DRZAVE.filter(d => !celina || d.c === celina);
+  let bazen = DRZAVE.filter(d => !celine.size || celine.has(d.c));
   if (vrsta === 'tezke') {
     const t = zastaveTezke();
     bazen = t.length ? t : bazen;
