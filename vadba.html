@@ -30,7 +30,8 @@
   .wrap { max-width: 1040px; margin: 0 auto; padding: 18px 16px 40px; }
   header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
   header h1 { margin: 0; font-size: clamp(1.5rem, 4vw, 2.1rem); font-weight: 900; }
-  header .domov { margin-left: auto; color: var(--muted); font-weight: 800; text-decoration: none; font-size: .95rem; }
+  header .zvok { margin-left: auto; border: 2px solid var(--line-2); background: var(--surface); border-radius: 999px; width: 44px; height: 44px; font-size: 1.2rem; line-height: 1; }
+  header .domov { color: var(--muted); font-weight: 800; text-decoration: none; font-size: .95rem; }
   header .domov:hover { color: var(--ink); }
   button { font: inherit; cursor: pointer; }
 
@@ -109,6 +110,14 @@
   .np-skupaj:empty { display: none; }
   @media (max-width: 460px) { .np-cel { grid-template-columns: 96px 1fr 46px; } }
 
+  .z.razkrita { animation: razkrij .35s ease-out; }
+  @keyframes razkrij { 40% { transform: scale(1.04); } }
+  .sporocilo.vse { animation: hop .6s ease-out; }
+  @keyframes hop { 30% { transform: scale(1.12); } 60% { transform: scale(.97); } }
+  .konfet { position: fixed; top: -12px; width: 9px; height: 14px; border-radius: 2px; z-index: 50; pointer-events: none; animation: pada linear forwards; }
+  @keyframes pada { to { top: 105vh; transform: translateX(40px) rotate(540deg); } }
+  @media (prefers-reduced-motion: reduce) { .z.razkrita, .sporocilo.vse { animation: none; } }
+
   .vir { text-align: center; color: var(--muted); font-size: .78rem; margin-top: 30px; }
   .vir a { color: inherit; }
   [hidden] { display: none !important; }
@@ -134,6 +143,7 @@
 <div class="wrap">
   <header>
     <h1>🌍 Zastave sveta</h1>
+    <button class="zvok" type="button" id="zvok" aria-label="Izklopi zvok">🔊</button>
     <a class="domov" href="https://brihta.github.io/sola/">← Brihta</a>
   </header>
 
@@ -325,36 +335,113 @@ $('zastave').addEventListener('click', e => {
   const b = e.target.closest('.moznost'); if (!b || b.disabled) return;
   const z = b.closest('.z'), r = krog[z.dataset.i];
   r.izbrana = b.dataset.k;
+  ZVOK.klik();
   z.querySelectorAll('.moznost').forEach(x => x.setAttribute('aria-pressed', x === b));
 });
 
+/* ── Zvoki: nežni, zgenerirani v brskalniku (Web Audio, brez datotek). Gumb 🔊/🔇 v glavi. ── */
+let zvok = true, AC = null;
+try { zvok = localStorage.getItem('zastave_zvok') !== '0'; } catch (e) {}
+function ton(f, cas, dolz, glas = .08, oblika = 'sine', f2) {
+  if (!zvok) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    const t = AC.currentTime + cas, o = AC.createOscillator(), g = AC.createGain();
+    o.type = oblika; o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dolz);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(glas, t + .015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dolz);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dolz + .05);
+  } catch (e) {}
+}
+const ZVOK = {
+  klik:   () => ton(620, 0, .09, .06, 'sine', 820),
+  prav:   () => { ton(1047, 0, .16, .07, 'triangle'); ton(1319, .08, .22, .07, 'triangle'); },
+  narobe: () => ton(392, 0, .26, .05, 'sine', 330),
+  /* Konec kroga: več pravilnih = daljša, svetlejša melodija; tudi pri malo pravilnih topla in prijazna. */
+  konec: (prav, vseh) => {
+    const C = [523, 659, 784, 1047, 1319, 1568];
+    const n = prav === vseh ? 6 : prav >= vseh - 1 ? 4 : prav >= vseh / 2 ? 3 : 2;
+    C.slice(0, n).forEach((f, i) => ton(f, i * .11, .35, .06, 'triangle'));
+    if (prav === vseh) [1047, 1319, 1568].forEach(f => ton(f, n * .11 + .05, .9, .045, 'sine'));
+  },
+};
+$('zvok').addEventListener('click', () => {
+  zvok = !zvok;
+  try { localStorage.setItem('zastave_zvok', zvok ? '1' : '0'); } catch (e) {}
+  $('zvok').textContent = zvok ? '🔊' : '🔇';
+  $('zvok').setAttribute('aria-label', zvok ? 'Izklopi zvok' : 'Vklopi zvok');
+  if (zvok) ZVOK.klik();
+});
+$('zvok').textContent = zvok ? '🔊' : '🔇';
+
+/* Spodbudna sporočila glede na rezultat (brez točk; nevtralno za fante in punce). */
+const SPOROCILA = {
+  vse:   ['Wow, vse prav! Prava svetovna popotniška zvezda! 🌟🎉', 'Vseh 6 prav! Odlično! 🎉', 'Popolno! Zastave so tvoja super moč! 🦸'],
+  ena:   ['Skoraj vse! Samo ena ti je ušla. 👏', 'Super! Le še ena manjka do popolnosti. 💪', 'Zelo blizu! Pet od šestih, bravo! 👏'],
+  vec:   ['Lepo! Vsaj polovica je prav. 💪', 'Dobro ti gre! Vsak krog si zapomniš kaj novega. 🌍', 'Bravo, kar nekaj jih že poznaš! 👍'],
+  malo:  ['Dober začetek! Poglej prava imena, pa naprej. 🌱', 'Vsaka zastava, ki jo spoznaš, šteje! 🌱', 'Korak za korakom! Naslednji krog bo še boljši. 🚀'],
+  nic:   ['Nič hudega! Poglej prava imena in poskusi znova. 🌱', 'Zastave se naučiš z vajo. Gremo še enkrat! 💪', 'Vsak popotnik začne na začetku. Naprej! 🧭'],
+};
+const nakljucno = a => a[Math.floor(Math.random() * a.length)];
+function sporocilo(prav, vseh) {
+  return nakljucno(prav === vseh ? SPOROCILA.vse : prav === vseh - 1 ? SPOROCILA.ena : prav * 2 >= vseh ? SPOROCILA.vec : prav ? SPOROCILA.malo : SPOROCILA.nic);
+}
+/* Konfeti za vse prav (samo, če otrok ni izklopil animacij v sistemu). */
+function konfeti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const barve = ['#16a34a', '#2266ff', '#ffb020', '#e11d48', '#a855f7', '#06b6d4'];
+  for (let i = 0; i < 70; i++) {
+    const k = document.createElement('i');
+    k.className = 'konfet';
+    k.style.cssText = `left:${Math.random() * 100}vw;background:${nakljucno(barve)};animation-delay:${Math.random() * .5}s;animation-duration:${1.6 + Math.random() * 1.4}s;transform:rotate(${Math.random() * 360}deg)`;
+    document.body.appendChild(k);
+    setTimeout(() => k.remove(), 3600);
+  }
+}
+
 $('preveri').addEventListener('click', () => {
+  $('preveri').hidden = true;
   let prav = 0;
   const rezultati = [];
-  $('zastave').querySelectorAll('.z').forEach(z => {
+  const kartice = [...$('zastave').querySelectorAll('.z')];
+  kartice.forEach(z => {
     const r = krog[z.dataset.i];
-    let ok;
     if (nacin === 'vpis') {
       const inp = z.querySelector('input');
-      ok = pravilno(inp.value, r.d); inp.disabled = true;
-      if (!inp.value.trim()) { inp.placeholder = '—'; }
+      r.ok = pravilno(inp.value, r.d); inp.disabled = true;
+      if (!inp.value.trim()) inp.placeholder = '—';
     } else {
-      ok = r.izbrana === r.d.k;
-      z.querySelectorAll('.moznost').forEach(m => {
-        m.disabled = true;
-        if (m.dataset.k === r.d.k) m.classList.add('pravilna');
-        else if (m.dataset.k === r.izbrana) m.classList.add('napacna');
-      });
+      r.ok = r.izbrana === r.d.k;
+      z.querySelectorAll('.moznost').forEach(m => { m.disabled = true; });
     }
-    if (ok) prav++;
-    rezultati.push({ k: r.d.k, ok });
-    z.classList.add(ok ? 'prav' : 'narobe');
-    z.querySelector('.odg').innerHTML = ok ? `✔ ${esc(r.d.sl)}` : `✘ To je ${esc(r.d.sl)}<small>${r.d.c}</small>`;
-    z.querySelector('img').alt = 'Zastava: ' + r.d.sl;
+    if (r.ok) prav++;
+    rezultati.push({ k: r.d.k, ok: r.ok });
   });
-  $('sporocilo').textContent = prav === krog.length ? 'Vse prav! Odlično! 🎉' : prav >= krog.length - 2 ? 'Zelo dobro! 👏' : prav >= 2 ? 'Dobro! Poskusi še enkrat. 💪' : 'Nič hudega, zastave se naučiš z vajo! 🌱';
-  $('preveri').hidden = true; $('nove').hidden = false; $('nove').focus();
-  shraniKrog(rezultati);
+  /* Razkrivanje po vrsti, vsaka zastava s svojim zvokom, na koncu sporočilo in melodija. */
+  const KORAK = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 320;
+  kartice.forEach((z, i) => setTimeout(() => {
+    const r = krog[z.dataset.i];
+    if (nacin !== 'vpis') z.querySelectorAll('.moznost').forEach(m => {
+      if (m.dataset.k === r.d.k) m.classList.add('pravilna');
+      else if (m.dataset.k === r.izbrana) m.classList.add('napacna');
+    });
+    z.classList.add(r.ok ? 'prav' : 'narobe', 'razkrita');
+    z.querySelector('.odg').innerHTML = r.ok ? `✔ ${esc(r.d.sl)}` : `✘ To je ${esc(r.d.sl)}<small>${r.d.c}</small>`;
+    z.querySelector('img').alt = 'Zastava: ' + r.d.sl;
+    (r.ok ? ZVOK.prav : ZVOK.narobe)();
+  }, i * KORAK));
+  setTimeout(() => {
+    $('sporocilo').textContent = sporocilo(prav, krog.length);
+    $('sporocilo').classList.toggle('vse', prav === krog.length);
+    ZVOK.konec(prav, krog.length);
+    if (prav === krog.length) konfeti();
+    $('nove').hidden = false; $('nove').focus({ preventScroll: true });
+    $('sporocilo').scrollIntoView({ behavior: KORAK ? 'smooth' : 'auto', block: 'center' });
+    shraniKrog(rezultati);
+  }, kartice.length * KORAK + 250);
 });
 
 /* Napredek: lokalno takoj (za sporočilo), v bazo v ozadju. */
