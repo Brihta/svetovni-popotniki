@@ -93,8 +93,9 @@
   .legenda span::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
   .legenda .l-znam::before { background: var(--good); } .legenda .l-skoraj::before { background: var(--sun); }
   .legenda .l-vadim::before { background: #fb7185; } .legenda .l-nova::before { background: var(--line-2); }
-  .np-vrh { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; justify-content: center; margin-bottom: 18px; }
-  .np-vrh .legenda { flex-direction: column; margin: 0; font-size: .95rem; color: var(--ink); }
+  .np-vrh { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .np-vrh .np-dva { gap: 40px; }
+  .np-vrh .legenda { justify-content: center; margin: 0; }
   .krog { --v: 120px; width: var(--v); height: var(--v); border-radius: 50%; position: relative; flex: none; }
   .krog::after { content: ''; position: absolute; inset: 14%; border-radius: 50%; background: var(--surface); }
   .krog b { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 1; font-weight: 900; font-size: 1.7rem; line-height: 1; }
@@ -109,7 +110,14 @@
   .np-cel .znacke { position: absolute; top: 6px; right: 8px; display: flex; gap: 2px; font-size: 1.05rem; }
   .np-cel .znacke i { font-style: normal; filter: grayscale(1); opacity: .22; }
   .np-cel .znacke i.ima { filter: none; opacity: 1; animation: hop .6s ease-out; }
-  .np-cel em.pis { margin-top: -3px; }
+  .np-dva { display: flex; gap: 18px; justify-content: center; }
+  .np-dva figure { margin: 0; text-align: center; }
+  .np-dva figcaption { margin-top: 6px; font-weight: 800; font-size: .9rem; line-height: 1.25; color: var(--muted); }
+  .np-dva figcaption b { color: var(--ink); font-size: 1.1rem; }
+  .np-dva.mala { gap: 6px; }
+  .np-dva.mala .krog { --v: 54px; margin-bottom: 2px; }
+  .np-dva.mala .krog b { font-size: .8rem; }
+  .np-dva.mala .krog + .krog { opacity: .95; }
   .cilj-znacka { font-size: 3rem; line-height: 1; margin: 6px 0 0; animation: hop .8s ease-out; }
   .np-namig { text-align: center; color: var(--muted); font-size: .8rem; font-weight: 700; margin: 8px 0 0; }
   .np-napaka { color: var(--muted); font-weight: 700; margin: 0; }
@@ -258,15 +266,15 @@ function noveZnacke() {
   return nove;
 }
 const zastaveTezke = () => DRZAVE.filter(d => stanje(d.k) === 'vadim' || (stanje(d.k) === 'skoraj' && MOJE[d.k].narobe > 0));
-function trak(ds) {
+function trak(ds, st = stanje) {
   const n = { znam: 0, skoraj: 0, vadim: 0, nova: 0 };
-  ds.forEach(d => n[stanje(d.k)]++);
+  ds.forEach(d => n[st(d.k)]++);
   const pct = x => (100 * x / ds.length).toFixed(2) + '%';
   return { n, html: `<div class="trak" aria-hidden="true"><i class="znam" style="width:${pct(n.znam)}"></i><i class="skoraj" style="width:${pct(n.skoraj)}"></i><i class="vadim" style="width:${pct(n.vadim)}"></i></div>` };
 }
 /* Krog (kolač) z deleži znam / skoraj / vadim; v sredini % zastav, ki jih znaš. */
-function krogHtml(ds, opis) {
-  const n = trak(ds).n, p = x => 100 * x / ds.length;
+function krogHtml(ds, opis, st = stanje) {
+  const n = trak(ds, st).n, p = x => 100 * x / ds.length;
   const a = p(n.znam), b = a + p(n.skoraj), c = b + p(n.vadim);
   return `<div class="krog" style="background:conic-gradient(var(--good) 0 ${a}%, var(--sun) 0 ${b}%, #fb7185 0 ${c}%, var(--line) 0)">
     <b>${Math.round(a)} %${opis ? `<small>${opis}</small>` : ''}</b></div>`;
@@ -282,17 +290,19 @@ function izrisiNapredek() {
     $n.innerHTML = glava + `<p class="np-napaka">Napredka trenutno ne morem naložiti. Vadiš lahko vseeno.</p>`;
     $n.hidden = false; return;
   }
-  const t = trak(DRZAVE), tezke = zastaveTezke();
+  const t = trak(DRZAVE), tezke = zastaveTezke(), tp = trak(DRZAVE, stanjeVpis);
+  /* Dva ločena kroga: izbiranje in pisanje (pisanje je veliko težje, napaka pri njem ne zniža izbiranja). */
   $n.innerHTML = glava + `
-    <div class="np-vrh">${krogHtml(DRZAVE, 'znaš')}
-      <div><div class="np-veliko"><b>${t.n.znam}</b> od ${DRZAVE.length} zastav že znaš${t.n.znam ? ' 🌟' : ''}</div>
-      <div class="legenda"><span class="l-znam">Znam: ${t.n.znam}</span><span class="l-skoraj">Skoraj: ${t.n.skoraj}</span><span class="l-vadim">Še vadim: ${t.n.vadim}</span><span class="l-nova">Še ne poznam: ${t.n.nova}</span></div></div>
+    <div class="np-vrh">
+      <div class="np-dva"><figure>${krogHtml(DRZAVE, 'izberem')}<figcaption>🔘 <b>${t.n.znam}</b> od ${DRZAVE.length}<br>prepoznaš</figcaption></figure>
+        <figure>${krogHtml(DRZAVE, 'napišem', stanjeVpis)}<figcaption>✍️ <b>${tp.n.znam}</b> od ${DRZAVE.length}<br>znaš napisati</figcaption></figure></div>
+      <div class="legenda"><span class="l-znam">Znam</span><span class="l-skoraj">Skoraj (še enkrat prav)</span><span class="l-vadim">Še vadim</span><span class="l-nova">Še ne poznam</span></div>
     </div>
     <div class="np-celine">${CELINE.map(c => { const ds = DRZAVE.filter(d => d.c === c), x = trak(ds);
       const zv = imaZnacko(c, 'zvezda'), me = imaZnacko(c, 'medalja'), pis = ds.filter(d => stanjeVpis(d.k) === 'znam').length;
       return `<button class="np-cel" type="button" data-celina="${esc(c)}" aria-label="${esc(c)}: znaš ${x.n.znam} od ${ds.length}, napisati ${pis}.${zv ? ' Zvezdica.' : ''}${me ? ' Medalja.' : ''} Vadi to celino.">
         <span class="znacke" aria-hidden="true"><i class="${zv ? 'ima' : ''}">⭐</i><i class="${me ? 'ima' : ''}">🏅</i></span>
-        ${krogHtml(ds)}${esc(c)}<em>${x.n.znam} / ${ds.length}</em><em class="pis">✍️ ${pis} / ${ds.length}</em></button>`; }).join('')}</div>
+        <span class="np-dva mala">${krogHtml(ds)}${krogHtml(ds, '', stanjeVpis)}</span>${esc(c)}<em>🔘 ${x.n.znam} / ${ds.length} · ✍️ ${pis} / ${ds.length}</em></button>`; }).join('')}</div>
     <p class="np-namig">Klikni celino, pa vadiš samo njene zastave.<br>⭐ zvezdica: znaš vse zastave celine. 🏅 medalja: vse jih znaš tudi <b>napisati</b> (✍️ Vpišem).</p>
     ${tezke.length ? `<div class="np-tezke"><h3>🔁 Te zastave še vadiš</h3>
       <div class="mini">${tezke.slice(0, 12).map(d => `<figure><img src="assets/zastave/${esc(d.k)}.svg" alt="" loading="lazy">${esc(d.sl)}</figure>`).join('')}</div>
@@ -513,8 +523,9 @@ $('preveri').addEventListener('click', () => {
   if (ucenec && MOJE) {
     rezultati.forEach(({ k, ok, vpis }) => {
       const m = MOJE[k] || (MOJE[k] = { prav: 0, narobe: 0, zadnji: '', vpis: '' });
-      if (ok) m.prav++; else m.narobe++;
-      m.zadnji = (m.zadnji + (ok ? '1' : '0')).slice(-3);
+      /* Napaka pri pisanju ne kvari izbiranja; pravilno napisana šteje tudi tam (enako v bazi). */
+      if (ok) m.prav++; else if (!vpis) m.narobe++;
+      if (ok || !vpis) m.zadnji = (m.zadnji + (ok ? '1' : '0')).slice(-3);
       if (vpis) m.vpis = ((m.vpis || '') + (ok ? '1' : '0')).slice(-3);
     });
     rpc('sola_zastave_shrani', { p_student: ucenec.id, p_rezultati: rezultati });
