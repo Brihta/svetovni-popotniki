@@ -9,7 +9,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <!--
   Vadba zastav za učence (povezava z Brihta Šole › Programi in igre).
-  Brez točk, skupin in lestvice. Prijavljen učenec vidi svoje znanje po celinah (supabase_zastave.sql v repozitoriju sola).
+  Brez točk, skupin in lestvice. Prijavljen učenec vidi svoje znanje po celinah in značke ⭐ (zna vse) in 🏅 (zna vse napisati) (supabase_zastave.sql v repozitoriju sola).
   Podatki: js/drzave.js (DRZAVE, CELINE), zastave: assets/zastave/<k>.svg.
   Pisave: samo sistemske (brez Google Fonts, GDPR).
 -->
@@ -105,6 +105,12 @@
   .np-cel .krog { --v: 68px; margin-bottom: 4px; }
   .np-cel .krog b { font-size: .95rem; }
   .np-cel em { font-style: normal; color: var(--muted); font-size: .78rem; font-weight: 700; }
+  .np-cel { position: relative; }
+  .np-cel .znacke { position: absolute; top: 6px; right: 8px; display: flex; gap: 2px; font-size: 1.05rem; }
+  .np-cel .znacke i { font-style: normal; filter: grayscale(1); opacity: .22; }
+  .np-cel .znacke i.ima { filter: none; opacity: 1; animation: hop .6s ease-out; }
+  .np-cel em.pis { margin-top: -3px; }
+  .cilj-znacka { font-size: 3rem; line-height: 1; margin: 6px 0 0; animation: hop .8s ease-out; }
   .np-namig { text-align: center; color: var(--muted); font-size: .8rem; font-weight: 700; margin: 8px 0 0; }
   .np-napaka { color: var(--muted); font-weight: 700; margin: 0; }
   .np-tezke { margin-top: 18px; padding-top: 16px; border-top: 2px dashed var(--line); }
@@ -233,7 +239,24 @@ let ucenec = null;
 try { const u = JSON.parse(localStorage.getItem('brihta_profile_v1') || 'null'); if (u && u.id && u.username) ucenec = u; } catch (e) {}
 let MOJE = null;   // { k: {prav, narobe, zadnji} } ali null (ni prijave / ni povezave)
 /* Zastavo »znaš«, ko jo dvakrat zapored uganeš; »skoraj«, ko si jo zadnjič uganil; »vadiš«, ko si jo zadnjič zgrešil. */
-const stanje = k => { const z = MOJE && MOJE[k] ? MOJE[k].zadnji : ''; return !z ? 'nova' : z.endsWith('11') ? 'znam' : z.endsWith('1') ? 'skoraj' : 'vadim'; };
+const stanjeIz = z => !z ? 'nova' : z.endsWith('11') ? 'znam' : z.endsWith('1') ? 'skoraj' : 'vadim';
+const stanje = k => stanjeIz(MOJE && MOJE[k] ? MOJE[k].zadnji : '');
+/* Isto, a samo odgovori v načinu »Vpišem« (za 🏅 medaljo). */
+const stanjeVpis = k => stanjeIz(MOJE && MOJE[k] ? MOJE[k].vpis || '' : '');
+const stanjeNacina = () => nacin === 'vpis' ? stanjeVpis : stanje;
+/* Značke po celinah, za vedno: ⭐ zvezda = zna vse zastave celine, 🏅 medalja = vse zna tudi napisati. */
+let ZNACKE = new Set();
+const imaZnacko = (c, v) => ZNACKE.has(c + '|' + v);
+function noveZnacke() {
+  const nove = [];
+  CELINE.forEach(c => {
+    const ds = DRZAVE.filter(d => d.c === c);
+    if (!imaZnacko(c, 'zvezda') && ds.every(d => stanje(d.k) === 'znam')) nove.push({ c, v: 'zvezda' });
+    if (!imaZnacko(c, 'medalja') && ds.every(d => stanjeVpis(d.k) === 'znam')) nove.push({ c, v: 'medalja' });
+  });
+  nove.forEach(z => { ZNACKE.add(z.c + '|' + z.v); rpc('sola_zastave_znacka', { p_student: ucenec.id, p_celina: z.c, p_vrsta: z.v }); });
+  return nove;
+}
 const zastaveTezke = () => DRZAVE.filter(d => stanje(d.k) === 'vadim' || (stanje(d.k) === 'skoraj' && MOJE[d.k].narobe > 0));
 function trak(ds) {
   const n = { znam: 0, skoraj: 0, vadim: 0, nova: 0 };
@@ -266,8 +289,11 @@ function izrisiNapredek() {
       <div class="legenda"><span class="l-znam">Znam: ${t.n.znam}</span><span class="l-skoraj">Skoraj: ${t.n.skoraj}</span><span class="l-vadim">Še vadim: ${t.n.vadim}</span><span class="l-nova">Še ne poznam: ${t.n.nova}</span></div></div>
     </div>
     <div class="np-celine">${CELINE.map(c => { const ds = DRZAVE.filter(d => d.c === c), x = trak(ds);
-      return `<button class="np-cel" type="button" data-celina="${esc(c)}" aria-label="${esc(c)}: znaš ${x.n.znam} od ${ds.length}. Vadi to celino.">${krogHtml(ds)}${esc(c)}<em>${x.n.znam} / ${ds.length}</em></button>`; }).join('')}</div>
-    <p class="np-namig">Klikni celino, pa vadiš samo njene zastave.</p>
+      const zv = imaZnacko(c, 'zvezda'), me = imaZnacko(c, 'medalja'), pis = ds.filter(d => stanjeVpis(d.k) === 'znam').length;
+      return `<button class="np-cel" type="button" data-celina="${esc(c)}" aria-label="${esc(c)}: znaš ${x.n.znam} od ${ds.length}, napisati ${pis}.${zv ? ' Zvezdica.' : ''}${me ? ' Medalja.' : ''} Vadi to celino.">
+        <span class="znacke" aria-hidden="true"><i class="${zv ? 'ima' : ''}">⭐</i><i class="${me ? 'ima' : ''}">🏅</i></span>
+        ${krogHtml(ds)}${esc(c)}<em>${x.n.znam} / ${ds.length}</em><em class="pis">✍️ ${pis} / ${ds.length}</em></button>`; }).join('')}</div>
+    <p class="np-namig">Klikni celino, pa vadiš samo njene zastave.<br>⭐ zvezdica: znaš vse zastave celine. 🏅 medalja: vse jih znaš tudi <b>napisati</b> (✍️ Vpišem).</p>
     ${tezke.length ? `<div class="np-tezke"><h3>🔁 Te zastave še vadiš</h3>
       <div class="mini">${tezke.slice(0, 12).map(d => `<figure><img src="assets/zastave/${esc(d.k)}.svg" alt="" loading="lazy">${esc(d.sl)}</figure>`).join('')}</div>
       <div class="np-gumbi"><button class="velik" type="button" id="vadi-tezke">🎯 Vadi te zastave</button></div></div>` : ''}`;
@@ -283,7 +309,10 @@ function izrisiNapredek() {
 async function naloziNapredek() {
   if (!ucenec) { izrisiNapredek(); return; }
   const r = await rpc('sola_zastave_moje', { p_student: ucenec.id });
-  if (Array.isArray(r)) { MOJE = {}; r.forEach(x => { MOJE[x.k] = { prav: x.prav, narobe: x.narobe, zadnji: x.zadnji }; }); }
+  if (Array.isArray(r)) { MOJE = {}; r.forEach(x => { MOJE[x.k] = { prav: x.prav, narobe: x.narobe, zadnji: x.zadnji, vpis: x.vpis || '' }; }); }
+  const zn = MOJE ? await rpc('sola_zastave_znacke_moje', { p_student: ucenec.id }) : null;
+  if (Array.isArray(zn)) zn.forEach(x => ZNACKE.add(x.celina + '|' + x.vrsta));
+  if (MOJE) noveZnacke();   // kdor je 100 % dosegel že prej, značko dobi ob prvem obisku
   izrisiNapredek();
 }
 naloziNapredek();
@@ -352,7 +381,7 @@ function novKrog(vrsta = '') {
   if (proste.length < STEVILO) { videne.clear(); proste = bazen; }
   let izbor;
   if (MOJE && vrsta !== 'tezke') {
-    const po = s => premesaj(proste.filter(d => stanje(d.k) === s));
+    const st = stanjeNacina(), po = s => premesaj(proste.filter(d => st(d.k) === s));   // pri »Vpišem« prednost tistim, ki jih še ne zna napisati
     const vadim = po('vadim').slice(0, 2);
     const ostalo = [...premesaj([...po('nova'), ...po('skoraj')]), ...po('vadim').filter(d => !vadim.includes(d)), ...po('znam')];
     izbor = premesaj([...vadim, ...ostalo.slice(0, STEVILO - vadim.length)]);
@@ -475,18 +504,21 @@ $('preveri').addEventListener('click', () => {
       z.querySelectorAll('.moznost').forEach(m => { m.disabled = true; });
     }
     if (r.ok) prav++;
-    rezultati.push({ k: r.d.k, ok: r.ok });
+    rezultati.push({ k: r.d.k, ok: r.ok, vpis: nacin === 'vpis' });
   });
   /* Napredek prijavljenega: stanje vsake zastave pred in po krogu (lokalno takoj, v bazo v ozadju). */
-  const ob = obmocje(), znamPrej = steviloZnam(ob);
-  const prejStanja = krog.map(r => stanje(r.d.k));
+  const st = stanjeNacina(), ob = obmocje(), znamPrej = steviloZnam(ob, st);
+  const prejStanja = krog.map(r => st(r.d.k));
+  let znacke = [];
   if (ucenec && MOJE) {
-    rezultati.forEach(({ k, ok }) => {
-      const m = MOJE[k] || (MOJE[k] = { prav: 0, narobe: 0, zadnji: '' });
+    rezultati.forEach(({ k, ok, vpis }) => {
+      const m = MOJE[k] || (MOJE[k] = { prav: 0, narobe: 0, zadnji: '', vpis: '' });
       if (ok) m.prav++; else m.narobe++;
       m.zadnji = (m.zadnji + (ok ? '1' : '0')).slice(-3);
+      if (vpis) m.vpis = ((m.vpis || '') + (ok ? '1' : '0')).slice(-3);
     });
     rpc('sola_zastave_shrani', { p_student: ucenec.id, p_rezultati: rezultati });
+    znacke = noveZnacke();
   }
   /* Razkrivanje po vrsti, vsaka zastava s svojim zvokom, na koncu sporočilo in melodija. */
   const KORAK = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 320;
@@ -498,7 +530,7 @@ $('preveri').addEventListener('click', () => {
     });
     z.classList.add(r.ok ? 'prav' : 'narobe', 'razkrita');
     z.querySelector('.odg').innerHTML = (r.ok ? `✔ ${esc(r.d.sl)}` : `✘ To je ${esc(r.d.sl)}<small>${r.d.c}</small>`)
-      + (ucenec && MOJE ? stanjeKartice(prejStanja[z.dataset.i], stanje(r.d.k)) : '');
+      + (ucenec && MOJE ? stanjeKartice(prejStanja[z.dataset.i], st(r.d.k)) : '');
     z.querySelector('img').alt = 'Zastava: ' + r.d.sl;
     (r.ok ? ZVOK.prav : ZVOK.narobe)();
   }, i * KORAK));
@@ -506,11 +538,11 @@ $('preveri').addEventListener('click', () => {
     $('sporocilo').textContent = sporocilo(prav, krog.length);
     $('sporocilo').classList.toggle('vse', prav === krog.length);
     ZVOK.konec(prav, krog.length);
-    const mejnik = ucenec && MOJE ? pokaziCilj(ob, znamPrej) : 0;
-    if (prav === krog.length || mejnik) konfeti();
-    if (mejnik) setTimeout(() => ZVOK.konec(6, 6), 700);
-    const nove = krog.filter((r, i) => prejStanja[i] !== 'znam' && stanje(r.d.k) === 'znam').map(r => r.d.sl);
-    $('nove-znane').textContent = nove.length ? `⭐ ${nove.length === 1 ? 'Novo znaš' : 'Nove znaš'}: ${nove.join(', ')}` : '';
+    const mejnik = ucenec && MOJE ? pokaziCilj(ob, znamPrej, st, znacke) : 0;
+    if (prav === krog.length || mejnik || znacke.length) konfeti();
+    if (mejnik || znacke.length) setTimeout(() => ZVOK.konec(6, 6), 700);
+    const nove = krog.filter((r, i) => prejStanja[i] !== 'znam' && st(r.d.k) === 'znam').map(r => r.d.sl);
+    $('nove-znane').textContent = nove.length ? `⭐ ${nove.length === 1 ? 'Novo znaš' : 'Nove znaš'}${nacin === 'vpis' ? ' napisati' : ''}: ${nove.join(', ')}` : '';
     $('nove').hidden = false; $('nove').focus({ preventScroll: true });
     $('sporocilo').scrollIntoView({ behavior: KORAK ? 'smooth' : 'auto', block: 'center' });
   }, kartice.length * KORAK + 250);
@@ -518,10 +550,10 @@ $('preveri').addEventListener('click', () => {
 
 /* ── Povratna informacija med igro ── */
 const obmocje = () => DRZAVE.filter(d => !celine.size || celine.has(d.c));
-const steviloZnam = ds => ds.filter(d => stanje(d.k) === 'znam').length;
+const steviloZnam = (ds, st = stanje) => ds.filter(d => st(d.k) === 'znam').length;
 const RODILNIK = { 'Evropa': 'Evrope', 'Azija': 'Azije', 'Afrika': 'Afrike', 'Severna Amerika': 'Severne Amerike', 'Južna Amerika': 'Južne Amerike', 'Oceanija': 'Oceanije' };
 const imeObmocja = () => !celine.size ? 'sveta' : [...celine].map(c => RODILNIK[c] || c).join(' in ');
-const naslovObmocja = () => !celine.size ? '🌍 Ves svet' : [...celine].join(' + ');
+const naslovObmocja = () => (nacin === 'vpis' ? '✍️ ' : '') + (!celine.size ? '🌍 Ves svet' : [...celine].join(' + '));
 /* 1 zastava, 2 zastavi, 3 in 4 zastave, 5+ zastav */
 const zastav = n => { const e = n % 100; return e === 1 ? 'zastava' : e === 2 ? 'zastavi' : e === 3 || e === 4 ? 'zastave' : 'zastav'; };
 const potrebuje = n => { const e = n % 100; return e === 2 ? 'potrebujeta' : e === 3 || e === 4 ? 'potrebujejo' : 'potrebuje'; };
@@ -529,33 +561,41 @@ const MEJNIKI = [10, 25, 50, 75, 90, 100];
 
 /* Kratko stanje pod imenom na kartici: kaj je ta odgovor pomenil za učenčevo znanje. */
 function stanjeKartice(prej, po) {
-  if (po === 'znam' && prej !== 'znam') return `<span class="stanje nova-znana">⭐ Zdaj jo znaš!</span>`;
-  if (po === 'znam') return `<span class="stanje">Že jo znaš 👍</span>`;
-  if (po === 'skoraj') return `<span class="stanje">Še enkrat prav, pa jo znaš!</span>`;
+  const pis = nacin === 'vpis';
+  if (po === 'znam' && prej !== 'znam') return `<span class="stanje nova-znana">${pis ? '✍️ Zdaj jo znaš napisati!' : '⭐ Zdaj jo znaš!'}</span>`;
+  if (po === 'znam') return `<span class="stanje">${pis ? 'Že jo znaš napisati 👍' : 'Že jo znaš 👍'}</span>`;
+  if (po === 'skoraj') return `<span class="stanje">${pis ? 'Še enkrat napiši prav, pa jo znaš!' : 'Še enkrat prav, pa jo znaš!'}</span>`;
   if (prej === 'znam') return `<span class="stanje">Ušla ti je. Kmalu pride spet.</span>`;
   return `<span class="stanje">Kmalu jo dobiš še enkrat.</span>`;
 }
 
 /* Po krogu: trak za izbrane celine (raste od prej do zdaj), % in koliko manjka do naslednjega mejnika.
    Vrne doseženi mejnik (npr. 50) ali 0. */
-function pokaziCilj(ob, znamPrej) {
-  const vseh = ob.length, znam = steviloZnam(ob), skoraj = ob.filter(d => stanje(d.k) === 'skoraj').length;
+function pokaziCilj(ob, znamPrej, st, znacke) {
+  const pis = nacin === 'vpis';
+  const vseh = ob.length, znam = steviloZnam(ob, st), skoraj = ob.filter(d => st(d.k) === 'skoraj').length;
   const pct = x => 100 * x / vseh, ime = imeObmocja();
   const dosezen = MEJNIKI.filter(m => pct(znamPrej) < m && pct(znam) >= m).pop() || 0;
   const naslednji = MEJNIKI.find(m => pct(znam) < m);
   let sporocilo, razred = '';
-  if (dosezen === 100) { sporocilo = `🏆 Znaš VSE zastave ${ime}!`; razred = 'mejnik'; }
-  else if (dosezen) { sporocilo = `🏅 Zdaj znaš že ${dosezen} % ${ime}!`; razred = 'mejnik'; }
-  else if (!naslednji) sporocilo = `🏆 Vse zastave ${ime} že znaš! Izberi še kakšno celino. 🌍`;
-  else { const manjka = Math.ceil(naslednji * vseh / 100) - znam; sporocilo = `Še ${manjka} ${zastav(manjka)} do ${naslednji} % ${ime}! 🎯`; }
+  const znaS = pis ? 'znaš napisati' : 'znaš';
+  if (dosezen === 100) { sporocilo = `🏆 VSE zastave ${ime} ${znaS}!`; razred = 'mejnik'; }
+  else if (dosezen) { sporocilo = `🎉 Zdaj ${znaS} že ${dosezen} % ${ime}!`; razred = 'mejnik'; }
+  else if (!naslednji) sporocilo = `🏆 Vse zastave ${ime} že ${znaS}! ${pis ? 'Izberi še kakšno celino. 🌍' : 'Poskusi jih še napisati (✍️ Vpišem) za 🏅 medaljo!'}`;
+  else { const manjka = Math.ceil(naslednji * vseh / 100) - znam;
+    sporocilo = `Še ${manjka} ${zastav(manjka)} do ${naslednji === 100 ? (pis ? '🏅 medalje' : '⭐ zvezdice') : naslednji + ' % ' + ime}! 🎯`; }
+  /* Nova značka je največja novica kroga. */
+  const zn = (znacke || []).map(z => z.v === 'medalja'
+    ? `<div class="cilj-znacka">🏅</div><p class="cilj-sporocilo mejnik">MEDALJA! Vse zastave ${RODILNIK[z.c]} znaš napisati!</p>`
+    : `<div class="cilj-znacka">⭐</div><p class="cilj-sporocilo mejnik">Zvezdica! Znaš vse zastave ${RODILNIK[z.c]}!</p>`).join('');
   const namig = skoraj && znam < vseh ? `${skoraj} ${zastav(skoraj)} ${potrebuje(skoraj)} samo še en pravilen odgovor.` : '';
   const plus = znam - znamPrej;
-  $('cilj').innerHTML = `<div class="cilj-vrh"><span>${esc(naslovObmocja())}: znaš ${znam} od ${vseh}${plus > 0 ? `<span class="plus">+${plus} ⭐</span>` : ''}</span><b>${Math.round(pct(znam))} %</b></div>
+  $('cilj').innerHTML = `<div class="cilj-vrh"><span>${esc(naslovObmocja())}: ${znaS} ${znam} od ${vseh}${plus > 0 ? `<span class="plus">+${plus} ⭐</span>` : ''}</span><b>${Math.round(pct(znam))} %</b></div>
     <div class="trak" role="img" aria-label="Znaš ${Math.round(pct(znam))} % zastav ${esc(ime)}"><i class="znam" style="width:${pct(znamPrej)}%"></i>${MEJNIKI.slice(0, -1).map(m => `<span class="mejnik" style="left:${m}%"></span>`).join('')}</div>
-    <p class="cilj-sporocilo ${razred}">${sporocilo}</p>${namig ? `<p class="cilj-namig">${namig}</p>` : ''}`;
+    ${zn}${zn && dosezen === 100 ? '' : `<p class="cilj-sporocilo ${zn ? '' : razred}">${sporocilo}</p>`}${namig ? `<p class="cilj-namig">${namig}</p>` : ''}`;
   $('cilj').hidden = false;
   requestAnimationFrame(() => requestAnimationFrame(() => { $('cilj').querySelector('.znam').style.width = pct(znam) + '%'; }));
-  return dosezen;
+  return dosezen || (znacke && znacke.length ? 1 : 0);
 }
 </script>
 </body>
