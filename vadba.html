@@ -117,8 +117,21 @@
   .prijava a { color: var(--accent-ink); }
   .nove-znane { width: 100%; text-align: center; font-weight: 800; color: var(--good); margin: -4px 0 4px; }
   .nove-znane:empty { display: none; }
-  .np-skupaj { width: 100%; text-align: center; color: var(--muted); font-weight: 800; margin: -4px 0 6px; }
-  .np-skupaj:empty { display: none; }
+  /* Napredek med igro: stanje zastave na kartici in cilj za izbrane celine po vsakem krogu */
+  .z .stanje { display: block; margin-top: 3px; font-size: .8rem; font-weight: 800; color: var(--muted); }
+  .z .stanje.nova-znana { color: #b45309; }
+  .cilj-vrstica { width: 100%; display: flex; justify-content: center; }
+  .cilj-vrstica:has(> [hidden]) { display: none; }
+  .cilj { width: 100%; max-width: 560px; background: var(--surface); border: 3px solid var(--line-2); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 14px 18px 16px; text-align: center; margin: 0 0 6px; }
+  .cilj-vrh { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-weight: 800; margin-bottom: 8px; text-align: left; }
+  .cilj-vrh b { font-size: 1.9rem; font-weight: 900; color: var(--good); line-height: 1; }
+  .cilj-vrh .plus { color: #b45309; font-weight: 900; margin-left: 6px; font-size: 1rem; }
+  .cilj .trak { height: 20px; position: relative; }
+  .cilj .trak .znam { transition: width 1.1s cubic-bezier(.2,.8,.2,1); }
+  .cilj .trak .mejnik { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(255,255,255,.85); }
+  .cilj-sporocilo { margin: 10px 0 0; font-weight: 900; font-size: 1.1rem; }
+  .cilj-sporocilo.mejnik { color: var(--good); font-size: 1.25rem; animation: hop .6s ease-out; }
+  .cilj-namig { margin: 4px 0 0; color: var(--muted); font-weight: 700; font-size: .88rem; }
   @media (max-width: 460px) { .np-celine { grid-template-columns: 1fr 1fr; } }
 
   .z.razkrita { animation: razkrij .35s ease-out; }
@@ -181,7 +194,7 @@
     <div class="noga">
       <p class="sporocilo" id="sporocilo" aria-live="polite"></p>
       <p class="nove-znane" id="nove-znane"></p>
-      <p class="np-skupaj" id="np-skupaj"></p>
+      <div class="cilj-vrstica"><div class="cilj" id="cilj" hidden></div></div>
       <button class="velik" type="button" id="preveri">Preveri ✔</button>
       <button class="velik" type="button" id="nove" hidden>🔁 Novih 6 zastav</button>
       <button class="tih" type="button" id="nazaj">↩ Začetek</button>
@@ -358,7 +371,7 @@ function novKrog(vrsta = '') {
         : `<div class="moznosti" role="group" aria-label="Država za zastavo ${i + 1}">${r.moznosti.map(m => `<button class="moznost" type="button" data-k="${esc(m.k)}" aria-pressed="false">${esc(m.sl)}</button>`).join('')}</div>`}
       <div class="odg"></div>
     </div>`).join('');
-  $('sporocilo').textContent = ''; $('nove-znane').textContent = ''; $('np-skupaj').textContent = '';
+  $('sporocilo').textContent = ''; $('nove-znane').textContent = ''; $('cilj').hidden = true;
   $('preveri').hidden = false; $('nove').hidden = true;
   $('start').hidden = true; $('igra').hidden = false;
   $('napredek').hidden = true; $('prijava-namig').hidden = true;   // med igro samo zastave
@@ -464,6 +477,17 @@ $('preveri').addEventListener('click', () => {
     if (r.ok) prav++;
     rezultati.push({ k: r.d.k, ok: r.ok });
   });
+  /* Napredek prijavljenega: stanje vsake zastave pred in po krogu (lokalno takoj, v bazo v ozadju). */
+  const ob = obmocje(), znamPrej = steviloZnam(ob);
+  const prejStanja = krog.map(r => stanje(r.d.k));
+  if (ucenec && MOJE) {
+    rezultati.forEach(({ k, ok }) => {
+      const m = MOJE[k] || (MOJE[k] = { prav: 0, narobe: 0, zadnji: '' });
+      if (ok) m.prav++; else m.narobe++;
+      m.zadnji = (m.zadnji + (ok ? '1' : '0')).slice(-3);
+    });
+    rpc('sola_zastave_shrani', { p_student: ucenec.id, p_rezultati: rezultati });
+  }
   /* Razkrivanje po vrsti, vsaka zastava s svojim zvokom, na koncu sporočilo in melodija. */
   const KORAK = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 320;
   kartice.forEach((z, i) => setTimeout(() => {
@@ -473,7 +497,8 @@ $('preveri').addEventListener('click', () => {
       else if (m.dataset.k === r.izbrana) m.classList.add('napacna');
     });
     z.classList.add(r.ok ? 'prav' : 'narobe', 'razkrita');
-    z.querySelector('.odg').innerHTML = r.ok ? `✔ ${esc(r.d.sl)}` : `✘ To je ${esc(r.d.sl)}<small>${r.d.c}</small>`;
+    z.querySelector('.odg').innerHTML = (r.ok ? `✔ ${esc(r.d.sl)}` : `✘ To je ${esc(r.d.sl)}<small>${r.d.c}</small>`)
+      + (ucenec && MOJE ? stanjeKartice(prejStanja[z.dataset.i], stanje(r.d.k)) : '');
     z.querySelector('img').alt = 'Zastava: ' + r.d.sl;
     (r.ok ? ZVOK.prav : ZVOK.narobe)();
   }, i * KORAK));
@@ -481,27 +506,56 @@ $('preveri').addEventListener('click', () => {
     $('sporocilo').textContent = sporocilo(prav, krog.length);
     $('sporocilo').classList.toggle('vse', prav === krog.length);
     ZVOK.konec(prav, krog.length);
-    if (prav === krog.length) konfeti();
+    const mejnik = ucenec && MOJE ? pokaziCilj(ob, znamPrej) : 0;
+    if (prav === krog.length || mejnik) konfeti();
+    if (mejnik) setTimeout(() => ZVOK.konec(6, 6), 700);
+    const nove = krog.filter((r, i) => prejStanja[i] !== 'znam' && stanje(r.d.k) === 'znam').map(r => r.d.sl);
+    $('nove-znane').textContent = nove.length ? `⭐ ${nove.length === 1 ? 'Novo znaš' : 'Nove znaš'}: ${nove.join(', ')}` : '';
     $('nove').hidden = false; $('nove').focus({ preventScroll: true });
     $('sporocilo').scrollIntoView({ behavior: KORAK ? 'smooth' : 'auto', block: 'center' });
-    shraniKrog(rezultati);
   }, kartice.length * KORAK + 250);
 });
 
-/* Napredek: lokalno takoj (za sporočilo), v bazo v ozadju. */
-function shraniKrog(rezultati) {
-  if (!ucenec || !MOJE) return;
-  const nove = [];
-  rezultati.forEach(({ k, ok }) => {
-    const prej = stanje(k);
-    const m = MOJE[k] || (MOJE[k] = { prav: 0, narobe: 0, zadnji: '' });
-    if (ok) m.prav++; else m.narobe++;
-    m.zadnji = (m.zadnji + (ok ? '1' : '0')).slice(-3);
-    if (prej !== 'znam' && stanje(k) === 'znam') nove.push(DRZAVE.find(d => d.k === k).sl);
-  });
-  $('nove-znane').textContent = nove.length ? `⭐ ${nove.length === 1 ? 'Novo znaš' : 'Nove znaš'}: ${nove.join(', ')}` : '';
-  $('np-skupaj').textContent = `Skupaj že znaš ${DRZAVE.filter(d => stanje(d.k) === 'znam').length} od ${DRZAVE.length} zastav.`;
-  rpc('sola_zastave_shrani', { p_student: ucenec.id, p_rezultati: rezultati });
+/* ── Povratna informacija med igro ── */
+const obmocje = () => DRZAVE.filter(d => !celine.size || celine.has(d.c));
+const steviloZnam = ds => ds.filter(d => stanje(d.k) === 'znam').length;
+const RODILNIK = { 'Evropa': 'Evrope', 'Azija': 'Azije', 'Afrika': 'Afrike', 'Severna Amerika': 'Severne Amerike', 'Južna Amerika': 'Južne Amerike', 'Oceanija': 'Oceanije' };
+const imeObmocja = () => !celine.size ? 'sveta' : [...celine].map(c => RODILNIK[c] || c).join(' in ');
+const naslovObmocja = () => !celine.size ? '🌍 Ves svet' : [...celine].join(' + ');
+/* 1 zastava, 2 zastavi, 3 in 4 zastave, 5+ zastav */
+const zastav = n => { const e = n % 100; return e === 1 ? 'zastava' : e === 2 ? 'zastavi' : e === 3 || e === 4 ? 'zastave' : 'zastav'; };
+const potrebuje = n => { const e = n % 100; return e === 2 ? 'potrebujeta' : e === 3 || e === 4 ? 'potrebujejo' : 'potrebuje'; };
+const MEJNIKI = [10, 25, 50, 75, 90, 100];
+
+/* Kratko stanje pod imenom na kartici: kaj je ta odgovor pomenil za učenčevo znanje. */
+function stanjeKartice(prej, po) {
+  if (po === 'znam' && prej !== 'znam') return `<span class="stanje nova-znana">⭐ Zdaj jo znaš!</span>`;
+  if (po === 'znam') return `<span class="stanje">Že jo znaš 👍</span>`;
+  if (po === 'skoraj') return `<span class="stanje">Še enkrat prav, pa jo znaš!</span>`;
+  if (prej === 'znam') return `<span class="stanje">Ušla ti je. Kmalu pride spet.</span>`;
+  return `<span class="stanje">Kmalu jo dobiš še enkrat.</span>`;
+}
+
+/* Po krogu: trak za izbrane celine (raste od prej do zdaj), % in koliko manjka do naslednjega mejnika.
+   Vrne doseženi mejnik (npr. 50) ali 0. */
+function pokaziCilj(ob, znamPrej) {
+  const vseh = ob.length, znam = steviloZnam(ob), skoraj = ob.filter(d => stanje(d.k) === 'skoraj').length;
+  const pct = x => 100 * x / vseh, ime = imeObmocja();
+  const dosezen = MEJNIKI.filter(m => pct(znamPrej) < m && pct(znam) >= m).pop() || 0;
+  const naslednji = MEJNIKI.find(m => pct(znam) < m);
+  let sporocilo, razred = '';
+  if (dosezen === 100) { sporocilo = `🏆 Znaš VSE zastave ${ime}!`; razred = 'mejnik'; }
+  else if (dosezen) { sporocilo = `🏅 Zdaj znaš že ${dosezen} % ${ime}!`; razred = 'mejnik'; }
+  else if (!naslednji) sporocilo = `🏆 Vse zastave ${ime} že znaš! Izberi še kakšno celino. 🌍`;
+  else { const manjka = Math.ceil(naslednji * vseh / 100) - znam; sporocilo = `Še ${manjka} ${zastav(manjka)} do ${naslednji} % ${ime}! 🎯`; }
+  const namig = skoraj && znam < vseh ? `${skoraj} ${zastav(skoraj)} ${potrebuje(skoraj)} samo še en pravilen odgovor.` : '';
+  const plus = znam - znamPrej;
+  $('cilj').innerHTML = `<div class="cilj-vrh"><span>${esc(naslovObmocja())}: znaš ${znam} od ${vseh}${plus > 0 ? `<span class="plus">+${plus} ⭐</span>` : ''}</span><b>${Math.round(pct(znam))} %</b></div>
+    <div class="trak" role="img" aria-label="Znaš ${Math.round(pct(znam))} % zastav ${esc(ime)}"><i class="znam" style="width:${pct(znamPrej)}%"></i>${MEJNIKI.slice(0, -1).map(m => `<span class="mejnik" style="left:${m}%"></span>`).join('')}</div>
+    <p class="cilj-sporocilo ${razred}">${sporocilo}</p>${namig ? `<p class="cilj-namig">${namig}</p>` : ''}`;
+  $('cilj').hidden = false;
+  requestAnimationFrame(() => requestAnimationFrame(() => { $('cilj').querySelector('.znam').style.width = pct(znam) + '%'; }));
+  return dosezen;
 }
 </script>
 </body>
