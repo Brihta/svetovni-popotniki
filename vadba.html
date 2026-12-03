@@ -9,7 +9,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <!--
   Vadba zastav za učence (povezava z Brihta Šole › Programi in igre).
-  Brez točk, skupin in lestvice. Prijavljen učenec vidi svoje znanje po celinah in značke ⭐ (zna vse) in 🏅 (zna vse napisati) (supabase_zastave.sql v repozitoriju sola).
+  Brez točk, skupin in lestvice. Prijavljen učenec vidi svoje znanje na zemljevidu celin (js/zemljevid.js, Natural Earth)  in značke ⭐ (zna vse) in 🏅 (zna vse napisati) (supabase_zastave.sql v repozitoriju sola).
   Podatki: js/drzave.js (DRZAVE, CELINE), zastave: assets/zastave/<k>.svg.
   Pisave: samo sistemske (brez Google Fonts, GDPR).
 -->
@@ -100,16 +100,6 @@
   .krog::after { content: ''; position: absolute; inset: 14%; border-radius: 50%; background: var(--surface); }
   .krog b { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 1; font-weight: 900; font-size: 1.7rem; line-height: 1; }
   .krog b small { font-size: .72rem; color: var(--muted); font-weight: 800; margin-top: 3px; }
-  .np-celine { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-  .np-cel { border: 2px solid var(--line-2); background: var(--chip); border-radius: var(--r-md); padding: 12px 6px 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-weight: 900; font-size: .92rem; color: var(--ink); }
-  .np-cel:hover { border-color: var(--accent); }
-  .np-cel .krog { --v: 68px; margin-bottom: 4px; }
-  .np-cel .krog b { font-size: .95rem; }
-  .np-cel em { font-style: normal; color: var(--muted); font-size: .78rem; font-weight: 700; }
-  .np-cel { position: relative; }
-  .np-cel .znacke { position: absolute; top: 6px; right: 8px; display: flex; gap: 2px; font-size: 1.05rem; }
-  .np-cel .znacke i { font-style: normal; filter: grayscale(1); opacity: .22; }
-  .np-cel .znacke i.ima { filter: none; opacity: 1; animation: hop .6s ease-out; }
   .np-dva { display: flex; gap: 18px; justify-content: center; }
   .np-dva figure { margin: 0; text-align: center; }
   .np-dva figcaption { margin-top: 6px; font-weight: 800; font-size: .9rem; line-height: 1.25; color: var(--muted); }
@@ -119,6 +109,33 @@
   .np-dva.mala .krog b { font-size: .8rem; }
   .np-dva.mala .krog + .krog { opacity: .95; }
   .cilj-znacka { font-size: 3rem; line-height: 1; margin: 6px 0 0; animation: hop .8s ease-out; }
+  /* Zemljevid znanja */
+  :root { --zv-prazno: #d6c4a2; --zv-morje: #d3e6f5; }
+  .zv { margin-top: 6px; }
+  .zv-glava { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .zv-glava h3 { margin: 0; font-size: 1.1rem; }
+  .zv-nacin { display: inline-flex; border: 2px solid var(--line-2); border-radius: 999px; overflow: hidden; }
+  .zv-nacin button { border: 0; background: var(--surface); color: var(--ink); font-weight: 800; font-size: .88rem; padding: 6px 12px; }
+  .zv-nacin button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .zv-karta { position: relative; background: var(--zv-morje); border-radius: var(--r-md); overflow: hidden; border: 2px solid var(--line-2); }
+  .zv-karta svg { display: block; width: 100%; height: auto; }
+  .zv-karta path { stroke: rgba(255,255,255,.7); stroke-width: .5; cursor: pointer; transition: filter .15s; }
+  .zv-karta path.svetli { filter: brightness(1.08) drop-shadow(0 0 3px rgba(31,35,64,.55)); }
+  .zv-pl { position: absolute; transform: translate(-50%, -50%); border: 2px solid rgba(31,35,64,.18); background: rgba(255,255,255,.93); border-radius: 12px;
+    padding: 4px 8px 5px; display: flex; flex-direction: column; align-items: center; gap: 1px; color: var(--ink); line-height: 1.15;
+    box-shadow: 0 4px 12px -6px rgba(31,35,64,.5); white-space: nowrap; }
+  .zv-pl:hover, .zv-pl.svetli { border-color: var(--accent); transform: translate(-50%, -50%) scale(1.06); }
+  .zv-ime { font-weight: 900; font-size: .82rem; }
+  .zv-st { display: flex; gap: 6px; font-size: .72rem; font-weight: 800; color: var(--muted); }
+  .zv-st .akt { color: var(--ink); font-size: .9rem; font-weight: 900; }
+  .zv-n { font-size: .68rem; font-weight: 700; color: var(--muted); }
+  .zv-lestvica { display: flex; align-items: center; gap: 8px; justify-content: center; margin: 10px 0 0; font-size: .75rem; font-weight: 800; color: var(--muted); }
+  .zv-lestvica i { display: block; width: 180px; height: 10px; border-radius: 999px; }
+  @media (max-width: 620px) {
+    .zv-pl { padding: 2px 5px 3px; border-radius: 9px; }
+    .zv-ime { font-size: .66rem; } .zv-st { font-size: .6rem; gap: 3px; } .zv-st .akt { font-size: .7rem; } .zv-n { display: none; }
+  }
+  @media (max-width: 420px) { .zv-st span:not(.akt) { display: none; } }
   .np-namig { text-align: center; color: var(--muted); font-size: .8rem; font-weight: 700; margin: 8px 0 0; }
   .np-napaka { color: var(--muted); font-weight: 700; margin: 0; }
   .np-tezke { margin-top: 18px; padding-top: 16px; border-top: 2px dashed var(--line); }
@@ -146,7 +163,6 @@
   .cilj-sporocilo { margin: 10px 0 0; font-weight: 900; font-size: 1.1rem; }
   .cilj-sporocilo.mejnik { color: var(--good); font-size: 1.25rem; animation: hop .6s ease-out; }
   .cilj-namig { margin: 4px 0 0; color: var(--muted); font-weight: 700; font-size: .88rem; }
-  @media (max-width: 460px) { .np-celine { grid-template-columns: 1fr 1fr; } }
 
   .z.razkrita { animation: razkrij .35s ease-out; }
   @keyframes razkrij { 40% { transform: scale(1.04); } }
@@ -174,6 +190,8 @@
     :root:not([data-theme="light"]) .z.narobe { background: linear-gradient(var(--bad-bg), var(--surface) 60%); }
     :root:not([data-theme="light"]) .celina[aria-pressed="true"] { background: #fff; color: #14162b; border-color: #fff; }
     :root:not([data-theme="light"]) .z input:focus { background: var(--surface); }
+    :root:not([data-theme="light"]) { --zv-prazno: #3a3f6b; --zv-morje: #1a2a4a; }
+    :root:not([data-theme="light"]) .zv-pl { background: rgba(31,34,64,.93); border-color: rgba(255,255,255,.2); }
   }
 </style>
 </head>
@@ -215,10 +233,11 @@
     </div>
   </section>
 
-  <p class="vir">Zastave: <a href="https://github.com/lipis/flag-icons" target="_blank" rel="noopener">flag-icons</a> (prosta licenca MIT).</p>
+  <p class="vir">Zastave: <a href="https://github.com/lipis/flag-icons" target="_blank" rel="noopener">flag-icons</a> (prosta licenca MIT). Zemljevid: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (javna domena).</p>
 </div>
 
 <script src="js/drzave.js"></script>
+<script src="js/zemljevid.js"></script>
 <script>
 'use strict';
 const STEVILO = 6;
@@ -298,23 +317,64 @@ function izrisiNapredek() {
         <figure>${krogHtml(DRZAVE, 'napišem', stanjeVpis)}<figcaption>✍️ <b>${tp.n.znam}</b> od ${DRZAVE.length}<br>znaš napisati</figcaption></figure></div>
       <div class="legenda"><span class="l-znam">Znam</span><span class="l-skoraj">Skoraj (še enkrat prav)</span><span class="l-vadim">Še vadim</span><span class="l-nova">Še ne poznam</span></div>
     </div>
-    <div class="np-celine">${CELINE.map(c => { const ds = DRZAVE.filter(d => d.c === c), x = trak(ds);
-      const zv = imaZnacko(c, 'zvezda'), me = imaZnacko(c, 'medalja'), pis = ds.filter(d => stanjeVpis(d.k) === 'znam').length;
-      return `<button class="np-cel" type="button" data-celina="${esc(c)}" aria-label="${esc(c)}: znaš ${x.n.znam} od ${ds.length}, napisati ${pis}.${zv ? ' Zvezdica.' : ''}${me ? ' Medalja.' : ''} Vadi to celino.">
-        <span class="znacke" aria-hidden="true"><i class="${zv ? 'ima' : ''}">⭐</i><i class="${me ? 'ima' : ''}">🏅</i></span>
-        <span class="np-dva mala">${krogHtml(ds)}${krogHtml(ds, '', stanjeVpis)}</span>${esc(c)}<em>🔘 ${x.n.znam} / ${ds.length} · ✍️ ${pis} / ${ds.length}</em></button>`; }).join('')}</div>
-    <p class="np-namig">Klikni celino, pa vadiš samo njene zastave.<br>⭐ zvezdica: znaš vse zastave celine. 🏅 medalja: vse jih znaš tudi <b>napisati</b> (✍️ Vpišem).</p>
+    ${zemljevidHtml()}
     ${tezke.length ? `<div class="np-tezke"><h3>🔁 Te zastave še vadiš</h3>
       <div class="mini">${tezke.slice(0, 12).map(d => `<figure><img src="assets/zastave/${esc(d.k)}.svg" alt="" loading="lazy">${esc(d.sl)}</figure>`).join('')}</div>
       <div class="np-gumbi"><button class="velik" type="button" id="vadi-tezke">🎯 Vadi te zastave</button></div></div>` : ''}`;
   $n.hidden = false;
   const b = $('vadi-tezke');
   if (b) b.onclick = () => novKrog('tezke');
-  $n.querySelectorAll('.np-cel').forEach(x => x.onclick = () => {
-    celine.clear(); celine.add(x.dataset.celina); videne.clear(); oznaciCeline();
-    try { localStorage.setItem('zastave_celine', JSON.stringify([...celine])); } catch (e) {}
-    novKrog();
+  $n.querySelectorAll('[data-celina]').forEach(x => {
+    x.onclick = () => {
+      celine.clear(); celine.add(x.dataset.celina); videne.clear(); oznaciCeline();
+      try { localStorage.setItem('zastave_celine', JSON.stringify([...celine])); } catch (e) {}
+      novKrog();
+    };
+    /* Ploščica in celina na zemljevidu se osvetlita skupaj. */
+    const sv = on => $n.querySelectorAll(`[data-celina="${x.dataset.celina}"]`).forEach(y => y.classList.toggle('svetli', on));
+    x.onmouseenter = x.onfocus = () => sv(true);
+    x.onmouseleave = x.onblur = () => sv(false);
   });
+  $n.querySelectorAll('.zv-nacin button').forEach(x => x.onclick = () => {
+    zemljevidNacin = x.dataset.zn;
+    try { localStorage.setItem('zastave_zemljevid', zemljevidNacin); } catch (e) {}
+    izrisiNapredek();
+  });
+}
+
+/* ── Zemljevid znanja: celine pobarvane po % (izbiranje ali pisanje), na vsaki ploščica s podatki. ── */
+let zemljevidNacin = 'izbira';
+try { if (localStorage.getItem('zastave_zemljevid') === 'vpis') zemljevidNacin = 'vpis'; } catch (e) {}
+/* Kje na zemljevidu stoji ploščica celine (v % širine in višine). */
+const ZV_MESTA = { 'Severna Amerika': [21.7, 44], 'Južna Amerika': [33.3, 75.8], 'Evropa': [49, 27], 'Afrika': [55.6, 67.9], 'Azija': [75.6, 44], 'Oceanija': [87.2, 80.9] };
+/* 0 % = bež (še ne poznaš), nato od rumene proti temno zeleni. */
+function barvaZnanja(p) {
+  if (p <= 0) return 'var(--zv-prazno)';
+  const t = Math.min(p, 100) / 100;
+  return `hsl(${48 + 94 * t} ${80 - 18 * t}% ${70 - 30 * t}%)`;
+}
+function zemljevidHtml() {
+  if (typeof ZEMLJEVID === 'undefined') return '';
+  const pis = zemljevidNacin === 'vpis';
+  const podatki = CELINE.map(c => {
+    const ds = DRZAVE.filter(d => d.c === c);
+    const iz = ds.filter(d => stanje(d.k) === 'znam').length, na = ds.filter(d => stanjeVpis(d.k) === 'znam').length;
+    return { c, n: ds.length, iz, na, pIz: 100 * iz / ds.length, pNa: 100 * na / ds.length, zv: imaZnacko(c, 'zvezda'), me: imaZnacko(c, 'medalja') };
+  });
+  const poti = podatki.map(x => `<path d="${ZEMLJEVID.celine[x.c]}" fill="${barvaZnanja(pis ? x.pNa : x.pIz)}" data-celina="${esc(x.c)}"><title>${esc(x.c)}</title></path>`).join('');
+  const ploscice = podatki.map(x => `<button class="zv-pl" type="button" data-celina="${esc(x.c)}" style="left:${ZV_MESTA[x.c][0]}%;top:${ZV_MESTA[x.c][1]}%"
+      aria-label="${esc(x.c)}: prepoznaš ${x.iz} od ${x.n}, napisati znaš ${x.na}.${x.zv ? ' Zvezdica.' : ''}${x.me ? ' Medalja.' : ''} Vadi to celino.">
+      <span class="zv-ime">${esc(x.c)}${x.zv ? ' ⭐' : ''}${x.me ? ' 🏅' : ''}</span>
+      <span class="zv-st"><span class="${pis ? '' : 'akt'}">🔘 ${Math.round(x.pIz)} %</span><span class="${pis ? 'akt' : ''}">✍️ ${Math.round(x.pNa)} %</span></span>
+      <span class="zv-n">${pis ? x.na : x.iz} / ${x.n}</span></button>`).join('');
+  return `<div class="zv">
+    <div class="zv-glava"><h3>🗺️ Tvoj zemljevid znanja</h3>
+      <div class="zv-nacin" role="group" aria-label="Kaj pokaže zemljevid">
+        <button type="button" data-zn="izbira" aria-pressed="${!pis}">🔘 Izbiram</button><button type="button" data-zn="vpis" aria-pressed="${pis}">✍️ Pišem</button></div></div>
+    <div class="zv-karta"><svg viewBox="0 0 ${ZEMLJEVID.w} ${ZEMLJEVID.h}" role="img" aria-label="Zemljevid sveta, celine so pobarvane po tem, koliko zastav znaš">${poti}</svg>${ploscice}</div>
+    <div class="zv-lestvica" aria-hidden="true"><span>0 %</span><i style="background:linear-gradient(90deg, var(--zv-prazno) 0 6%, ${[1, 25, 50, 75, 100].map(p => barvaZnanja(p)).join(', ')})"></i><span>100 %</span></div>
+    <p class="np-namig">Bolj zelena je celina, več njenih zastav znaš. Klikni celino, pa vadiš samo njene zastave.<br>⭐ zvezdica: znaš vse zastave celine. 🏅 medalja: vse jih znaš tudi <b>napisati</b> (✍️ Vpišem).</p>
+  </div>`;
 }
 async function naloziNapredek() {
   if (!ucenec) { izrisiNapredek(); return; }
