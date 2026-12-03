@@ -5,26 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Zastave sveta — vadba</title>
 <meta name="description" content="Vadba zastav za otroke: 6 naključnih zastav, vpiši ali izberi državo.">
-<meta name="theme-color" content="#fff8ef">
+<meta name="theme-color" content="#f1e6d2">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <!--
   Vadba zastav za učence (povezava z Brihta Šole › Programi in igre).
-  Brez točk, skupin, lestvice in prijave; nič se ne shranjuje.
+  Brez točk, skupin in lestvice. Prijavljen učenec vidi svoje znanje po celinah (supabase_zastave.sql v repozitoriju sola).
   Podatki: js/drzave.js (DRZAVE, CELINE), zastave: assets/zastave/<k>.svg.
   Pisave: samo sistemske (brez Google Fonts, GDPR).
 -->
 <style>
   :root {
-    --bg: #fff8ef; --surface: #fff; --ink: #1f2340; --muted: #6b6f8a; --line: #efe6d8; --line-2: #e4d9c7;
+    --bg: #f1e6d2; --surface: #fff; --ink: #1f2340; --muted: #5a5e78; --line: #ece1cd; --line-2: #d3c2a4; --chip: #fbf6ec;
     --accent: #2266ff; --accent-ink: #1a4fd1; --good: #16a34a; --good-bg: #dcfce7; --bad: #e11d48; --bad-bg: #ffe4e6;
     --sun: #ffb020; --r-lg: 20px; --r-md: 14px;
-    --shadow: 0 1px 2px rgba(31,35,64,.05), 0 10px 30px -14px rgba(31,35,64,.28);
+    --shadow: 0 1px 2px rgba(31,35,64,.08), 0 12px 30px -12px rgba(31,35,64,.35);
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   body {
     font-family: ui-rounded, 'SF Pro Rounded', 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
-    color: var(--ink); background: var(--bg) radial-gradient(rgba(31,35,64,.07) 1.2px, transparent 1.3px) 0 0 / 22px 22px;
+    color: var(--ink); background: var(--bg) radial-gradient(rgba(31,35,64,.10) 1.2px, transparent 1.3px) 0 0 / 22px 22px;
     font-size: 17px; line-height: 1.45; min-height: 100vh; -webkit-font-smoothing: antialiased;
   }
   .wrap { max-width: 1040px; margin: 0 auto; padding: 18px 16px 40px; }
@@ -40,7 +40,7 @@
   .start h2 { margin: 0 0 4px; font-size: 1.5rem; }
   .start p { margin: 0 0 18px; color: var(--muted); font-weight: 700; }
   .izbira { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 22px; }
-  .nacin { border: 3px solid var(--line-2); background: var(--bg); border-radius: var(--r-lg); padding: 18px 12px; font-weight: 900; font-size: 1.15rem; color: var(--ink); }
+  .nacin { border: 3px solid var(--line-2); background: var(--chip); border-radius: var(--r-lg); padding: 18px 12px; font-weight: 900; font-size: 1.15rem; color: var(--ink); }
   .nacin span { display: block; font-size: 2.6rem; line-height: 1.1; margin-bottom: 6px; }
   .nacin small { display: block; font-weight: 700; color: var(--muted); font-size: .85rem; margin-top: 4px; }
   .nacin[aria-pressed="true"] { border-color: var(--accent); background: #eaf0ff; }
@@ -56,15 +56,15 @@
 
   /* ── Igra ── */
   .zastave { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-  .z { background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 14px; border: 3px solid transparent; display: flex; flex-direction: column; gap: 12px; }
+  .z { background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 14px; border: 3px solid var(--line-2); display: flex; flex-direction: column; gap: 12px; }
   .z .slika { aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; }
   .z img { max-width: 100%; max-height: 100%; border-radius: 6px; box-shadow: 0 0 0 1px rgba(31,35,64,.12), 0 6px 14px -8px rgba(31,35,64,.5); }
-  .z input { width: 100%; border: 2.5px solid var(--line-2); border-radius: var(--r-md); padding: 11px 12px; font: inherit; font-weight: 800; text-align: center; background: var(--bg); color: var(--ink); }
+  .z input { width: 100%; border: 2.5px solid var(--line-2); border-radius: var(--r-md); padding: 11px 12px; font: inherit; font-weight: 800; text-align: center; background: var(--chip); color: var(--ink); }
   .z input:focus { outline: none; border-color: var(--accent); background: #fff; }
   .moznosti { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .moznost { border: 2.5px solid var(--line-2); background: var(--bg); border-radius: var(--r-md); padding: 9px 6px; font-weight: 800; font-size: .92rem; color: var(--ink); line-height: 1.2; min-height: 52px; }
+  .moznost { border: 2.5px solid var(--line-2); background: var(--chip); box-shadow: 0 2px 0 var(--line-2); border-radius: var(--r-md); padding: 9px 6px; font-weight: 800; font-size: .92rem; color: var(--ink); line-height: 1.2; min-height: 52px; }
   .moznost:hover:not(:disabled) { border-color: var(--accent); }
-  .moznost[aria-pressed="true"] { border-color: var(--accent); background: #eaf0ff; }
+  .moznost[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: #fff; box-shadow: 0 2px 0 var(--accent-ink); }
   .z.prav { border-color: var(--good); background: linear-gradient(var(--good-bg), #fff 60%); }
   .z.narobe { border-color: var(--bad); background: linear-gradient(var(--bad-bg), #fff 60%); }
   .z .odg { display: none; text-align: center; font-weight: 900; font-size: 1.05rem; }
@@ -72,8 +72,8 @@
   .z.prav .odg { color: var(--good); }
   .z.narobe .odg { color: var(--bad); }
   .z.narobe .odg small { display: block; color: var(--muted); font-weight: 700; font-size: .85rem; }
-  .moznost.pravilna { border-color: var(--good); background: var(--good-bg); }
-  .moznost.napacna { border-color: var(--bad); background: var(--bad-bg); text-decoration: line-through; }
+  .moznost.pravilna { border-color: var(--good); background: var(--good-bg); color: var(--ink); box-shadow: none; }
+  .moznost.napacna { border-color: var(--bad); background: var(--bad-bg); color: var(--ink); box-shadow: none; text-decoration: line-through; }
   .moznost:disabled, .z input:disabled { cursor: default; opacity: 1; }
   .noga { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
   .sporocilo { width: 100%; text-align: center; font-weight: 900; font-size: 1.3rem; margin: 0 0 4px; }
@@ -93,10 +93,20 @@
   .legenda span::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
   .legenda .l-znam::before { background: var(--good); } .legenda .l-skoraj::before { background: var(--sun); }
   .legenda .l-vadim::before { background: #fb7185; } .legenda .l-nova::before { background: var(--line-2); }
-  .np-celine { display: grid; gap: 7px; }
-  .np-cel { display: grid; grid-template-columns: 130px 1fr 54px; align-items: center; gap: 10px; font-weight: 800; font-size: .9rem; }
-  .np-cel .trak { height: 10px; }
-  .np-cel em { font-style: normal; color: var(--muted); text-align: right; font-size: .82rem; }
+  .np-vrh { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; justify-content: center; margin-bottom: 18px; }
+  .np-vrh .legenda { flex-direction: column; margin: 0; font-size: .95rem; color: var(--ink); }
+  .krog { --v: 120px; width: var(--v); height: var(--v); border-radius: 50%; position: relative; flex: none; }
+  .krog::after { content: ''; position: absolute; inset: 14%; border-radius: 50%; background: var(--surface); }
+  .krog b { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 1; font-weight: 900; font-size: 1.7rem; line-height: 1; }
+  .krog b small { font-size: .72rem; color: var(--muted); font-weight: 800; margin-top: 3px; }
+  .np-celine { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .np-cel { border: 2px solid var(--line-2); background: var(--chip); border-radius: var(--r-md); padding: 12px 6px 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-weight: 900; font-size: .92rem; color: var(--ink); }
+  .np-cel:hover { border-color: var(--accent); }
+  .np-cel .krog { --v: 68px; margin-bottom: 4px; }
+  .np-cel .krog b { font-size: .95rem; }
+  .np-cel em { font-style: normal; color: var(--muted); font-size: .78rem; font-weight: 700; }
+  .np-namig { text-align: center; color: var(--muted); font-size: .8rem; font-weight: 700; margin: 8px 0 0; }
+  .np-napaka { color: var(--muted); font-weight: 700; margin: 0; }
   .np-tezke { margin-top: 18px; padding-top: 16px; border-top: 2px dashed var(--line); }
   .np-tezke h3 { margin: 0 0 10px; font-size: 1.02rem; }
   .mini { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
@@ -109,7 +119,7 @@
   .nove-znane:empty { display: none; }
   .np-skupaj { width: 100%; text-align: center; color: var(--muted); font-weight: 800; margin: -4px 0 6px; }
   .np-skupaj:empty { display: none; }
-  @media (max-width: 460px) { .np-cel { grid-template-columns: 96px 1fr 46px; } }
+  @media (max-width: 460px) { .np-celine { grid-template-columns: 1fr 1fr; } }
 
   .z.razkrita { animation: razkrij .35s ease-out; }
   @keyframes razkrij { 40% { transform: scale(1.04); } }
@@ -130,9 +140,9 @@
     .z .slika { aspect-ratio: auto; height: 170px; }
   }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --bg: #14162b; --surface: #1f2240; --ink: #f2f3fa; --muted: #a3a7c2; --line: #2c3056; --line-2: #3a3f6b; --good-bg: #123a24; --bad-bg: #44121f; }
+    :root:not([data-theme="light"]) { --bg: #14162b; --surface: #1f2240; --ink: #f2f3fa; --muted: #a3a7c2; --line: #2c3056; --line-2: #4a5080; --chip: #272b4d; --good-bg: #123a24; --bad-bg: #44121f; }
     :root:not([data-theme="light"]) body { background-image: radial-gradient(rgba(255,255,255,.06) 1.2px, transparent 1.3px); }
-    :root:not([data-theme="light"]) .nacin[aria-pressed="true"], :root:not([data-theme="light"]) .moznost[aria-pressed="true"] { background: #23336b; }
+    :root:not([data-theme="light"]) .nacin[aria-pressed="true"] { background: #23336b; }
     :root:not([data-theme="light"]) .z.prav { background: linear-gradient(var(--good-bg), var(--surface) 60%); }
     :root:not([data-theme="light"]) .z.narobe { background: linear-gradient(var(--bad-bg), var(--surface) 60%); }
     :root:not([data-theme="light"]) .celina[aria-pressed="true"] { background: #fff; color: #14162b; border-color: #fff; }
@@ -218,25 +228,44 @@ function trak(ds) {
   const pct = x => (100 * x / ds.length).toFixed(2) + '%';
   return { n, html: `<div class="trak" aria-hidden="true"><i class="znam" style="width:${pct(n.znam)}"></i><i class="skoraj" style="width:${pct(n.skoraj)}"></i><i class="vadim" style="width:${pct(n.vadim)}"></i></div>` };
 }
+/* Krog (kolač) z deleži znam / skoraj / vadim; v sredini % zastav, ki jih znaš. */
+function krogHtml(ds, opis) {
+  const n = trak(ds).n, p = x => 100 * x / ds.length;
+  const a = p(n.znam), b = a + p(n.skoraj), c = b + p(n.vadim);
+  return `<div class="krog" style="background:conic-gradient(var(--good) 0 ${a}%, var(--sun) 0 ${b}%, #fb7185 0 ${c}%, var(--line) 0)">
+    <b>${Math.round(a)} %${opis ? `<small>${opis}</small>` : ''}</b></div>`;
+}
 function izrisiNapredek() {
   const $n = $('napredek');
   $('prijava-namig').hidden = !!ucenec;
-  if (!ucenec || !MOJE) { $n.hidden = true; return; }
-  const t = trak(DRZAVE), tezke = zastaveTezke();
+  if (!ucenec) { $n.hidden = true; return; }
   const ime = ucenec.display_name || ucenec.username;
-  $n.innerHTML = `<div class="np-glava"><span class="ava" aria-hidden="true">${esc(ucenec.emoji || '🙂')}</span>
-      <div><h2>Tvoj napredek, ${esc(ime)}</h2><p>Zastavo znaš, ko jo dvakrat zapored uganeš.</p></div></div>
-    <div class="np-veliko"><b>${t.n.znam}</b> od ${DRZAVE.length} zastav že znaš${t.n.znam ? ' 🌟' : ''}</div>
-    ${t.html}
-    <div class="legenda"><span class="l-znam">Znam ${t.n.znam}</span><span class="l-skoraj">Skoraj ${t.n.skoraj}</span><span class="l-vadim">Še vadim ${t.n.vadim}</span><span class="l-nova">Še ne poznam ${t.n.nova}</span></div>
+  const glava = `<div class="np-glava"><span class="ava" aria-hidden="true">${esc(ucenec.emoji || '🙂')}</span>
+      <div><h2>Tvoje znanje, ${esc(ime)}</h2><p>Zastavo znaš, ko jo dvakrat zapored uganeš.</p></div></div>`;
+  if (!MOJE) {   // prijavljen, a baza ne odgovori
+    $n.innerHTML = glava + `<p class="np-napaka">Napredka trenutno ne morem naložiti. Vadiš lahko vseeno.</p>`;
+    $n.hidden = false; return;
+  }
+  const t = trak(DRZAVE), tezke = zastaveTezke();
+  $n.innerHTML = glava + `
+    <div class="np-vrh">${krogHtml(DRZAVE, 'znaš')}
+      <div><div class="np-veliko"><b>${t.n.znam}</b> od ${DRZAVE.length} zastav že znaš${t.n.znam ? ' 🌟' : ''}</div>
+      <div class="legenda"><span class="l-znam">Znam: ${t.n.znam}</span><span class="l-skoraj">Skoraj: ${t.n.skoraj}</span><span class="l-vadim">Še vadim: ${t.n.vadim}</span><span class="l-nova">Še ne poznam: ${t.n.nova}</span></div></div>
+    </div>
     <div class="np-celine">${CELINE.map(c => { const ds = DRZAVE.filter(d => d.c === c), x = trak(ds);
-      return `<div class="np-cel"><span>${esc(c)}</span>${x.html}<em>${x.n.znam}/${ds.length}</em></div>`; }).join('')}</div>
+      return `<button class="np-cel" type="button" data-celina="${esc(c)}" aria-label="${esc(c)}: znaš ${x.n.znam} od ${ds.length}. Vadi to celino.">${krogHtml(ds)}${esc(c)}<em>${x.n.znam} / ${ds.length}</em></button>`; }).join('')}</div>
+    <p class="np-namig">Klikni celino, pa vadiš samo njene zastave.</p>
     ${tezke.length ? `<div class="np-tezke"><h3>🔁 Te zastave še vadiš</h3>
       <div class="mini">${tezke.slice(0, 12).map(d => `<figure><img src="assets/zastave/${esc(d.k)}.svg" alt="" loading="lazy">${esc(d.sl)}</figure>`).join('')}</div>
       <div class="np-gumbi"><button class="velik" type="button" id="vadi-tezke">🎯 Vadi te zastave</button></div></div>` : ''}`;
   $n.hidden = false;
   const b = $('vadi-tezke');
   if (b) b.onclick = () => novKrog('tezke');
+  $n.querySelectorAll('.np-cel').forEach(x => x.onclick = () => {
+    celine.clear(); celine.add(x.dataset.celina); videne.clear(); oznaciCeline();
+    try { localStorage.setItem('zastave_celine', JSON.stringify([...celine])); } catch (e) {}
+    novKrog();
+  });
 }
 async function naloziNapredek() {
   if (!ucenec) { izrisiNapredek(); return; }
@@ -332,6 +361,7 @@ function novKrog(vrsta = '') {
   $('sporocilo').textContent = ''; $('nove-znane').textContent = ''; $('np-skupaj').textContent = '';
   $('preveri').hidden = false; $('nove').hidden = true;
   $('start').hidden = true; $('igra').hidden = false;
+  $('napredek').hidden = true; $('prijava-namig').hidden = true;   // med igro samo zastave
   window.scrollTo(0, 0);
   if (nacin === 'vpis') {
     const polja = [...$('zastave').querySelectorAll('input')];
@@ -372,7 +402,8 @@ function ton(f, cas, dolz, glas = .08, oblika = 'sine', f2) {
 const ZVOK = {
   klik:   () => ton(620, 0, .09, .06, 'sine', 820),
   prav:   () => { ton(1047, 0, .16, .07, 'triangle'); ton(1319, .08, .22, .07, 'triangle'); },
-  narobe: () => ton(392, 0, .26, .05, 'sine', 330),
+  /* »Uh-oh«: dva padajoča tona, jasno slišna, a ne grda. */
+  narobe: () => { ton(440, 0, .16, .09, 'triangle', 415); ton(311, .15, .3, .09, 'triangle', 262); },
   /* Konec kroga: več pravilnih = daljša, svetlejša melodija; tudi pri malo pravilnih topla in prijazna. */
   konec: (prav, vseh) => {
     const C = [523, 659, 784, 1047, 1319, 1568];
