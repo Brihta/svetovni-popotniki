@@ -145,7 +145,7 @@
   #konec { justify-content: flex-start; align-items: flex-start; background: transparent; pointer-events: none; padding-top: 70px; }
   #konec .potni { pointer-events: auto; width: min(440px, 100%); max-height: calc(100vh - 90px); }
   #konec .prihod { grid-template-columns: 110px minmax(0, 1fr); gap: 12px; }
-  #konec .velikzig { width: 110px; height: 110px; } #konec .velikzig b { font-size: 1.9rem; }
+  #konec .velikzig { width: 110px; height: 110px; } #konec .velikzig b { font-size: 1.9rem; white-space: nowrap; }
   #konec .velik { font-size: 1.25rem; padding: 8px 20px; }
   .velik { background: var(--red); color: #fff; font-family: 'Lilita One', system-ui, sans-serif; font-weight: 400; font-size: 1.5rem; padding: 10px 34px; border-radius: 16px; letter-spacing: .02em; }
   .velik.modri { background: var(--sea); }
@@ -697,7 +697,7 @@ function koncaj() {
   $('vprasanje').classList.remove('on');
   const n = igra.vrsta.length, proc = Math.round(igra.prvo / n * 100);
   const sek = Math.round((Date.now() - igra.zacetek) / 1000);
-  $('k-tocke').textContent = igra.tocke; $('k-proc').textContent = proc + ' %';
+  $('k-tocke').textContent = igra.tocke; $('k-proc').textContent = proc + '\u00a0%'; $('k-proc').style.fontSize = proc === 100 ? '1.45rem' : '';
   $('k-niz').textContent = igra.maxNiz; $('k-cas').textContent = Math.floor(sek / 60) + ':' + String(sek % 60).padStart(2, '0');
   $('k-zig').style.setProperty('--c', proc >= 80 ? 'var(--g1)' : proc >= 50 ? '#d99a00' : 'var(--miss)');
   $('k-zig-t').textContent = proc === 100 ? 'popolno' : proc >= 80 ? 'odlično' : proc >= 50 ? 'dobro' : 'vadi še';
