@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Zemljevid sveta: igra</title>
+<meta name="claude:search" content="Geografska igra na političnem zemljevidu sveta: igralec izbere celino in način (ime države, zastava ali glavno mesto) ter klikne pravo državo. Pravilni odgovori se obarvajo zeleno, napake rumeno ali rdeče, zbira točke in nize. Podobno kot kvizi zemljevidov za učenje geografije.">
+<meta name="theme-color" content="#f1e6d2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1d2b4a; --muted: #5b6785; --paper: #fff8e7; --paper-2: #f6ead0; --line: #e6d6b3;
+    --sea: #2f9fc6; --sea-2: #2891b8; --land: #fff3d6; --off: #82c6dc; --off-b: #5fb0cc; --hover: #ffd84d;
+    --red: #ff5a36; --teal: #0f5c63; --gold: #f2c14e;
+    --g1: #2bb673; --g2: #ffc928; --g3: #ff9a3c; --miss: #ff4b3e;
+    --hard: 3px 4px 0 var(--ink);
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    font-family: 'Nunito', ui-rounded, system-ui, -apple-system, 'Segoe UI', sans-serif; font-weight: 800;
+    color: var(--ink); background: var(--sea); -webkit-font-smoothing: antialiased;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  button { font: inherit; cursor: pointer; color: inherit; }
+  .naslov { font-family: 'Lilita One', 'Nunito', system-ui, sans-serif; font-weight: 400; letter-spacing: .01em; }
+
+  #map { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  .mreza { fill: none; stroke: rgba(255,255,255,.18); stroke-width: .7; vector-effect: non-scaling-stroke; }
+  .land { fill: var(--land); stroke: var(--ink); stroke-width: .7; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .land.off { fill: var(--off); stroke: var(--off-b); }
+  .land.igra { cursor: pointer; }
+  .land.igra:hover, .mark.igra:hover { fill: var(--hover); }
+  .land.s1, .mark.s1 { fill: var(--g1) !important; }
+  .land.s2, .mark.s2 { fill: var(--g2) !important; }
+  .land.s3, .mark.s3 { fill: var(--g3) !important; }
+  .land.s4, .mark.s4 { fill: var(--miss) !important; }
+  .land.k1, .mark.k1 { fill: var(--g1); }
+  .land.k2, .mark.k2 { fill: var(--g2); }
+  .land.k3, .mark.k3 { fill: var(--miss); }
+  .land.krog, .mark.krog { stroke-width: 2.2; }
+  .land.blisk, .mark.blisk { fill: #ff9b8f !important; }
+  .mark { fill: var(--land); stroke: var(--ink); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+  .mark.off { display: none; }
+  .hit { fill: transparent; cursor: pointer; }
+  .pulz { animation: pulz .5s ease-in-out 4 alternate; }
+  @keyframes pulz { from { stroke: #7f1d1d; stroke-width: 1; } to { stroke: #7f1d1d; stroke-width: 5; } }
+
+  /* gumbi s trdo senco */
+  .trd { background: #fff; border: 3px solid var(--ink); border-radius: 14px; box-shadow: var(--hard); transition: transform .08s, box-shadow .08s; }
+  .trd:active { transform: translate(2px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+
+  /* zgornja vrstica */
+  .vrh { position: fixed; top: 10px; left: 10px; right: 10px; display: flex; align-items: flex-start; gap: 10px; pointer-events: none; z-index: 5; }
+  .vrh > * { pointer-events: auto; }
+  .pil { padding: 7px 13px; font-weight: 900; display: flex; align-items: center; gap: 7px; height: 46px; }
+  .pil svg { width: 20px; height: 20px; flex: none; }
+  .domov { color: var(--ink); text-decoration: none; }
+  .stanje { display: none; gap: 8px; margin-left: auto; }
+  .stanje.on { display: flex; }
+  .stanje .pil { font-variant-numeric: tabular-nums; font-size: 1.15rem; }
+  .niz.vroc { background: var(--red); color: #fff; }
+  .bump { animation: bump .35s; }
+  @keyframes bump { 50% { transform: scale(1.2) rotate(-3deg); } }
+  .ikona { width: 46px; justify-content: center; padding: 0; font-size: 1.1rem; }
+  .ikona.izklop { opacity: .55; text-decoration: line-through; }
+  .vrh .desno { display: flex; gap: 8px; margin-left: auto; }
+  .stanje.on + .desno { margin-left: 0; }
+
+  /* vozovnica = vprašanje */
+  .vozovnica { position: fixed; top: 10px; left: 0; right: 0; margin: 0 auto; width: fit-content; z-index: 6; display: none; min-width: 300px; max-width: min(560px, 54vw);
+    background: #fff; border: 3px solid var(--ink); border-radius: 16px; box-shadow: var(--hard); overflow: visible; }
+  .vozovnica.on { display: flex; }
+  .vozovnica .stub { background: var(--red); color: #fff; border-right: 3px dashed var(--ink); padding: 8px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 12px 0 0 12px; gap: 2px; }
+  .vozovnica .stub svg { width: 26px; height: 26px; }
+  .vozovnica .stub b { font-size: .7rem; letter-spacing: .08em; }
+  .vozovnica .glavno { flex: 1; padding: 7px 18px 10px; text-align: center; position: relative; }
+  .vozovnica small { display: block; font-weight: 900; color: var(--muted); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; }
+  .vozovnica .cilj { font-size: clamp(1.5rem, 3.4vw, 2.2rem); line-height: 1.1; }
+  .vozovnica img { height: clamp(52px, 9vh, 80px); border-radius: 5px; border: 2px solid var(--ink); margin-top: 3px; display: block; margin-inline: auto; }
+  .vozovnica.narobe { animation: tresi .3s; }
+  @keyframes tresi { 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
+  .zig { position: absolute; right: 8px; top: 50%; font-family: 'Lilita One', system-ui, sans-serif; font-size: 1.05rem; padding: 2px 10px; border: 3px solid currentColor; border-radius: 8px;
+    transform: translateY(-50%) rotate(-14deg) scale(2.2); opacity: 0; pointer-events: none; background: rgba(255,255,255,.85); }
+  .zig.on { animation: zig .35s cubic-bezier(.2,1.6,.5,1) forwards; }
+  .zig.ok { color: var(--g1); } .zig.ne { color: var(--miss); }
+  @keyframes zig { to { opacity: 1; transform: translateY(-50%) rotate(-14deg) scale(1); } }
+
+  /* zoom in napredek */
+  .zoom { position: fixed; right: 12px; bottom: 14px; display: flex; flex-direction: column; gap: 10px; z-index: 5; }
+  .zoom button { width: 46px; height: 46px; font-size: 1.5rem; font-weight: 900; line-height: 1; }
+  .napredek { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(440px, 58vw); height: 30px; display: none; z-index: 5; align-items: center; }
+  .napredek.on { display: flex; }
+  .napredek .pot { position: absolute; left: 14px; right: 14px; top: 50%; border-top: 3px dashed var(--ink); opacity: .6; }
+  .napredek .letalo { position: absolute; top: 50%; left: 0; width: 30px; height: 30px; margin-top: -15px; transition: left .5s cubic-bezier(.4,1.4,.6,1); color: var(--ink); }
+  .napredek .letalo svg { width: 100%; height: 100%; transform: rotate(90deg); }
+  .napredek .pika { position: absolute; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; background: var(--paper); border: 3px solid var(--ink); }
+
+  /* oblaček */
+  .obl { position: fixed; z-index: 7; pointer-events: none; background: var(--ink); color: #fff; font-weight: 900; font-size: .95rem; padding: 6px 11px; border-radius: 10px; transform: translate(-50%, calc(-100% - 14px)); white-space: nowrap; opacity: 0; transition: opacity .15s; display: flex; align-items: center; gap: 7px; }
+  .obl.on { opacity: 1; }
+  .obl img { height: 18px; border-radius: 2px; }
+  .obl::after { content: ''; position: absolute; left: 50%; bottom: -6px; margin-left: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: var(--ink); }
+  .tocke { position: fixed; z-index: 8; pointer-events: none; font-family: 'Lilita One', system-ui, sans-serif; font-size: 1.7rem; color: #fff; -webkit-text-stroke: 1.5px var(--ink); paint-order: stroke fill; text-shadow: 2px 3px 0 var(--ink); animation: gor 1s ease-out forwards; }
+  @keyframes gor { from { opacity: 1; transform: translate(-50%, -10px); } to { opacity: 0; transform: translate(-50%, -70px); } }
+  .pasica { position: fixed; left: 50%; top: 42%; z-index: 9; pointer-events: none; transform: translate(-50%, -50%) rotate(-4deg); font-family: 'Lilita One', system-ui, sans-serif; font-size: clamp(2.2rem, 7vw, 4.2rem); color: #fff; background: var(--red); padding: 8px 34px; border: 4px solid var(--ink); border-radius: 20px; box-shadow: 5px 6px 0 var(--ink); animation: pasica 1.3s ease-out forwards; }
+  @keyframes pasica { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(-4deg) scale(.4); } 20% { opacity: 1; transform: translate(-50%, -50%) rotate(-4deg) scale(1.08); } 75% { opacity: 1; transform: translate(-50%, -50%) rotate(-4deg) scale(1); } 100% { opacity: 0; transform: translate(-50%, -62%) rotate(-4deg) scale(1); } }
+
+  /* potni list (začetek) in prihod (konec) */
+  .zaves { position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center; padding: 14px; background: rgba(15,40,70,.35); }
+  .zaves.on { display: flex; }
+  .potni { width: min(660px, 100%); max-height: calc(100vh - 28px); overflow: auto; background: var(--paper); border: 4px solid var(--ink); border-radius: 22px; box-shadow: 6px 8px 0 var(--ink); }
+  .platnica { background: var(--teal); color: var(--gold); padding: 14px 20px 12px; display: flex; align-items: center; gap: 14px; border-bottom: 4px solid var(--ink); }
+  .platnica svg { width: 48px; height: 48px; flex: none; }
+  .platnica .naslov { font-size: clamp(1.6rem, 4.4vw, 2.3rem); line-height: 1; color: #fff; }
+  .platnica small { display: block; color: var(--gold); font-weight: 900; letter-spacing: .14em; font-size: .72rem; margin-bottom: 3px; }
+  .stran { padding: 14px 20px 18px; text-align: center; background: var(--paper) repeating-linear-gradient(0deg, transparent 0 27px, rgba(29,43,74,.05) 27px 28px); }
+  .stran h2 { margin: 12px 0 8px; font-size: .78rem; font-weight: 900; color: var(--muted); text-transform: uppercase; letter-spacing: .12em; text-align: left; }
+  .zigi { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+  .zigbtn { aspect-ratio: 1; border-radius: 50%; border: 3px dashed var(--muted); background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px; font-size: .78rem; line-height: 1.1; transition: transform .12s; position: relative; }
+  .zigbtn b { font-family: 'Lilita One', system-ui, sans-serif; font-weight: 400; font-size: 1.15rem; display: block; }
+  .zigbtn:nth-child(odd) { transform: rotate(-6deg); } .zigbtn:nth-child(even) { transform: rotate(5deg); }
+  .zigbtn.ima { border-style: solid; color: var(--c); border-color: var(--c); background: color-mix(in srgb, var(--c) 10%, transparent); }
+  .zigbtn[aria-pressed="true"] { background: var(--ink); border: 3px solid var(--ink); color: #fff; transform: rotate(0) scale(1.06); box-shadow: 3px 4px 0 var(--red); }
+  .nacini { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .nacin { padding: 10px 8px; font-weight: 900; font-size: 1rem; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .nacin svg { width: 44px; height: 32px; }
+  .nacin[aria-pressed="true"] { background: var(--gold); }
+  .vrstica { display: flex; align-items: center; gap: 10px; justify-content: space-between; flex-wrap: wrap; margin-top: 14px; }
+  .dolz { display: flex; gap: 8px; align-items: center; }
+  .dolz span { color: var(--muted); font-size: .9rem; }
+  .chip { padding: 6px 14px; font-weight: 900; border-radius: 999px; box-shadow: 2px 3px 0 var(--ink); }
+  .chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .obvlad .vrsta { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .obvlad { margin-top: 12px; text-align: left; font-size: .92rem; color: var(--muted); }
+  .bar { height: 14px; background: #fff; border: 2px solid var(--ink); border-radius: 99px; overflow: hidden; margin: 5px 0; display: flex; }
+  .bar i { display: block; height: 100%; }
+  .bar .z { background: var(--g1); } .bar .r { background: var(--g2); } .bar .x { background: var(--miss); }
+  .leg { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .85rem; }
+  .leg b { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 2px solid var(--ink); vertical-align: -1px; margin-right: 4px; }
+  .novi { display: inline-block; margin-top: 6px; background: var(--g1); color: #fff; border: 2px solid var(--ink); font-weight: 900; padding: 2px 12px; border-radius: 999px; }
+  .brisi { background: none; border: 0; color: var(--muted); text-decoration: underline; font-size: .8rem; padding: 4px; margin-top: 6px; }
+  #konec { justify-content: flex-start; align-items: flex-start; background: transparent; pointer-events: none; padding-top: 70px; }
+  #konec .potni { pointer-events: auto; width: min(440px, 100%); max-height: calc(100vh - 90px); }
+  #konec .prihod { grid-template-columns: 110px minmax(0, 1fr); gap: 12px; }
+  #konec .velikzig { width: 110px; height: 110px; } #konec .velikzig b { font-size: 1.9rem; }
+  #konec .velik { font-size: 1.25rem; padding: 8px 20px; }
+  .velik { background: var(--red); color: #fff; font-family: 'Lilita One', system-ui, sans-serif; font-weight: 400; font-size: 1.5rem; padding: 10px 34px; border-radius: 16px; letter-spacing: .02em; }
+  .velik.modri { background: var(--sea); }
+  .tih { padding: 8px 18px; font-weight: 900; }
+  .gumbi { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: center; margin-top: 14px; }
+  .pomoc { font-size: .8rem; color: var(--muted); margin-top: 12px; }
+  .prihod { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; align-items: center; text-align: left; }
+  .velikzig { width: 150px; height: 150px; border-radius: 50%; border: 5px double var(--c, var(--g1)); color: var(--c, var(--g1)); display: flex; flex-direction: column; align-items: center; justify-content: center; transform: rotate(-10deg); background: color-mix(in srgb, var(--c, var(--g1)) 8%, transparent); animation: velikzig .45s cubic-bezier(.2,1.6,.5,1) both; }
+  @keyframes velikzig { from { opacity: 0; transform: rotate(-10deg) scale(2); } to { opacity: 1; transform: rotate(-10deg) scale(1); } }
+  .velikzig b { font-family: 'Lilita One', system-ui, sans-serif; font-weight: 400; font-size: 2.6rem; line-height: 1; }
+  .velikzig span { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; }
+  .prihod .naslov { font-size: clamp(1.7rem, 4.5vw, 2.4rem); line-height: 1.05; }
+  .prihod p { margin: 4px 0 0; color: var(--muted); }
+  .rez { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  .rez div { background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 6px 4px; text-align: center; }
+  .rez b { display: block; font-family: 'Lilita One', system-ui, sans-serif; font-weight: 400; font-size: 1.5rem; }
+  .rez span { font-size: .75rem; color: var(--muted); }
+  .rekord { display: inline-block; margin-top: 8px; background: var(--gold); border: 2px solid var(--ink); font-weight: 900; padding: 3px 12px; border-radius: 999px; transform: rotate(-2deg); }
+  .napacne { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 6px; }
+  .napacne span { background: #fff; border: 2px solid var(--miss); color: #a3261c; font-weight: 900; font-size: .88rem; padding: 3px 10px; border-radius: 999px; display: inline-flex; gap: 6px; align-items: center; }
+  .napacne img { height: 14px; border-radius: 2px; }
+  .nalaga { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 900; color: #fff; z-index: 20; background: var(--sea); font-size: 1.2rem; }
+  @media (max-width: 620px) {
+    .nacini { grid-template-columns: 1fr; } .nacin { flex-direction: row; justify-content: center; }
+    .vozovnica { top: 62px; max-width: none; min-width: 0; width: auto; left: 10px; right: 10px; }
+    .zigi { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .vrh { gap: 6px; } .pil { height: 40px; padding: 5px 9px; } .ikona { width: 40px; } .stanje { gap: 6px; }
+    .stanje .pil { font-size: 1rem; }
+    #konec { justify-content: center; padding-top: 14px; } #konec .potni { max-height: calc(100vh - 28px); }
+    .domov-wrap { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="nalaga" id="nalaga">Nalagam zemljevid …</div>
+<svg id="map" aria-label="Zemljevid sveta"></svg>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-letalo" viewBox="0 0 24 24"><path fill="currentColor" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></symbol>
+  <symbol id="i-zvezda" viewBox="0 0 24 24"><path fill="#f2c14e" stroke="#1d2b4a" stroke-width="2" stroke-linejoin="round" d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></symbol>
+  <symbol id="i-ogenj" viewBox="0 0 24 24"><path fill="#ff5a36" stroke="#1d2b4a" stroke-width="2" stroke-linejoin="round" d="M12 22c4.4 0 7-2.8 7-6.6 0-4.2-3.4-6.4-4.2-10.4-1.9 1.4-2.7 3.6-2.6 5.6C10.8 9.4 10 7.8 10 6c-2.6 2-5 5.1-5 9.3C5 19.2 7.6 22 12 22z"/></symbol>
+  <symbol id="i-globus" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="24" cy="24" rx="9" ry="20" fill="none" stroke="currentColor" stroke-width="3"/><path d="M4 24h40M8 13h32M8 35h32" stroke="currentColor" stroke-width="3" fill="none"/></symbol>
+</svg>
+
+<div class="vrh">
+  <div class="pil trd domov-wrap"><a class="domov" href="https://brihta.github.io/sola/">← Brihta</a></div>
+  <button class="pil trd" id="nazaj-meni" style="display:none">Potni list</button>
+  <div class="stanje" id="stanje">
+    <div class="pil trd" title="Točke"><svg><use href="#i-zvezda"/></svg><span id="s-tocke">0</span></div>
+    <div class="pil trd" id="s-svet-pil" title="Zelene države na tem območju"><svg><use href="#i-globus"/></svg><span id="s-svet">0</span></div>
+    <div class="pil trd niz" id="s-niz-pil" title="Niz pravilnih"><svg><use href="#i-ogenj"/></svg><span id="s-niz">0</span></div>
+  </div>
+  <div class="desno">
+    <button class="pil trd ikona" id="glasba" title="Glasba">♫</button>
+    <button class="pil trd ikona" id="zvok" title="Zvoki">🔊</button>
+  </div>
+</div>
+
+<div class="vozovnica" id="vprasanje">
+  <div class="stub"><svg><use href="#i-letalo"/></svg><b>CILJ</b></div>
+  <div class="glavno"><small id="v-nap">Poišči</small><div class="cilj naslov" id="v-cilj"></div><div class="zig" id="zig"></div></div>
+</div>
+
+<div class="zoom">
+  <button class="trd" id="z-plus" title="Povečaj">+</button>
+  <button class="trd" id="z-minus" title="Pomanjšaj">−</button>
+  <button class="trd" id="z-fit" title="Celo območje" style="font-size:1.1rem">⤢</button>
+</div>
+<div class="napredek" id="napredek"><div class="pot"></div><div class="pika" style="left:0"></div><div class="pika" style="right:0"></div><div class="letalo" id="letalo"><svg><use href="#i-letalo"/></svg></div></div>
+<div class="obl" id="obl"></div>
+<button class="velik trd" id="k-nazaj" style="position:fixed;left:12px;bottom:14px;z-index:6;display:none;font-size:1.2rem;padding:8px 20px">Rezultat in naprej ✈</button>
+
+<!-- začetek: potni list -->
+<div class="zaves on" id="zacetek">
+  <div class="potni">
+    <div class="platnica"><svg><use href="#i-globus"/></svg><div><small>POTNI LIST · SVETOVNI POPOTNIKI</small><div class="naslov">Zemljevid sveta</div></div></div>
+    <div class="stran">
+      <h2>Kam potuješ?</h2>
+      <div class="zigi" id="obmocja"></div>
+      <h2>Kaj iščeš?</h2>
+      <div class="nacini" id="nacini">
+        <button class="nacin trd" data-n="ime" aria-pressed="true"><svg viewBox="0 0 44 32"><text x="22" y="25" text-anchor="middle" font-family="Lilita One, sans-serif" font-size="24" fill="#1d2b4a">Aa</text></svg>Ime države</button>
+        <button class="nacin trd" data-n="zastava" aria-pressed="false"><svg viewBox="0 0 44 32"><rect x="6" y="4" width="32" height="8" fill="#fff" stroke="#1d2b4a" stroke-width="2"/><rect x="6" y="12" width="32" height="8" fill="#2f9fc6" stroke="#1d2b4a" stroke-width="2"/><rect x="6" y="20" width="32" height="8" fill="#ff5a36" stroke="#1d2b4a" stroke-width="2"/></svg>Zastava</button>
+        <button class="nacin trd" data-n="mesto" aria-pressed="false"><svg viewBox="0 0 44 32"><path d="M4 30V16h8v14M14 30V6h10v24M26 30V12h7v18M35 30V18h6v12" fill="#f2c14e" stroke="#1d2b4a" stroke-width="2" stroke-linejoin="round"/><path d="M2 30h40" stroke="#1d2b4a" stroke-width="2"/></svg>Glavno mesto</button>
+      </div>
+      <div class="vrstica">
+        <div class="dolz" id="dolzine"><span>Koliko držav?</span>
+          <button class="chip trd" data-d="10" aria-pressed="true">10</button>
+          <button class="chip trd" data-d="20" aria-pressed="false">20</button>
+          <button class="chip trd" data-d="0" aria-pressed="false">Vse</button>
+        </div>
+        <button class="velik trd" id="zacni">Na pot! ✈</button>
+      </div>
+      <div class="obvlad" id="obvlad"></div>
+      <div class="pomoc">Vsak krog nadaljuje tvojo pot: zelene države ostanejo zelene, rdeče in rumene pridejo spet na vrsto, dokler ni vse zeleno. Povečaš s kolescem, s prsti ali z gumbom +. Zemljevid premikaš z vlečenjem.</div>
+    </div>
+  </div>
+</div>
+
+<!-- konec: prihod -->
+<div class="zaves" id="konec">
+  <div class="potni">
+    <div class="platnica"><svg><use href="#i-globus"/></svg><div><small>PRISTALI SMO</small><div class="naslov" id="k-pod2">Konec poti</div></div></div>
+    <div class="stran">
+      <div class="prihod">
+        <div class="velikzig" id="k-zig"><span>v prvo</span><b id="k-proc">0 %</b><span id="k-zig-t">odlično</span></div>
+        <div><div class="naslov" id="k-naslov">Bravo!</div><p id="k-pod"></p><div id="k-rekord"></div></div>
+      </div>
+      <div class="rez">
+        <div><b id="k-tocke">0</b><span>točk</span></div>
+        <div><b id="k-niz">0</b><span>najdaljši niz</span></div>
+        <div><b id="k-cas">0:00</b><span>čas</span></div>
+      </div>
+      <div class="obvlad" id="k-obvlad"></div>
+      <div id="k-napacne"></div>
+      <div class="gumbi">
+        <button class="velik trd modri" id="k-vadi">Vadi napačne</button>
+        <button class="velik trd" id="k-znova">Naprej ✈</button>
+      </div>
+      <div class="gumbi">
+        <button class="tih trd" id="k-meni">Potni list</button>
+        <button class="tih trd" id="k-poglej">Poglej zemljevid</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/d3.min.js"></script>
+<script src="js/topojson-client.min.js"></script>
+<script src="js/igra-podatki.js"></script>
+<script src="js/svet-50m.js"></script>
+<script>
+'use strict';
+/* ============ podatki ============ */
+const OBMOCJA = [
+  { id: 'svet', barva: '#0f5c63', ime: 'Cel svet', ext: [[-170, -56], [180, 78]] },
+  { id: 'Evropa', barva: '#2f6fd6', ime: 'Evropa', ext: [[-24, 34], [46, 71]] },
+  { id: 'Azija', barva: '#d6452b', ime: 'Azija', ext: [[26, -11], [150, 56]] },
+  { id: 'Afrika', barva: '#c98a00', ime: 'Afrika', ext: [[-26, -35], [58, 38]] },
+  { id: 'Severna Amerika', barva: '#7a3fc4', ime: 'Severna Amerika', ext: [[-168, 6], [-52, 72]] },
+  { id: 'Južna Amerika', barva: '#1f9a55', ime: 'Južna Amerika', ext: [[-92, -56], [-34, 13]] },
+  { id: 'Oceanija', barva: '#0b8fa8', ime: 'Oceanija', ext: [[112, -48], [192, 10]] },
+];
+const NACINI = { ime: 'Ime države', zastava: 'Zastava', mesto: 'Glavno mesto' };
+const PO_K = new Map(IGRA_DRZAVE.map(d => [d.k, d]));
+const PO_ID = new Map(IGRA_DRZAVE.filter(d => d.id).map(d => [d.id, d]));
+const ZDRUZI = { 'Somaliland': 'so', 'N. Cyprus': 'cy', 'Kosovo': 'xk' }; // poligoni brez svoje države
+const zastava = k => `assets/zastave/${k}.svg`;
+const TOCKE = [0, 10, 5, 2]; // po poskusu
+
+/* ============ shramba ============ */
+const KLJUC = 'brihta-zemljevid-igra-v1';
+let S; try { S = JSON.parse(localStorage.getItem(KLJUC)) || {}; } catch (e) { S = {}; }
+S.st = S.st || {}; S.rek = S.rek || {}; S.izbor = S.izbor || {};
+const shrani = () => { try { localStorage.setItem(KLJUC, JSON.stringify(S)); } catch (e) {} };
+const st = (nacin, k) => ((S.st[nacin] || {})[k] || 0);
+const nastavi = (nacin, k, v) => { (S.st[nacin] = S.st[nacin] || {})[k] = v; shrani(); };
+function stej(obm, nacin) {
+  const vs = IGRA_DRZAVE.filter(d => vObmocju(d, obm)), c = [0, 0, 0, 0];
+  vs.forEach(d => c[st(nacin, d.k)]++);
+  return { n: vs.length, nic: c[0], z: c[1], r: c[2], x: c[3] };
+}
+function napredekHTML(obm, nacin) {
+  const c = stej(obm, nacin), w = v => (v / c.n * 100) + '%';
+  return `<div class="vrsta"><span>${obmocje(obm).ime} · ${NACINI[nacin]}</span><span>${c.z} / ${c.n} zelenih ${c.z === c.n ? '🏆' : ''}</span></div>
+    <div class="bar"><i class="z" style="width:${w(c.z)}"></i><i class="r" style="width:${w(c.r)}"></i><i class="x" style="width:${w(c.x)}"></i></div>
+    <div class="leg"><span><b style="background:var(--g1)"></b>znam ${c.z}</span><span><b style="background:var(--g2)"></b>v drugo ${c.r}</span><span><b style="background:var(--miss)"></b>še ne znam ${c.x}</span><span><b style="background:var(--land)"></b>še nisem videl ${c.nic}</span></div>`;
+}
+// 0 = še ne, 1 = vadi, 2+ = obvlada (dvakrat zapored v prvo)
+
+/* ============ zvok ============ */
+let AC = null, tiho = S.tiho || false;
+function ton(f, cas, dolz, glas, oblika, f2) {
+  if (tiho) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    const t = AC.currentTime + cas, o = AC.createOscillator(), g = AC.createGain();
+    o.type = oblika; o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dolz);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(glas, t + .015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dolz);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dolz + .05);
+  } catch (e) {}
+}
+const ZVOK = {
+  prav: () => { ton(660, 0, .12, .12, 'sine'); ton(990, .08, .18, .12, 'sine'); },
+  narobe: () => { ton(220, 0, .22, .12, 'square', 150); },
+  izgubil: () => { ton(330, 0, .2, .1, 'triangle', 220); ton(220, .18, .3, .1, 'triangle', 160); },
+  niz: () => { [523, 659, 784, 1047].forEach((f, i) => ton(f, i * .07, .16, .1, 'sine')); },
+  konec: () => { [523, 659, 784, 659, 784, 1047].forEach((f, i) => ton(f, i * .11, .22, .1, 'triangle')); },
+};
+const $ = id => document.getElementById(id);
+
+/* ============ glasba v ozadju (tiha, tekmovalna) ============ */
+const mf = m => 440 * 2 ** ((m - 69) / 12);
+const PROG = [[36, [60, 64, 67, 72]], [33, [57, 60, 64, 69]], [29, [57, 60, 65, 69]], [31, [55, 59, 62, 67]]];
+const LEAD = [72, 74, 76, 79, 81, 84];
+const GL = { on: S.glasba ?? true, igra: false, korak: 0, cas: 0, timer: null, out: null, sum: null };
+function glasbaNota(f, t, dolz, glas, oblika, filt) {
+  const o = AC.createOscillator(), gg = AC.createGain();
+  o.type = oblika; o.frequency.value = f;
+  gg.gain.setValueAtTime(0.0001, t); gg.gain.exponentialRampToValueAtTime(glas, t + .01); gg.gain.exponentialRampToValueAtTime(0.0001, t + dolz);
+  let n = o.connect(gg);
+  if (filt) { const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = filt; n = n.connect(lp); }
+  n.connect(GL.out); o.start(t); o.stop(t + dolz + .05);
+}
+function glasbaHat(t, glas) {
+  if (!GL.sum) { const b = AC.createBuffer(1, AC.sampleRate * .05, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; GL.sum = b; }
+  const s = AC.createBufferSource(), hp = AC.createBiquadFilter(), gg = AC.createGain();
+  s.buffer = GL.sum; hp.type = 'highpass'; hp.frequency.value = 7000;
+  gg.gain.setValueAtTime(glas, t); gg.gain.exponentialRampToValueAtTime(0.0001, t + .04);
+  s.connect(hp).connect(gg).connect(GL.out); s.start(t);
+}
+function glasbaKorak(t, k) {
+  const [bas, ak] = PROG[(k >> 3) % 4], st = k % 8, niz = igra ? igra.niz : 0;
+  if (st === 0 || st === 3 || st === 4 || st === 6) glasbaNota(mf(bas + (st === 4 ? 12 : 0)), t, .22, .5, 'triangle');
+  glasbaNota(mf(ak[[0, 1, 2, 3, 2, 1, 2, 3][st]]), t, .18, .16, 'square', 1400);
+  glasbaHat(t, st % 2 ? .12 : .05);
+  if (niz >= 5 && (st === 0 || st === 3 || st === 6) && Math.random() < .8) glasbaNota(mf(LEAD[Math.random() * LEAD.length | 0]), t, .3, .12, 'sine');
+}
+function glasbaZacni() {
+  if (!GL.on || GL.timer) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    GL.out = AC.createGain(); GL.out.gain.value = 0.0001; GL.out.connect(AC.destination);
+    GL.out.gain.exponentialRampToValueAtTime(0.06, AC.currentTime + 1.5);
+    GL.cas = AC.currentTime + .1; GL.korak = 0;
+    GL.timer = setInterval(() => {
+      while (GL.cas < AC.currentTime + .15) {
+        glasbaKorak(GL.cas, GL.korak++);
+        const tempo = 112 + Math.min(igra ? igra.niz : 0, 10) * 2;
+        GL.cas += 30 / tempo;
+      }
+    }, 30);
+  } catch (e) {}
+}
+function glasbaUstavi() {
+  if (!GL.timer) return;
+  clearInterval(GL.timer); GL.timer = null;
+  const o = GL.out; try { o.gain.cancelScheduledValues(AC.currentTime); o.gain.setValueAtTime(o.gain.value, AC.currentTime); o.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + .4); setTimeout(() => o.disconnect(), 600); } catch (e) {}
+}
+function glasbaGumb() { $('glasba').classList.toggle('izklop', !GL.on); }
+glasbaGumb();
+$('glasba').onclick = () => { GL.on = !GL.on; S.glasba = GL.on; shrani(); glasbaGumb(); if (GL.on && igra && !igra.konec) glasbaZacni(); else glasbaUstavi(); };
+$('zvok').textContent = tiho ? '🔇' : '🔊';
+$('zvok').onclick = () => { tiho = !tiho; S.tiho = tiho; shrani(); $('zvok').textContent = tiho ? '🔇' : '🔊'; if (!tiho) ZVOK.prav(); };
+
+/* ============ zemljevid ============ */
+const svg = d3.select('#map');
+const g = svg.append('g');
+const gG = g.append('path').attr('class', 'mreza'), gL = g.append('g'), gM = g.append('g');
+let W, H, proj, path, feats = [], marks = [], T = d3.zoomIdentity;
+const zoom = d3.zoom().scaleExtent([1, 60]).on('zoom', e => {
+  T = e.transform; g.attr('transform', T);
+  gM.selectAll('circle.mark').attr('r', d => d.r / Math.sqrt(T.k) * 1.2);
+  gM.selectAll('circle.hit').attr('r', 13 / T.k);
+  skrijObl();
+});
+svg.call(zoom).on('dblclick.zoom', null);
+
+function drzavaZa(f) {
+  const n = f.properties.name;
+  if (ZDRUZI[n]) return PO_K.get(ZDRUZI[n]);
+  return PO_ID.get(f.id) || null;
+}
+
+async function nalozi() {
+  const topo = SVET_TOPO;
+  const fc = topojson.feature(topo, topo.objects.countries);
+  feats = fc.features.filter(f => f.id !== '010');
+  feats.forEach(f => { f.d = drzavaZa(f); });
+  W = innerWidth; H = innerHeight;
+  proj = d3.geoNaturalEarth1().rotate([-11, 0]).fitExtent([[8, 8], [W - 8, H - 8]], { type: 'FeatureCollection', features: feats });
+  path = d3.geoPath(proj);
+  svg.attr('viewBox', `0 0 ${W} ${H}`);
+  gG.attr('d', path(d3.geoGraticule().step([15, 15])()));
+  gL.selectAll('path').data(feats).join('path').attr('class', 'land').attr('d', path)
+    .on('click', (e, f) => klik(e, f.d, f))
+    .on('mousemove', (e, f) => lebdi(e, f))
+    .on('mouseleave', skrijObl);
+  // majhne države dobijo krogec, da jih lahko klikneš
+  const imaPoligon = new Set();
+  feats.forEach(f => { if (f.d) imaPoligon.add(f.d.k); });
+  const ploscina = new Map();
+  feats.forEach(f => { if (f.d) ploscina.set(f.d.k, (ploscina.get(f.d.k) || 0) + path.area(f)); });
+  marks = IGRA_DRZAVE.filter(d => !imaPoligon.has(d.k) || ploscina.get(d.k) < 6).map(d => {
+    let xy = proj([d.ll[1], d.ll[0]]);
+    const f = feats.find(f => f.d === d);
+    if (f) { const c = path.centroid(f); if (isFinite(c[0])) xy = c; }
+    return { d, x: xy[0], y: xy[1], r: 3.2 };
+  });
+  const mg = gM.selectAll('g').data(marks).join('g');
+  mg.append('circle').attr('class', 'mark').attr('cx', m => m.x).attr('cy', m => m.y).attr('r', m => m.r * 1.2);
+  mg.append('circle').attr('class', 'hit').attr('cx', m => m.x).attr('cy', m => m.y).attr('r', 13)
+    .on('click', (e, m) => klik(e, m.d, null))
+    .on('mousemove', (e, m) => lebdiD(e, m.d))
+    .on('mouseleave', skrijObl);
+  $('nalaga').remove();
+}
+
+function fit(obm, cas = 750) {
+  const [[x0, y0], [x1, y1]] = obm.ext;
+  const pts = [];
+  for (let i = 0; i <= 8; i++) { const x = x0 + (x1 - x0) * i / 8, y = y0 + (y1 - y0) * i / 8; pts.push([x, y0], [x, y1], [x0, y], [x1, y]); }
+  const b = path.bounds({ type: 'MultiPoint', coordinates: pts.map(p => [p[0] > 180 ? p[0] - 360 : p[0], p[1]]) });
+  let [[bx0, by0], [bx1, by1]] = b;
+  if (obm.id === 'Oceanija') { bx1 = Math.max(bx1, proj([179.9, 0])[0]); }
+  const top = 110, bot = 40, side = 20;
+  const k = Math.min(60, Math.max(1, Math.min((W - 2 * side) / (bx1 - bx0), (H - top - bot) / (by1 - by0))));
+  const cx = (bx0 + bx1) / 2, cy = (by0 + by1) / 2;
+  const t = d3.zoomIdentity.translate(W / 2, top + (H - top - bot) / 2).scale(k).translate(-cx, -cy);
+  svg.transition().duration(cas).call(zoom.transform, t);
+  if (igra) { igra.fitK = t.k; igra.fitX = t.x; igra.fitY = t.y; }
+}
+$('z-plus').onclick = () => svg.transition().duration(250).call(zoom.scaleBy, 1.6);
+$('z-minus').onclick = () => svg.transition().duration(250).call(zoom.scaleBy, 1 / 1.6);
+$('z-fit').onclick = () => fit(obmocje());
+
+/* ============ oblaček ============ */
+const obl = $('obl'); let oblCas = null;
+function pokaziObl(x, y, html, ms) {
+  obl.innerHTML = html; obl.style.left = x + 'px'; obl.style.top = y + 'px'; obl.classList.add('on');
+  clearTimeout(oblCas); if (ms) oblCas = setTimeout(skrijObl, ms);
+}
+function skrijObl() { if (!oblTrajen) obl.classList.remove('on'); }
+let oblTrajen = false;
+function opis(d) { return `<img src="${zastava(d.k)}" alt="">${d.sl}`; }
+function lebdi(e, f) { if (f.d) lebdiD(e, f.d); }
+function lebdiD(e, d) {
+  // med igro ime pokažemo samo pri državah, ki so že rešene ali niso v igri
+  if (oblTrajen) return;
+  if (igra && !igra.konec && !igra.stanje.has(d.k)) return skrijObl();
+  pokaziObl(e.clientX, e.clientY, opis(d) + (igra && igra.nacin === 'mesto' ? ` · ${d.p}` : ''));
+}
+
+/* ============ izbira ============ */
+let izbObm = S.izbor.obm || 'Evropa', izbNac = S.izbor.nac || 'ime', izbDol = S.izbor.dol ?? 10;
+const obmocje = (id = izbObm) => OBMOCJA.find(o => o.id === id);
+const vObmocju = (d, id) => id === 'svet' || d.c.includes(id);
+function narisiIzbiro() {
+  $('obmocja').innerHTML = OBMOCJA.map(o => {
+    const c = stej(o.id, izbNac), zz = c.z, pr = Math.round(zz / c.n * 100);
+    return `<button class="zigbtn${zz ? ' ima' : ''}" style="--c:${o.barva}" data-o="${o.id}" aria-pressed="${o.id === izbObm}">${o.ime.replace(' ', '<br>')}<b>${pr} %</b></button>`;
+  }).join('');
+  document.querySelectorAll('#nacini .nacin').forEach(b => b.setAttribute('aria-pressed', b.dataset.n === izbNac));
+  document.querySelectorAll('#dolzine .chip').forEach(b => b.setAttribute('aria-pressed', +b.dataset.d === izbDol));
+  const rek = S.rek[izbObm + '|' + izbNac];
+  $('obvlad').innerHTML = napredekHTML(izbObm, izbNac) + `<div class="vrsta" style="margin-top:4px"><span class="muted">${rek ? 'Rekord: ' + rek + ' točk' : 'Še brez rekorda'}</span><button class="brisi" id="brisi">Pobriši napredek (${obmocje().ime}, ${NACINI[izbNac].toLowerCase()})</button></div>`;
+  $('brisi').onclick = () => {
+    const b = $('brisi');
+    if (b.dataset.res) { IGRA_DRZAVE.filter(d => vObmocju(d, izbObm)).forEach(d => { if (S.st[izbNac]) delete S.st[izbNac][d.k]; }); shrani(); narisiIzbiro(); }
+    else { b.dataset.res = 1; b.textContent = 'Res pobrišem? Klikni še enkrat.'; }
+  };
+  // zemljevid v ozadju pokaže znanje
+  pobarvajZnanje();
+  S.izbor = { obm: izbObm, nac: izbNac, dol: izbDol }; shrani();
+}
+function pobarvajZnanje() {
+  const cls = d => {
+    if (!d) return 'land off';
+    if (!vObmocju(d, izbObm)) return 'land off';
+    const z = st(izbNac, d.k);
+    return 'land' + (z ? ' k' + z : '');
+  };
+  gL.selectAll('path').attr('class', f => cls(f.d));
+  gM.selectAll('circle.mark').attr('class', m => cls(m.d).replace('land', 'mark'));
+  gM.selectAll('circle.hit').style('display', m => vObmocju(m.d, izbObm) ? null : 'none');
+}
+$('obmocja').onclick = e => { const b = e.target.closest('[data-o]'); if (!b) return; izbObm = b.dataset.o; narisiIzbiro(); fit(obmocje()); };
+$('nacini').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; izbNac = b.dataset.n; narisiIzbiro(); };
+$('dolzine').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; izbDol = +b.dataset.d; narisiIzbiro(); };
+
+/* ============ igra ============ */
+let igra = null;
+const premesaj = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+function zacni(seznam) {
+  $('k-nazaj').style.display = 'none';
+  const obm = obmocje();
+  let vrsta;
+  if (seznam) vrsta = premesaj(seznam);
+  else {
+    // nadaljevanje poti: najprej rdeče in rumene (do 40 % kroga), nato nove, na koncu zelene za ponovitev
+    const vse = IGRA_DRZAVE.filter(d => vObmocju(d, izbObm));
+    const N = izbDol || vse.length;
+    const ponovi = premesaj(vse.filter(d => st(izbNac, d.k) >= 2));
+    const nove = premesaj(vse.filter(d => !st(izbNac, d.k)));
+    const zelene = premesaj(vse.filter(d => st(izbNac, d.k) === 1));
+    const kolikoP = Math.min(ponovi.length, Math.max(Math.ceil(N * .4), N - nove.length));
+    vrsta = ponovi.slice(0, kolikoP).concat(nove.slice(0, N - kolikoP));
+    if (vrsta.length < N) vrsta = vrsta.concat(ponovi.slice(kolikoP, kolikoP + N - vrsta.length));
+    if (vrsta.length < N) vrsta = vrsta.concat(zelene.slice(0, N - vrsta.length));
+    vrsta = premesaj(vrsta);
+  }
+  const zacZel = stej(izbObm, izbNac).z;
+  igra = { zacZel, obm: izbObm, nacin: izbNac, vrsta, i: 0, poskus: 1, tocke: 0, niz: 0, maxNiz: 0, prvo: 0,
+           napacne: [], stanje: new Map(), zacetek: Date.now(), konec: false, zaklenjeno: false };
+  $('zacetek').classList.remove('on'); $('konec').classList.remove('on');
+  // pobarvaj: igralne bele, ostale sive
+  // države v krogu so bele, ostale na območju pokažejo, kar že znaš
+  const vIgri = new Set(vrsta.map(d => d.k));
+  const cls = d => !d || !vObmocju(d, igra.obm) ? 'off' : 'igra' + (!vIgri.has(d.k) && st(igra.nacin, d.k) ? ' k' + st(igra.nacin, d.k) : '');
+  gL.selectAll('path').attr('class', f => 'land ' + cls(f.d));
+  gM.selectAll('circle.mark').attr('class', m => 'mark ' + cls(m.d));
+  gM.selectAll('circle.hit').style('display', m => vObmocju(m.d, igra.obm) ? null : 'none');
+  $('vprasanje').classList.add('on'); $('stanje').classList.add('on'); $('napredek').classList.add('on');
+  $('nazaj-meni').style.display = '';
+  posodobiStanje(); vprasaj(); fit(obm); glasbaZacni();
+}
+
+function vprasaj() {
+  const d = igra.vrsta[igra.i]; igra.poskus = 1;
+  const v = $('vprasanje'); v.classList.remove('narobe'); $('zig').className = 'zig';
+  if (igra.nacin === 'ime') { $('v-nap').textContent = 'Poišči državo'; $('v-cilj').textContent = d.sl; }
+  else if (igra.nacin === 'zastava') { $('v-nap').textContent = 'Čigava je ta zastava?'; $('v-cilj').innerHTML = `<img src="${zastava(d.k)}" alt="zastava">`; }
+  else { $('v-nap').textContent = 'Glavno mesto'; $('v-cilj').textContent = d.p; }
+  letalo(igra.i / igra.vrsta.length);
+}
+
+function letalo(f) { $('letalo').style.left = `calc(${f * 100}% - ${f * 30}px)`; }
+function zig(txt, ok) { const z = $('zig'); z.className = 'zig ' + (ok ? 'ok' : 'ne'); z.textContent = txt; void z.offsetWidth; z.classList.add('on'); }
+function posodobiStanje() {
+  const c = stej(igra.obm, igra.nacin); $('s-svet').textContent = c.z + '/' + c.n;
+  $('s-tocke').textContent = igra.tocke;
+  $('s-niz').textContent = igra.niz;
+  $('s-niz-pil').classList.toggle('vroc', igra.niz >= 5);
+}
+function bump(el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+
+function sel(k) {
+  return [gL.selectAll('path').filter(f => f.d && f.d.k === k), gM.selectAll('circle.mark').filter(m => m.d.k === k)];
+}
+function oznaci(k, cls) { sel(k).forEach(s => s.classed('s1 s2 s3 s4', false).classed(cls, true)); }
+
+function klik(e, d, f) {
+  if (!igra || igra.zaklenjeno) { if (d && (!igra || igra.konec)) pokaziObl(e.clientX, e.clientY, opis(d) + ` · ${d.p}`, 1800); return; }
+  if (igra.konec) return;
+  if (!d) return;
+  if (!vObmocju(d, igra.obm)) { pokaziObl(e.clientX, e.clientY, opis(d) + ' · ni v tej igri', 1300); return; }
+  if (igra.stanje.has(d.k)) { pokaziObl(e.clientX, e.clientY, opis(d), 1200); return; }
+  const cilj = igra.vrsta[igra.i];
+  if (d === cilj) pravilno(e, d);
+  else narobe(e, d, cilj);
+}
+
+function pravilno(e, d) {
+  const p = igra.poskus, nacin = igra.nacin;
+  const bonus = p === 1 ? Math.min(igra.niz, 10) : 0;
+  const t = TOCKE[p] + bonus;
+  igra.tocke += t; igra.stanje.set(d.k, p);
+  oznaci(d.k, p === 1 ? 's1' : 's2');
+  const prej = st(nacin, d.k);
+  if (p === 1) { igra.niz++; igra.prvo++; igra.maxNiz = Math.max(igra.maxNiz, igra.niz); nastavi(nacin, d.k, 1); if (prej !== 1) setTimeout(() => bump($('s-svet-pil')), 200); }
+  else { igra.niz = 0; nastavi(nacin, d.k, 2); if (!igra.napacne.includes(d)) igra.napacne.push(d); }
+  ZVOK.prav();
+  zig(p === 1 ? 'SUPER!' : 'NAJDENO', true);
+  pokaziObl(e.clientX, e.clientY, '✓ ' + opis(d) + (nacin !== 'ime' ? '' : '') + (nacin === 'mesto' ? ` · ${d.p}` : ''), 1100);
+  plavajoce(e.clientX, e.clientY, '+' + t);
+  posodobiStanje(); bump($('s-tocke').parentElement);
+  if (p === 1) bump($('s-niz-pil'));
+  if (p === 1 && [5, 10, 15, 20, 30, 40, 50].includes(igra.niz)) { setTimeout(() => { pasica(`Niz ${igra.niz}! 🔥`); ZVOK.niz(); }, 250); }
+  naprej(650);
+}
+
+function narobe(e, d, cilj) {
+  igra.niz = 0; posodobiStanje();
+  ZVOK.narobe();
+  const v = $('vprasanje'); v.classList.remove('narobe'); void v.offsetWidth; v.classList.add('narobe');
+  sel(d.k).forEach(s => { s.classed('blisk', true); setTimeout(() => s.classed('blisk', false), 700); });
+  pokaziObl(e.clientX, e.clientY, 'To je ' + opis(d), 1300);
+  igra.poskus++;
+  if (igra.poskus > 3) {
+    zig('ZGREŠENO', false);
+    // pokaži pravo državo
+    igra.stanje.set(cilj.k, 4); oznaci(cilj.k, 's4');
+    nastavi(igra.nacin, cilj.k, 3); posodobiStanje();
+    if (!igra.napacne.includes(cilj)) igra.napacne.push(cilj);
+    igra.zaklenjeno = true;
+    setTimeout(() => {
+      ZVOK.izgubil();
+      sel(cilj.k).forEach(s => s.classed('pulz', true));
+      const el = sel(cilj.k)[0].node() || sel(cilj.k)[1].node();
+      if (el) {
+        const r = el.getBoundingClientRect();
+        if (r.width < W * .9) { oblTrajen = true; pokaziObl(r.left + r.width / 2, r.top + r.height / 2, 'Tukaj je ' + opis(cilj) + (igra.nacin === 'mesto' ? ` · ${cilj.p}` : '')); }
+      }
+      setTimeout(() => { sel(cilj.k).forEach(s => s.classed('pulz', false)); oblTrajen = false; skrijObl(); igra.zaklenjeno = false; naprej(0); }, 2100);
+    }, 450);
+  }
+}
+
+function naprej(cakaj) {
+  igra.zaklenjeno = true;
+  setTimeout(() => {
+    igra.zaklenjeno = false;
+    igra.i++;
+    if (igra.i >= igra.vrsta.length) return koncaj();
+    // če je igralec povečal zemljevid, se za naslednjo državo samodejno pomanjša nazaj na območje
+    if (Math.abs(T.k - (igra.fitK || T.k)) > .01 || Math.hypot(T.x - igra.fitX, T.y - igra.fitY) > 2) fit(obmocje(igra.obm), 600);
+    vprasaj();
+  }, cakaj);
+}
+
+function plavajoce(x, y, txt) {
+  const el = document.createElement('div'); el.className = 'tocke'; el.textContent = txt;
+  el.style.left = x + 'px'; el.style.top = (y - 30) + 'px'; document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1000);
+}
+function pasica(txt) {
+  const el = document.createElement('div'); el.className = 'pasica'; el.textContent = txt;
+  document.body.appendChild(el); setTimeout(() => el.remove(), 1300);
+}
+
+function koncaj() {
+  igra.konec = true; glasbaUstavi();
+  letalo(1);
+  $('vprasanje').classList.remove('on');
+  const n = igra.vrsta.length, proc = Math.round(igra.prvo / n * 100);
+  const sek = Math.round((Date.now() - igra.zacetek) / 1000);
+  $('k-tocke').textContent = igra.tocke; $('k-proc').textContent = proc + ' %';
+  $('k-niz').textContent = igra.maxNiz; $('k-cas').textContent = Math.floor(sek / 60) + ':' + String(sek % 60).padStart(2, '0');
+  $('k-zig').style.setProperty('--c', proc >= 80 ? 'var(--g1)' : proc >= 50 ? '#d99a00' : 'var(--miss)');
+  $('k-zig-t').textContent = proc === 100 ? 'popolno' : proc >= 80 ? 'odlično' : proc >= 50 ? 'dobro' : 'vadi še';
+  $('k-pod2').textContent = 'Prispeli: ' + obmocje(igra.obm).ime;
+  $('k-zig-t').dataset.x = 1;
+  $('k-naslov').textContent = proc === 100 ? 'Popolno! 🏆' : proc >= 80 ? 'Odlično! 🎉' : proc >= 50 ? 'Dobro! 👍' : 'Vadi še malo 💪';
+  const c = stej(igra.obm, igra.nacin), novih = c.z - igra.zacZel;
+  $('k-pod').textContent = `${NACINI[igra.nacin]} · ${n} držav v krogu`;
+  $('k-obvlad').innerHTML = (novih > 0 ? `<span class="novi">+${novih} ${novih === 1 ? 'nova zelena' : novih === 2 ? 'novi zeleni' : novih < 5 ? 'nove zelene' : 'novih zelenih'}</span>` : '') + napredekHTML(igra.obm, igra.nacin)
+    + (c.z === c.n ? '<div class="rekord" style="margin-top:8px">Vse zeleno! Obvladaš celo območje 🏆</div>' : '');
+  // države iz kroga dobijo debelejši rob, zemljevid pokaže vse znanje
+  const vKrogu = new Set(igra.vrsta.map(d => d.k));
+  gL.selectAll('path').classed('krog', f => f.d && vKrogu.has(f.d.k));
+  gM.selectAll('circle.mark').classed('krog', m => vKrogu.has(m.d.k));
+  fit(obmocje(igra.obm));
+  const kl = igra.obm + '|' + igra.nacin, star = S.rek[kl] || 0;
+  // rekord šteje samo pri krogih iste dolžine kot izbrani (10, 20, vse), da je pošteno
+  const kljucR = kl + '|' + n;
+  const starR = S.rek[kljucR] || 0;
+  if (igra.tocke > starR) { S.rek[kljucR] = igra.tocke; }
+  if (igra.tocke > star) S.rek[kl] = igra.tocke;
+  shrani();
+  $('k-rekord').innerHTML = igra.tocke > starR && starR > 0 ? `<span class="rekord">Nov rekord! (prej ${starR})</span>` : '';
+  $('k-napacne').innerHTML = igra.napacne.length
+    ? `<h2 style="margin-top:10px">Še vadi</h2><div class="napacne">${igra.napacne.map(d => `<span><img src="${zastava(d.k)}" alt="">${d.sl}${igra.nacin === 'mesto' ? ' · ' + d.p : ''}</span>`).join('')}</div>` : '';
+  $('k-vadi').style.display = igra.napacne.length ? '' : 'none';
+  setTimeout(() => { $('konec').classList.add('on'); const kz = $('k-zig'); kz.style.animation = 'none'; void kz.offsetWidth; kz.style.animation = ''; ZVOK.konec(); if (proc >= 80) konfeti(); }, 500);
+}
+
+function konfeti() {
+  const barve = ['#22c55e', '#facc15', '#2266ff', '#ef4444', '#fb923c', '#a855f7'];
+  for (let i = 0; i < 90; i++) {
+    const el = document.createElement('div');
+    const x = Math.random() * innerWidth, dx = (Math.random() - .5) * 200, rot = Math.random() * 720;
+    el.style.cssText = `position:fixed;z-index:11;left:${x}px;top:-12px;width:9px;height:14px;border-radius:2px;background:${barve[i % 6]};pointer-events:none`;
+    document.body.appendChild(el);
+    el.animate([{ transform: 'translate(0,0) rotate(0)' }, { transform: `translate(${dx}px,${innerHeight + 30}px) rotate(${rot}deg)` }],
+      { duration: 1800 + Math.random() * 1400, delay: Math.random() * 400, easing: 'cubic-bezier(.3,.7,.6,1)' }).onfinish = () => el.remove();
+  }
+}
+
+function meni() {
+  glasbaUstavi(); igra = null; $('k-nazaj').style.display = 'none'; oblTrajen = false; skrijObl();
+  $('konec').classList.remove('on'); $('zacetek').classList.add('on');
+  $('vprasanje').classList.remove('on'); $('stanje').classList.remove('on'); $('napredek').classList.remove('on');
+  $('nazaj-meni').style.display = 'none';
+  gL.selectAll('path').classed('s1 s2 s3 s4 igra krog', false); gM.selectAll('circle.mark').classed('s1 s2 s3 s4 igra krog', false);
+  narisiIzbiro(); fit(obmocje());
+}
+$('zacni').onclick = () => { ton(1, 0, .01, .0001, 'sine'); zacni(); };
+$('k-znova').onclick = () => { gL.selectAll('path').classed('s1 s2 s3 s4 krog', false); gM.selectAll('circle.mark').classed('s1 s2 s3 s4 krog', false); zacni(); };
+$('k-vadi').onclick = () => { const n = igra.napacne; gL.selectAll('path').classed('s1 s2 s3 s4 krog', false); gM.selectAll('circle.mark').classed('s1 s2 s3 s4 krog', false); zacni(n); };
+$('k-meni').onclick = meni;
+$('nazaj-meni').onclick = meni;
+$('k-poglej').onclick = () => { $('konec').classList.remove('on'); $('k-nazaj').style.display = ''; };
+$('k-nazaj').onclick = () => { $('konec').classList.add('on'); $('k-nazaj').style.display = 'none'; };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && igra && igra.konec) ($('konec').classList.contains('on') ? $('k-poglej') : $('k-nazaj')).click(); });
+
+
+nalozi().then(() => { narisiIzbiro(); fit(obmocje(), 0); }).catch(err => { $('nalaga').textContent = 'Zemljevida ni bilo mogoče naložiti.'; console.error(err); });
+</script>
+</body>
+</html>

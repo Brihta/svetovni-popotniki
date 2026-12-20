@@ -31,6 +31,22 @@ rezultat shrani v Supabase (`supabase_zastave.sql` v repozitoriju `sola`). Zasta
 zapored ugane. Na začetku vidi, koliko zastav zna (skupaj in po celinah), in zastave, ki jih še vadi
 (gumb 🎯 Vadi te zastave). Krogi dajo najprej do 2 zastavi, ki jih vadi, nato nove.
 
+## Zemljevid sveta: igra (`zemljevid-igra.html`)
+
+Igra na političnem zemljevidu (povezava z Brihta Šole › Programi in igre). Učenec izbere območje (cel svet ali celina),
+način (ime države, zastava, glavno mesto) in dolžino kroga (10, 20, vse), nato klika države. Točke, nizi, tiha glasba (♫).
+Napredek je v localStorage (`brihta-zemljevid-igra-v1`): zeleno = v prvo, rumeno = v drugo ali tretje, rdeče = zgrešeno.
+Vsak krog nadaljuje pot (najprej rdeče in rumene, nato nove), dokler ni območje zeleno. Ob povečavi se po vsaki državi
+zemljevid sam pomanjša nazaj.
+
+| | |
+|---|---|
+| `js/igra-podatki.js` | 197 držav (članice OZN + Kosovo, Palestina, Vatikan, Tajvan): zastava, slovensko ime, glavno mesto, celina. Vir: world-countries (ODbL), imena iz `drzave.js` |
+| `js/svet-50m.js` | meje držav, Natural Earth 1:50m prek world-atlas (javna last) |
+| `js/d3.min.js`, `js/topojson-client.min.js` | knjižnici za risanje |
+
+Za igro je dodanih 8 zastav (cg, cv, er, gw, mr, sd, td, tw) iz flag-icons. Izvorni skript za podatke: `~/Documents/Desna-roka/agenti/zemljevid/sestavi_igra.py`.
+
 ## Datoteke
 
 | | |
