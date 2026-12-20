@@ -11,7 +11,7 @@
 <style>
   :root {
     --ink: #1d2b4a; --muted: #5b6785; --paper: #fff8e7; --paper-2: #f6ead0; --line: #e6d6b3;
-    --sea: #2f9fc6; --sea-2: #2891b8; --land: #fff3d6; --off: #82c6dc; --off-b: #5fb0cc; --hover: #ffd84d;
+    --sea: #2f9fc6; --sea-2: #2891b8; --land: #fff3d6; --off: #e0d3b6; --off-b: #b8a783; --hover: #ffd84d;
     --red: #ff5a36; --teal: #0f5c63; --gold: #f2c14e;
     --g1: #2bb673; --g2: #ffc928; --g3: #ff9a3c; --miss: #ff4b3e;
     --hard: 3px 4px 0 var(--ink);
@@ -30,6 +30,7 @@
   .mreza { fill: none; stroke: rgba(255,255,255,.18); stroke-width: .7; vector-effect: non-scaling-stroke; }
   .land { fill: var(--land); stroke: var(--ink); stroke-width: .7; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
   .land.off { fill: var(--off); stroke: var(--off-b); }
+  .land.neigra { fill: #ece2cc; stroke: #a8977a; stroke-dasharray: 3 2; }
   .land.igra { cursor: pointer; }
   .land.igra:hover, .mark.igra:hover { fill: var(--hover); }
   .land.s1, .mark.s1 { fill: var(--g1) !important; }
@@ -475,7 +476,15 @@ function pokaziObl(x, y, html, ms) {
 function skrijObl() { if (!oblTrajen) obl.classList.remove('on'); }
 let oblTrajen = false;
 function opis(d) { return `<img src="${zastava(d.k)}" alt="">${d.sl}`; }
-function lebdi(e, f) { if (f.d) lebdiD(e, f.d); }
+const OZEMLJA = { 'W. Sahara': 'Zahodna Sahara (sporno ozemlje)', 'Greenland': 'Grenlandija (del Danske)', 'Falkland Is.': 'Falklandski otoki (Združeno kraljestvo)',
+  'New Caledonia': 'Nova Kaledonija (Francija)', 'Puerto Rico': 'Portoriko (ZDA)', 'Fr. Polynesia': 'Francoska Polinezija', 'Fr. S. Antarctic Lands': 'Francoska južna ozemlja',
+  'Siachen Glacier': 'Ledenik Siačen (sporno ozemlje)', 'Hong Kong': 'Hongkong (Kitajska)', 'Macao': 'Macao (Kitajska)', 'Faeroe Is.': 'Ferski otoki (Danska)', 'Bermuda': 'Bermudi (Združeno kraljestvo)' };
+function lebdi(e, f) {
+  if (f.d) return lebdiD(e, f.d);
+  if (oblTrajen) return;
+  const n = OZEMLJA[f.properties.name];
+  if (n) pokaziObl(e.clientX, e.clientY, n + ' · ni v igri'); else skrijObl();
+}
 function lebdiD(e, d) {
   // med igro ime pokažemo samo pri državah, ki so že rešene ali niso v igri
   if (oblTrajen) return;
@@ -507,7 +516,7 @@ function narisiIzbiro() {
 }
 function pobarvajZnanje() {
   const cls = d => {
-    if (!d) return 'land off';
+    if (!d) return 'land neigra';
     if (!vObmocju(d, izbObm)) return 'land off';
     const z = st(izbNac, d.k);
     return 'land' + (z ? ' k' + z : '');
@@ -549,7 +558,7 @@ function zacni(seznam) {
   // pobarvaj: igralne bele, ostale sive
   // države v krogu so bele, ostale na območju pokažejo, kar že znaš
   const vIgri = new Set(vrsta.map(d => d.k));
-  const cls = d => !d || !vObmocju(d, igra.obm) ? 'off' : 'igra' + (!vIgri.has(d.k) && st(igra.nacin, d.k) ? ' k' + st(igra.nacin, d.k) : '');
+  const cls = d => !d ? 'neigra' : !vObmocju(d, igra.obm) ? 'off' : 'igra' + (!vIgri.has(d.k) && st(igra.nacin, d.k) ? ' k' + st(igra.nacin, d.k) : '');
   gL.selectAll('path').attr('class', f => 'land ' + cls(f.d));
   gM.selectAll('circle.mark').attr('class', m => 'mark ' + cls(m.d));
   gM.selectAll('circle.hit').style('display', m => vObmocju(m.d, igra.obm) ? null : 'none');
