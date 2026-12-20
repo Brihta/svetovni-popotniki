@@ -290,6 +290,7 @@ const OBMOCJA = [
   { id: 'Južna Amerika', barva: '#1f9a55', ime: 'Južna Amerika', ext: [[-92, -56], [-34, 13]] },
   { id: 'Oceanija', barva: '#0b8fa8', ime: 'Oceanija', ext: [[112, -48], [192, 10]] },
 ];
+const TOZILNIK = { svet: 'cel svet', Evropa: 'vso Evropo', Azija: 'vso Azijo', Afrika: 'vso Afriko', 'Severna Amerika': 'vso Severno Ameriko', 'Južna Amerika': 'vso Južno Ameriko', Oceanija: 'vso Oceanijo' };
 const NACINI = { ime: 'Ime države', zastava: 'Zastava', mesto: 'Glavno mesto' };
 const PO_K = new Map(IGRA_DRZAVE.map(d => [d.k, d]));
 const PO_ID = new Map(IGRA_DRZAVE.filter(d => d.id).map(d => [d.id, d]));
@@ -706,7 +707,8 @@ function koncaj() {
   const c = stej(igra.obm, igra.nacin), novih = c.z - igra.zacZel;
   $('k-pod').textContent = `${NACINI[igra.nacin]} · ${n} držav v krogu`;
   $('k-obvlad').innerHTML = (novih > 0 ? `<span class="novi">+${novih} ${novih === 1 ? 'nova zelena' : novih === 2 ? 'novi zeleni' : novih < 5 ? 'nove zelene' : 'novih zelenih'}</span>` : '') + napredekHTML(igra.obm, igra.nacin)
-    + (c.z === c.n ? '<div class="rekord" style="margin-top:8px">Vse zeleno! Obvladaš celo območje 🏆</div>' : '');
+    + (c.z === c.n ? `<div class="rekord" style="margin-top:8px">Vse zeleno! Obvladaš ${TOZILNIK[igra.obm]} 🏆</div>` : '');
+  if (c.z === c.n && igra.zacZel < c.n) setTimeout(() => { pasica(igra.obm === 'svet' ? 'Obvladaš cel svet! 🌍' : 'Obvladaš ' + TOZILNIK[igra.obm] + '!'); konfeti(); }, 900);
   // države iz kroga dobijo debelejši rob, zemljevid pokaže vse znanje
   const vKrogu = new Set(igra.vrsta.map(d => d.k));
   gL.selectAll('path').classed('krog', f => f.d && vKrogu.has(f.d.k));
