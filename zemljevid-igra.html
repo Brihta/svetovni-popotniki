@@ -82,7 +82,7 @@
   .vozovnica img { height: clamp(52px, 9vh, 80px); border-radius: 5px; border: 2px solid var(--ink); margin-top: 3px; display: block; margin-inline: auto; }
   .vozovnica.narobe { animation: tresi .3s; }
   @keyframes tresi { 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
-  .zig { position: absolute; right: 8px; top: 50%; font-family: 'Lilita One', system-ui, sans-serif; font-size: 1.05rem; padding: 2px 10px; border: 3px solid currentColor; border-radius: 8px;
+  .zig { position: absolute; right: -16px; top: 100%; font-family: 'Lilita One', system-ui, sans-serif; font-size: 1.05rem; padding: 2px 10px; border: 3px solid currentColor; border-radius: 8px;
     transform: translateY(-50%) rotate(-14deg) scale(2.2); opacity: 0; pointer-events: none; background: rgba(255,255,255,.85); }
   .zig.on { animation: zig .35s cubic-bezier(.2,1.6,.5,1) forwards; }
   .zig.ok { color: var(--g1); } .zig.ne { color: var(--miss); }
@@ -637,15 +637,35 @@ function narobe(e, d, cilj) {
     igra.zaklenjeno = true;
     setTimeout(() => {
       ZVOK.izgubil();
-      sel(cilj.k).forEach(s => s.classed('pulz', true));
-      const el = sel(cilj.k)[0].node() || sel(cilj.k)[1].node();
-      if (el) {
-        const r = el.getBoundingClientRect();
-        if (r.width < W * .9) { oblTrajen = true; pokaziObl(r.left + r.width / 2, r.top + r.height / 2, 'Tukaj je ' + opis(cilj) + (igra.nacin === 'mesto' ? ` · ${cilj.p}` : '')); }
-      }
-      setTimeout(() => { sel(cilj.k).forEach(s => s.classed('pulz', false)); oblTrajen = false; skrijObl(); igra.zaklenjeno = false; naprej(0); }, 2100);
+      // zemljevid se premakne in poveča na pravo državo, da jo igralec vidi, tudi če je bil povečan drugje
+      const xy = ciljXY(cilj);
+      svg.transition().duration(800).call(zoom.transform, xy.t).on('end interrupt', () => {
+        sel(cilj.k).forEach(s => s.classed('pulz', true));
+        const [sx, sy] = xy.t.apply(xy.c);
+        oblTrajen = true; pokaziObl(sx, sy - xy.vis * xy.t.k / 2, 'Tukaj je ' + opis(cilj) + (igra.nacin === 'mesto' ? ` · ${cilj.p}` : ''));
+        setTimeout(() => { sel(cilj.k).forEach(s => s.classed('pulz', false)); oblTrajen = false; skrijObl(); igra.zaklenjeno = false; naprej(0); }, 2200);
+      });
     }, 450);
   }
+}
+
+function ciljXY(d) {
+  // največji del države (Francija brez Gvajane ipd.) ali krogec majhne države
+  let best = null, area = -1;
+  feats.filter(f => f.d === d).forEach(f => {
+    const polys = f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates.map(c => ({ type: 'Polygon', coordinates: c })) : [f.geometry];
+    polys.forEach(g => { const a = path.area(g); if (a > area) { area = a; best = g; } });
+  });
+  const m = marks.find(m => m.d === d);
+  const top = 110, bot = 40, Hav = H - top - bot;
+  let c, w = 0, h = 0;
+  if (best && !(m && area < 6)) { const [[x0, y0], [x1, y1]] = path.bounds(best); c = [(x0 + x1) / 2, (y0 + y1) / 2]; w = x1 - x0; h = y1 - y0; }
+  else c = [m.x, m.y];
+  const fk = igra.fitK || 1;
+  let k = w || h ? Math.min(W / (w * 4), Hav / (h * 4)) : fk * 4;
+  k = Math.max(fk, Math.min(40, k));
+  const t = d3.zoomIdentity.translate(W / 2, top + Hav / 2).scale(k).translate(-c[0], -c[1]);
+  return { t, c, vis: h };
 }
 
 function naprej(cakaj) {
