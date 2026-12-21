@@ -41,7 +41,8 @@ zemljevid sam pomanjša nazaj.
 
 **Raziskuj** (gumb ob »Na pot!«): otrok se dotakne države in vidi ime in zastavo (pri glavnih mestih še mesto), brez točk,
 časa in napak; kaže isto območje, kot ga bo igral, rdeče države so poudarjene. Začetniku (na območju še nič odigranega)
-je gumb poudarjen. Če je v krogu v prvo najdenih manj kot `NIZEK_REZULTAT` (50 %, na vrhu skripta), konec svetuje
+je gumb poudarjen. Na zemljevidu so izpisana imena vseh držav območja (večja država = večje ime; imena se ne prekrivajo,
+majhna se umaknejo ob državo s črtico ali se pokažejo ob povečavi); stikalo »Imena: vklop/izklop«, v igri imen ni. Če je v krogu v prvo najdenih manj kot `NIZEK_REZULTAT` (50 %, na vrhu skripta), konec svetuje
 Raziskuj (glavni gumb, z zgrešenimi državami poudarjenimi), »Igraj znova« je drugoten.
 
 | | |

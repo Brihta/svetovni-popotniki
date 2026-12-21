@@ -174,7 +174,15 @@
   .razisk .r-drz { display: flex; align-items: center; justify-content: center; gap: 10px; }
   .razisk .r-drz img { height: clamp(30px, 5vh, 44px); margin: 0; display: inline-block; }
   .razisk .r-vec { font-size: .88rem; color: var(--muted); margin-top: 2px; }
-  .r-dno { position: fixed; left: 0; right: 0; bottom: 16px; display: none; justify-content: center; z-index: 6; pointer-events: none; }
+  .r-dno { position: fixed; left: 0; right: 0; bottom: 16px; display: none; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; padding: 0 70px; z-index: 6; pointer-events: none; }
+  @media (max-width: 900px) and (min-width: 621px) { .vozovnica.razisk { top: 66px; } } /* pokončni iPad: pod gumbi, ne čez »Potni list« */
+  .imena { pointer-events: none; }
+  .imena text { font-family: 'Nunito', ui-rounded, system-ui, sans-serif; font-weight: 900; fill: var(--ink); stroke: #fff; stroke-width: 3.5px; stroke-linejoin: round; paint-order: stroke fill; }
+  .imena text.rdece { fill: #a3261c; }
+  .imena circle { fill: var(--ink); stroke: #fff; stroke-width: 1.5px; }
+  .imena line { stroke: var(--ink); stroke-width: 1.5px; }
+  #r-imena { height: 46px; }
+  #r-imena[aria-pressed="false"] { background: var(--paper-2); color: var(--muted); }
   .r-dno.on { display: flex; }
   .r-dno button { pointer-events: auto; }
   .priporoceno { animation: miga 1.6s ease-in-out infinite; }
@@ -230,7 +238,7 @@
   <div class="stub"><svg><use href="#i-lupa"/></svg><b>RAZIŠČI</b></div>
   <div class="glavno"><small id="r-nap">Raziskuješ</small><div class="cilj naslov r-drz" id="r-ime">Dotakni se države</div><div class="r-vec" id="r-vec"></div></div>
 </div>
-<div class="r-dno" id="r-dno"><button class="velik trd" id="r-zacni">Začni igro ✈</button></div>
+<div class="r-dno" id="r-dno"><button class="tih trd" id="r-imena" aria-pressed="true">Imena: vklop</button><button class="velik trd" id="r-zacni">Začni igro ✈</button></div>
 
 <div class="zoom">
   <button class="trd" id="z-plus" title="Povečaj">+</button>
@@ -431,12 +439,14 @@ $('zvok').onclick = () => { tiho = !tiho; S.tiho = tiho; shrani(); $('zvok').tex
 const svg = d3.select('#map');
 const g = svg.append('g');
 const gG = g.append('path').attr('class', 'mreza'), gL = g.append('g'), gM = g.append('g');
+const gN = svg.append('g').attr('class', 'imena'); // imena držav v Raziskuj: zunaj povečave, da ostanejo enako velika
 let W, H, proj, path, feats = [], marks = [], T = d3.zoomIdentity;
 const zoom = d3.zoom().scaleExtent([1, 60]).on('zoom', e => {
   T = e.transform; g.attr('transform', T);
   gM.selectAll('circle.mark').attr('r', d => d.r / Math.sqrt(T.k) * 1.2);
   gM.selectAll('circle.hit').attr('r', 13 / T.k);
   skrijObl();
+  if (imena.length) narisiImena();
 });
 svg.call(zoom).on('dblclick.zoom', null);
 
@@ -480,13 +490,16 @@ async function nalozi() {
   $('nalaga').remove();
 }
 
-function fit(obm, cas = 750) {
+function obmMeje(obm) {
   const [[x0, y0], [x1, y1]] = obm.ext;
   const pts = [];
   for (let i = 0; i <= 8; i++) { const x = x0 + (x1 - x0) * i / 8, y = y0 + (y1 - y0) * i / 8; pts.push([x, y0], [x, y1], [x0, y], [x1, y]); }
   const b = path.bounds({ type: 'MultiPoint', coordinates: pts.map(p => [p[0] > 180 ? p[0] - 360 : p[0], p[1]]) });
-  let [[bx0, by0], [bx1, by1]] = b;
-  if (obm.id === 'Oceanija') { bx1 = Math.max(bx1, proj([179.9, 0])[0]); }
+  if (obm.id === 'Oceanija') { b[1][0] = Math.max(b[1][0], proj([179.9, 0])[0]); }
+  return b;
+}
+function fit(obm, cas = 750) {
+  let [[bx0, by0], [bx1, by1]] = obmMeje(obm);
   const top = 110, bot = 40, side = 20;
   const k = Math.min(60, Math.max(1, Math.min((W - 2 * side) / (bx1 - bx0), (H - top - bot) / (by1 - by0))));
   const cx = (bx0 + bx1) / 2, cy = (by0 + by1) / 2;
@@ -799,11 +812,124 @@ function raziskuj(zgresene) {
   gM.selectAll('circle.hit').style('display', m => vObmocju(m.d, izbObm) ? null : 'none');
   $('r-nap').textContent = 'Raziskuješ: ' + obmocje().ime;
   $('r-ime').textContent = 'Dotakni se države';
-  $('r-vec').textContent = poudari.size ? 'Rdeče države še vadiš. Poglej jih!' : 'Brez točk in brez napak.';
+  $('r-vec').textContent = poudari.size ? 'Rdeče države še vadiš. Poglej jih!' : 'Povečaj (+) za imena majhnih držav.';
   $('razisk').classList.add('on'); $('r-dno').classList.add('on');
   $('nazaj-meni').style.display = '';
+  imenaOn = true; imenaGumb(); postaviImena();
   fit(obmocje());
 }
+/* imena vseh držav na zemljevidu: velika država = večje ime, prekrivajoča se imena se skrijejo
+   (manjša država se umakne večji) in se pokažejo ob povečavi */
+let imena = [], imenaOn = true;
+const sidra = new Map();
+function obroci(geom) {
+  const rs = []; let cur;
+  d3.geoPath(proj, { moveTo(x, y) { cur = [[x, y]]; rs.push(cur); }, lineTo(x, y) { cur.push([x, y]); }, closePath() {}, arc() {} })(geom);
+  return rs;
+}
+function odSegmenta(x, y, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy;
+  const t = l ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / l)) : 0;
+  return Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy);
+}
+function notranjaTocka(geom, meje) {
+  // točka globoko v največjem delu države (in znotraj območja, npr. evropski del Rusije)
+  let ring = null, A = -1;
+  obroci(geom).forEach(r => { const a = Math.abs(d3.polygonArea(r)); if (a > A) { A = a; ring = r; } });
+  const razd = (x, y) => { let m = Infinity; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) m = Math.min(m, odSegmenta(x, y, ring[j], ring[i])); return m; };
+  const vMejah = (x, y) => !meje || (x > meje[0][0] && x < meje[1][0] && y > meje[0][1] && y < meje[1][1]);
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  ring.forEach(([x, y]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
+  let best = null, bd = -1;
+  const isci = (cx, cy, w, h, n) => {
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const x = cx - w / 2 + w * (i + .5) / n, y = cy - h / 2 + h * (j + .5) / n;
+      if (!vMejah(x, y) || !d3.polygonContains(ring, [x, y])) continue;
+      const dd = razd(x, y); if (dd > bd) { bd = dd; best = [x, y]; }
+    }
+  };
+  isci((x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0, 16);
+  if (!best && meje) return notranjaTocka(geom, null);
+  if (best) isci(best[0], best[1], (x1 - x0) / 8, (y1 - y0) / 8, 8);
+  const c = d3.polygonCentroid(ring);
+  if (vMejah(c[0], c[1]) && d3.polygonContains(ring, c) && razd(c[0], c[1]) >= bd * .6) return c;
+  return best || c;
+}
+function sidroDrzave(d, obm) {
+  const kl = d.k + '|' + obm;
+  if (sidra.has(kl)) return sidra.get(kl);
+  let best = null, area = -1;
+  feats.filter(f => f.d === d).forEach(f => {
+    const polys = f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates.map(c => ({ type: 'Polygon', coordinates: c })) : [f.geometry];
+    polys.forEach(g => { const a = path.area(g); if (a > area) { area = a; best = g; } });
+  });
+  const m = marks.find(m => m.d === d);
+  let r;
+  if (m && (!best || area < 6)) r = { x: m.x, y: m.y, a: 0, pika: true };
+  else { const [x, y] = notranjaTocka(best, obm === 'svet' ? null : obmMeje(obmocje(obm))); r = { x, y, a: area, pika: false }; }
+  sidra.set(kl, r); return r;
+}
+function razdeliIme(ime) {
+  // daljše ime v dve vrstici, pri presledku najbližje sredini
+  if (ime.length <= 11 || !ime.includes(' ')) return [ime];
+  let i = -1, naj = Infinity;
+  for (let j = 0; j < ime.length; j++) if (ime[j] === ' ' && Math.abs(j - ime.length / 2) < naj) { naj = Math.abs(j - ime.length / 2); i = j; }
+  return [ime.slice(0, i), ime.slice(i + 1)];
+}
+function postaviImena() {
+  gN.selectAll('*').remove(); imena = [];
+  if (!razisk) return;
+  gN.style('display', null);
+  const gCrte = gN.append('g'), gBes = gN.append('g');
+  IGRA_DRZAVE.filter(d => vObmocju(d, razisk.obm)).forEach(d => {
+    const s = sidroDrzave(d, razisk.obm), vr = razdeliIme(d.sl);
+    const crta = gCrte.append('g').style('display', 'none');
+    crta.append('line'); crta.append('circle').attr('r', 2.5);
+    const t = gBes.append('text').attr('class', razisk.poudari.has(d.k) ? 'rdece' : null).attr('text-anchor', 'middle');
+    vr.forEach((v, i) => t.append('tspan').attr('x', 0).attr('dy', i ? '1.05em' : 0).text(v));
+    imena.push({ d, s, el: t, crta, vr: vr.length });
+  });
+  imena.sort((a, b) => b.s.a - a.s.a);
+  izmeriImena(); narisiImena();
+}
+function izmeriImena() { imena.forEach(o => { o.el.style('display', null).attr('font-size', 10).attr('transform', null); o.w10 = o.el.node().getBBox().width; }); }
+function narisiImena() {
+  gN.style('display', razisk && imenaOn ? null : 'none');
+  if (!razisk || !imenaOn) return;
+  const polozeni = [];
+  const prosto = b => b[2] > 0 && b[0] < W && b[3] > 0 && b[1] < H && !polozeni.some(p => b[0] < p[2] && b[2] > p[0] && b[1] < p[3] && b[3] > p[1]);
+  for (const o of imena) {
+    const [x, y] = T.apply([o.s.x, o.s.y]);
+    const fs = o.s.pika ? 11 : Math.max(11, Math.min(18, 7 + Math.sqrt(o.s.a) * T.k * .065));
+    const w = o.w10 * fs / 10, h = fs * 1.1 * o.vr;
+    // kandidati za središče imena: na državi, nato malo ob njej (s črtico do države)
+    const r = o.s.pika ? 7 : 0;
+    const kand = o.s.pika
+      ? [[r + w / 2, 0], [-r - w / 2, 0], [0, -h / 2 - 8], [0, h / 2 + 8], [r + w / 2, -h], [r + w / 2, h], [-r - w / 2, -h], [-r - w / 2, h]]
+      : [[0, 0], [0, -h * .9], [0, h * .9], [-w * .55, 0], [w * .55, 0], [0, -h - 14], [0, h + 14], [-w / 2 - 14, 0], [w / 2 + 14, 0],
+         [-w / 2 - 10, -h / 2 - 10], [w / 2 + 10, -h / 2 - 10], [-w / 2 - 10, h / 2 + 10], [w / 2 + 10, h / 2 + 10]];
+    let izbran = null;
+    for (const [dx, dy] of kand) {
+      const cx = x + dx, cy = y + dy, b = [cx - w / 2 - 2, cy - h / 2, cx + w / 2 + 2, cy + h / 2];
+      if (prosto(b)) { izbran = { cx, cy, b, odmik: Math.hypot(dx, dy) > (o.s.pika ? r + w / 2 + 1 : h * .95) }; break; }
+    }
+    o.el.style('display', izbran ? null : 'none');
+    o.crta.style('display', izbran && izbran.odmik ? null : 'none');
+    if (!izbran) continue;
+    polozeni.push(izbran.b);
+    o.el.attr('text-anchor', 'middle').attr('font-size', fs).attr('transform', `translate(${izbran.cx},${izbran.cy - h / 2 + fs * .86})`);
+    if (izbran.odmik) {
+      // črtica od države do najbližjega roba imena
+      const ex = Math.max(izbran.b[0], Math.min(x, izbran.b[2])), ey = Math.max(izbran.b[1], Math.min(y, izbran.b[3]));
+      o.crta.select('line').attr('x1', x).attr('y1', y).attr('x2', ex).attr('y2', ey);
+      o.crta.select('circle').attr('cx', x).attr('cy', y).style('display', o.s.pika ? 'none' : null);
+    }
+  }
+}
+function imenaGumb() { const b = $('r-imena'); b.setAttribute('aria-pressed', imenaOn); b.textContent = 'Imena: ' + (imenaOn ? 'vklop' : 'izklop'); }
+$('r-imena').onclick = () => { imenaOn = !imenaOn; imenaGumb(); narisiImena(); };
+if (document.fonts) document.fonts.ready.then(() => { if (imena.length) { izmeriImena(); narisiImena(); } });
+
 function raziskKlik(e, d, f) {
   if (!d) { const n = f && OZEMLJA[f.properties.name]; if (n) pokaziObl(e.clientX, e.clientY, n + ' · ni v igri', 1800); return; }
   if (!vObmocju(d, razisk.obm)) { pokaziObl(e.clientX, e.clientY, opis(d) + ' · ni v tej igri', 1300); return; }
@@ -819,6 +945,7 @@ function koncajRazisk() {
   if (!razisk) return;
   razisk = null;
   $('razisk').classList.remove('on'); $('r-dno').classList.remove('on');
+  gN.selectAll('*').remove(); imena = [];
   gL.selectAll('path').classed('izbrana poudari', false); gM.selectAll('circle.mark').classed('izbrana poudari', false);
 }
 
