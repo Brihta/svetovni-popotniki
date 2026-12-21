@@ -39,6 +39,11 @@ Napredek je v localStorage (`brihta-zemljevid-igra-v1`): zeleno = v prvo, rumeno
 Vsak krog nadaljuje pot (najprej rdeče in rumene, nato nove), dokler ni območje zeleno. Ob povečavi se po vsaki državi
 zemljevid sam pomanjša nazaj.
 
+**Raziskuj** (gumb ob »Na pot!«): otrok se dotakne države in vidi ime in zastavo (pri glavnih mestih še mesto), brez točk,
+časa in napak; kaže isto območje, kot ga bo igral, rdeče države so poudarjene. Začetniku (na območju še nič odigranega)
+je gumb poudarjen. Če je v krogu v prvo najdenih manj kot `NIZEK_REZULTAT` (50 %, na vrhu skripta), konec svetuje
+Raziskuj (glavni gumb, z zgrešenimi državami poudarjenimi), »Igraj znova« je drugoten.
+
 | | |
 |---|---|
 | `js/igra-podatki.js` | 197 držav (članice OZN + Kosovo, Palestina, Vatikan, Tajvan): zastava, slovensko ime, glavno mesto, celina. Vir: world-countries (ODbL), imena iz `drzave.js` |

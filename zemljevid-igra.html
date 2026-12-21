@@ -167,6 +167,21 @@
   .napacne { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 6px; }
   .napacne span { background: #fff; border: 2px solid var(--miss); color: #a3261c; font-weight: 900; font-size: .88rem; padding: 3px 10px; border-radius: 999px; display: inline-flex; gap: 6px; align-items: center; }
   .napacne img { height: 14px; border-radius: 2px; }
+  /* raziskuj: prosto ogledovanje brez točk */
+  .land.poudari, .mark.poudari { fill: #ffb9ad; stroke: #a3261c; stroke-width: 1.6; }
+  .land.izbrana, .mark.izbrana { fill: var(--hover) !important; stroke-width: 2.4; }
+  .vozovnica.razisk .stub { background: var(--sea); }
+  .razisk .r-drz { display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .razisk .r-drz img { height: clamp(30px, 5vh, 44px); margin: 0; display: inline-block; }
+  .razisk .r-vec { font-size: .88rem; color: var(--muted); margin-top: 2px; }
+  .r-dno { position: fixed; left: 0; right: 0; bottom: 16px; display: none; justify-content: center; z-index: 6; pointer-events: none; }
+  .r-dno.on { display: flex; }
+  .r-dno button { pointer-events: auto; }
+  .priporoceno { animation: miga 1.6s ease-in-out infinite; }
+  @keyframes miga { 0%, 100% { box-shadow: var(--hard), 0 0 0 0 rgba(242,193,78,.9); } 50% { box-shadow: var(--hard), 0 0 0 8px rgba(242,193,78,0); } }
+  .namig { font-size: .9rem; color: var(--muted); margin-top: 8px; }
+  .nasvet { margin-top: 12px; background: #fff; border: 3px solid var(--ink); border-radius: 14px; box-shadow: 2px 3px 0 var(--ink); padding: 8px 12px; text-align: left; display: flex; gap: 10px; align-items: center; font-size: .95rem; }
+  .nasvet .lupa { font-size: 1.6rem; flex: none; }
   .nalaga { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 900; color: #fff; z-index: 20; background: var(--sea); font-size: 1.2rem; }
   @media (max-width: 620px) {
     .nacini { grid-template-columns: 1fr; } .nacin { flex-direction: row; justify-content: center; }
@@ -188,6 +203,7 @@
   <symbol id="i-letalo" viewBox="0 0 24 24"><path fill="currentColor" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></symbol>
   <symbol id="i-zvezda" viewBox="0 0 24 24"><path fill="#f2c14e" stroke="#1d2b4a" stroke-width="2" stroke-linejoin="round" d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></symbol>
   <symbol id="i-ogenj" viewBox="0 0 24 24"><path fill="#ff5a36" stroke="#1d2b4a" stroke-width="2" stroke-linejoin="round" d="M12 22c4.4 0 7-2.8 7-6.6 0-4.2-3.4-6.4-4.2-10.4-1.9 1.4-2.7 3.6-2.6 5.6C10.8 9.4 10 7.8 10 6c-2.6 2-5 5.1-5 9.3C5 19.2 7.6 22 12 22z"/></symbol>
+  <symbol id="i-lupa" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
   <symbol id="i-globus" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="24" cy="24" rx="9" ry="20" fill="none" stroke="currentColor" stroke-width="3"/><path d="M4 24h40M8 13h32M8 35h32" stroke="currentColor" stroke-width="3" fill="none"/></symbol>
 </svg>
 
@@ -209,6 +225,12 @@
   <div class="stub"><svg><use href="#i-letalo"/></svg><b>CILJ</b></div>
   <div class="glavno"><small id="v-nap">Poišči</small><div class="cilj naslov" id="v-cilj"></div><div class="zig" id="zig"></div></div>
 </div>
+
+<div class="vozovnica razisk" id="razisk">
+  <div class="stub"><svg><use href="#i-lupa"/></svg><b>RAZIŠČI</b></div>
+  <div class="glavno"><small id="r-nap">Raziskuješ</small><div class="cilj naslov r-drz" id="r-ime">Dotakni se države</div><div class="r-vec" id="r-vec"></div></div>
+</div>
+<div class="r-dno" id="r-dno"><button class="velik trd" id="r-zacni">Začni igro ✈</button></div>
 
 <div class="zoom">
   <button class="trd" id="z-plus" title="Povečaj">+</button>
@@ -238,10 +260,14 @@
           <button class="chip trd" data-d="20" aria-pressed="false">20</button>
           <button class="chip trd" data-d="0" aria-pressed="false">Vse</button>
         </div>
+      </div>
+      <div class="gumbi">
+        <button class="velik trd modri" id="raziskuj">🔍 Raziskuj</button>
         <button class="velik trd" id="zacni">Na pot! ✈</button>
       </div>
+      <div class="namig" id="z-namig"></div>
       <div class="obvlad" id="obvlad"></div>
-      <div class="pomoc">Vsak krog nadaljuje tvojo pot: zelene države ostanejo zelene, rdeče in rumene pridejo spet na vrsto, dokler ni vse zeleno. Povečaš s kolescem, s prsti ali z gumbom +. Zemljevid premikaš z vlečenjem.</div>
+      <div class="pomoc">Raziskuj: dotakneš se države in vidiš njeno ime, brez točk in brez napak. Vsak krog nadaljuje tvojo pot: zelene države ostanejo zelene, rdeče in rumene pridejo spet na vrsto, dokler ni vse zeleno. Povečaš s kolescem, s prsti ali z gumbom +. Zemljevid premikaš z vlečenjem.</div>
     </div>
   </div>
 </div>
@@ -262,7 +288,9 @@
       </div>
       <div class="obvlad" id="k-obvlad"></div>
       <div id="k-napacne"></div>
+      <div class="nasvet" id="k-nasvet" style="display:none"><span class="lupa">💡</span><span>Najprej raziskuj zemljevid: dotakni se držav in poglej njihova imena. Potem igraj znova!</span></div>
       <div class="gumbi">
+        <button class="velik trd" id="k-razisk" style="display:none">🔍 Raziskuj</button>
         <button class="velik trd modri" id="k-vadi">Vadi napačne</button>
         <button class="velik trd" id="k-znova">Naprej ✈</button>
       </div>
@@ -280,6 +308,8 @@
 <script src="js/svet-50m.js"></script>
 <script>
 'use strict';
+// Pod tem deležem držav, najdenih v prvo (v %), konec igre prijazno svetuje Raziskuj.
+const NIZEK_REZULTAT = 50;
 /* ============ podatki ============ */
 const OBMOCJA = [
   { id: 'svet', barva: '#0f5c63', ime: 'Cel svet', ext: [[-170, -56], [180, 78]] },
@@ -489,6 +519,7 @@ function lebdi(e, f) {
 function lebdiD(e, d) {
   // med igro ime pokažemo samo pri državah, ki so že rešene ali niso v igri
   if (oblTrajen) return;
+  if (razisk && !vObmocju(d, razisk.obm)) return skrijObl();
   if (igra && !igra.konec && !igra.stanje.has(d.k)) return skrijObl();
   pokaziObl(e.clientX, e.clientY, opis(d) + (igra && igra.nacin === 'mesto' ? ` · ${d.p}` : ''));
 }
@@ -505,6 +536,10 @@ function narisiIzbiro() {
   document.querySelectorAll('#nacini .nacin').forEach(b => b.setAttribute('aria-pressed', b.dataset.n === izbNac));
   document.querySelectorAll('#dolzine .chip').forEach(b => b.setAttribute('aria-pressed', +b.dataset.d === izbDol));
   const rek = S.rek[izbObm + '|' + izbNac];
+  // začetnik (na tem območju in načinu še nič odigranega): Raziskuj je prvi korak
+  const zacetnik = stej(izbObm, izbNac).nic === stej(izbObm, izbNac).n;
+  $('raziskuj').classList.toggle('priporoceno', zacetnik);
+  $('z-namig').textContent = zacetnik ? 'Prvič tukaj? Najprej raziskuj zemljevid, potem pojdi na pot!' : 'Raziskuj: oglej si države brez točk.';
   $('obvlad').innerHTML = napredekHTML(izbObm, izbNac) + `<div class="vrsta" style="margin-top:4px"><span class="muted">${rek ? 'Rekord: ' + rek + ' točk' : 'Še brez rekorda'}</span><button class="brisi" id="brisi">Pobriši napredek (${obmocje().ime}, ${NACINI[izbNac].toLowerCase()})</button></div>`;
   $('brisi').onclick = () => {
     const b = $('brisi');
@@ -532,9 +567,11 @@ $('dolzine').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) re
 
 /* ============ igra ============ */
 let igra = null;
+let razisk = null; // način Raziskuj: { obm, nacin, videno, poudari }
 const premesaj = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 function zacni(seznam) {
+  koncajRazisk();
   $('k-nazaj').style.display = 'none';
   const obm = obmocje();
   let vrsta;
@@ -593,6 +630,7 @@ function sel(k) {
 function oznaci(k, cls) { sel(k).forEach(s => s.classed('s1 s2 s3 s4', false).classed(cls, true)); }
 
 function klik(e, d, f) {
+  if (razisk) return raziskKlik(e, d, f);
   if (!igra || igra.zaklenjeno) { if (d && (!igra || igra.konec)) pokaziObl(e.clientX, e.clientY, opis(d) + ` · ${d.p}`, 1800); return; }
   if (igra.konec) return;
   if (!d) return;
@@ -699,11 +737,11 @@ function koncaj() {
   const sek = Math.round((Date.now() - igra.zacetek) / 1000);
   $('k-tocke').textContent = igra.tocke; $('k-proc').textContent = proc + '\u00a0%'; $('k-proc').style.fontSize = proc === 100 ? '1.45rem' : '';
   $('k-niz').textContent = igra.maxNiz; $('k-cas').textContent = Math.floor(sek / 60) + ':' + String(sek % 60).padStart(2, '0');
-  $('k-zig').style.setProperty('--c', proc >= 80 ? 'var(--g1)' : proc >= 50 ? '#d99a00' : 'var(--miss)');
-  $('k-zig-t').textContent = proc === 100 ? 'popolno' : proc >= 80 ? 'odlično' : proc >= 50 ? 'dobro' : 'vadi še';
+  $('k-zig').style.setProperty('--c', proc >= 80 ? 'var(--g1)' : proc >= NIZEK_REZULTAT ? '#d99a00' : 'var(--miss)');
+  $('k-zig-t').textContent = proc === 100 ? 'popolno' : proc >= 80 ? 'odlično' : proc >= NIZEK_REZULTAT ? 'dobro' : 'vadi še';
   $('k-pod2').textContent = 'Prispeli: ' + obmocje(igra.obm).ime;
   $('k-zig-t').dataset.x = 1;
-  $('k-naslov').textContent = proc === 100 ? 'Popolno! 🏆' : proc >= 80 ? 'Odlično! 🎉' : proc >= 50 ? 'Dobro! 👍' : 'Vadi še malo 💪';
+  $('k-naslov').textContent = proc === 100 ? 'Popolno! 🏆' : proc >= 80 ? 'Odlično! 🎉' : proc >= NIZEK_REZULTAT ? 'Dobro! 👍' : 'Vadi še malo 💪';
   const c = stej(igra.obm, igra.nacin), novih = c.z - igra.zacZel;
   $('k-pod').textContent = `${NACINI[igra.nacin]} · ${n} držav v krogu`;
   $('k-obvlad').innerHTML = (novih > 0 ? `<span class="novi">+${novih} ${novih === 1 ? 'nova zelena' : novih === 2 ? 'novi zeleni' : novih < 5 ? 'nove zelene' : 'novih zelenih'}</span>` : '') + napredekHTML(igra.obm, igra.nacin)
@@ -724,7 +762,13 @@ function koncaj() {
   $('k-rekord').innerHTML = igra.tocke > starR && starR > 0 ? `<span class="rekord">Nov rekord! (prej ${starR})</span>` : '';
   $('k-napacne').innerHTML = igra.napacne.length
     ? `<h2 style="margin-top:10px">Še vadi</h2><div class="napacne">${igra.napacne.map(d => `<span><img src="${zastava(d.k)}" alt="">${d.sl}${igra.nacin === 'mesto' ? ' · ' + d.p : ''}</span>`).join('')}</div>` : '';
-  $('k-vadi').style.display = igra.napacne.length ? '' : 'none';
+  // nizek rezultat: prijazen nasvet, glavni gumb je Raziskuj, Igraj znova je drugoten
+  const nizek = proc < NIZEK_REZULTAT;
+  $('k-nasvet').style.display = nizek ? '' : 'none';
+  $('k-razisk').style.display = nizek ? '' : 'none';
+  $('k-znova').className = nizek ? 'tih trd' : 'velik trd';
+  $('k-znova').textContent = nizek ? 'Igraj znova' : 'Naprej ✈';
+  $('k-vadi').style.display = igra.napacne.length && !nizek ? '' : 'none';
   setTimeout(() => { $('konec').classList.add('on'); const kz = $('k-zig'); kz.style.animation = 'none'; void kz.offsetWidth; kz.style.animation = ''; ZVOK.konec(); if (proc >= 80) konfeti(); }, 500);
 }
 
@@ -740,7 +784,46 @@ function konfeti() {
   }
 }
 
+/* ============ raziskuj (brez točk, brez časa, brez napak) ============ */
+function raziskuj(zgresene) {
+  glasbaUstavi(); igra = null; oblTrajen = false; skrijObl();
+  ['zacetek', 'konec', 'vprasanje', 'stanje', 'napredek'].forEach(id => $(id).classList.remove('on'));
+  $('k-nazaj').style.display = 'none';
+  const vObm = IGRA_DRZAVE.filter(d => vObmocju(d, izbObm));
+  // poudarimo države, ki jih je otrok zgrešil (s konca igre) ali so v tem načinu še rdeče
+  const poudari = new Set(zgresene ? zgresene.map(d => d.k) : vObm.filter(d => st(izbNac, d.k) === 3).map(d => d.k));
+  razisk = { obm: izbObm, nacin: izbNac, n: vObm.length, videno: new Set(), poudari };
+  const cls = d => !d ? 'neigra' : !vObmocju(d, izbObm) ? 'off' : 'igra' + (poudari.has(d.k) ? ' poudari' : '');
+  gL.selectAll('path').attr('class', f => 'land ' + cls(f.d));
+  gM.selectAll('circle.mark').attr('class', m => 'mark ' + cls(m.d));
+  gM.selectAll('circle.hit').style('display', m => vObmocju(m.d, izbObm) ? null : 'none');
+  $('r-nap').textContent = 'Raziskuješ: ' + obmocje().ime;
+  $('r-ime').textContent = 'Dotakni se države';
+  $('r-vec').textContent = poudari.size ? 'Rdeče države še vadiš. Poglej jih!' : 'Brez točk in brez napak.';
+  $('razisk').classList.add('on'); $('r-dno').classList.add('on');
+  $('nazaj-meni').style.display = '';
+  fit(obmocje());
+}
+function raziskKlik(e, d, f) {
+  if (!d) { const n = f && OZEMLJA[f.properties.name]; if (n) pokaziObl(e.clientX, e.clientY, n + ' · ni v igri', 1800); return; }
+  if (!vObmocju(d, razisk.obm)) { pokaziObl(e.clientX, e.clientY, opis(d) + ' · ni v tej igri', 1300); return; }
+  gL.selectAll('path.izbrana').classed('izbrana', false); gM.selectAll('circle.izbrana').classed('izbrana', false);
+  sel(d.k).forEach(s => s.classed('izbrana', true));
+  razisk.videno.add(d.k);
+  ton(880, 0, .08, .06, 'sine');
+  $('r-ime').innerHTML = `<img src="${zastava(d.k)}" alt="zastava"><span>${d.sl}</span>`;
+  $('r-vec').textContent = (razisk.nacin === 'mesto' ? 'Glavno mesto: ' + d.p + ' · ' : '') + `Raziskano: ${razisk.videno.size} od ${razisk.n}`;
+  pokaziObl(e.clientX, e.clientY, opis(d) + (razisk.nacin === 'mesto' ? ` · ${d.p}` : ''), 1800);
+}
+function koncajRazisk() {
+  if (!razisk) return;
+  razisk = null;
+  $('razisk').classList.remove('on'); $('r-dno').classList.remove('on');
+  gL.selectAll('path').classed('izbrana poudari', false); gM.selectAll('circle.mark').classed('izbrana poudari', false);
+}
+
 function meni() {
+  koncajRazisk();
   glasbaUstavi(); igra = null; $('k-nazaj').style.display = 'none'; oblTrajen = false; skrijObl();
   $('konec').classList.remove('on'); $('zacetek').classList.add('on');
   $('vprasanje').classList.remove('on'); $('stanje').classList.remove('on'); $('napredek').classList.remove('on');
@@ -751,6 +834,9 @@ function meni() {
 $('zacni').onclick = () => { ton(1, 0, .01, .0001, 'sine'); zacni(); };
 $('k-znova').onclick = () => { gL.selectAll('path').classed('s1 s2 s3 s4 krog', false); gM.selectAll('circle.mark').classed('s1 s2 s3 s4 krog', false); zacni(); };
 $('k-vadi').onclick = () => { const n = igra.napacne; gL.selectAll('path').classed('s1 s2 s3 s4 krog', false); gM.selectAll('circle.mark').classed('s1 s2 s3 s4 krog', false); zacni(n); };
+$('raziskuj').onclick = () => { ton(1, 0, .01, .0001, 'sine'); raziskuj(); };
+$('r-zacni').onclick = () => { ton(1, 0, .01, .0001, 'sine'); zacni(); };
+$('k-razisk').onclick = () => { const n = igra.napacne; gL.selectAll('path').classed('s1 s2 s3 s4 krog', false); gM.selectAll('circle.mark').classed('s1 s2 s3 s4 krog', false); raziskuj(n); };
 $('k-meni').onclick = meni;
 $('nazaj-meni').onclick = meni;
 $('k-poglej').onclick = () => { $('konec').classList.remove('on'); $('k-nazaj').style.display = ''; };
