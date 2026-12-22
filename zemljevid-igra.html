@@ -175,7 +175,7 @@
   .razisk .r-drz img { height: clamp(30px, 5vh, 44px); margin: 0; display: inline-block; }
   .razisk .r-vec { font-size: .88rem; color: var(--muted); margin-top: 2px; }
   .r-dno { position: fixed; left: 0; right: 0; bottom: 16px; display: none; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; padding: 0 70px; z-index: 6; pointer-events: none; }
-  @media (max-width: 900px) and (min-width: 621px) { .vozovnica.razisk { top: 66px; } } /* pokončni iPad: pod gumbi, ne čez »Potni list« */
+  @media (max-width: 900px) and (min-width: 621px) { .vozovnica { top: 66px; } } /* pokončni iPad: napis pod gumbi, ne čez »Potni list« ali uro */
   .imena { pointer-events: none; }
   .imena text { font-family: 'Nunito', ui-rounded, system-ui, sans-serif; font-weight: 900; fill: var(--ink); stroke: #fff; stroke-width: 3.5px; stroke-linejoin: round; paint-order: stroke fill; }
   .imena text.rdece { fill: #a3261c; }
@@ -190,6 +190,69 @@
   .namig { font-size: .9rem; color: var(--muted); margin-top: 8px; }
   .nasvet { margin-top: 12px; background: #fff; border: 3px solid var(--ink); border-radius: 14px; box-shadow: 2px 3px 0 var(--ink); padding: 8px 12px; text-align: left; display: flex; gap: 10px; align-items: center; font-size: .95rem; }
   .nasvet .lupa { font-size: 1.6rem; flex: none; }
+  /* tekmovanje */
+  .stanje.on ~ .desno { margin-left: 0; }
+  .ura { min-width: 112px; justify-content: center; }
+  .pil { white-space: nowrap; }
+  #tek-konec .velik { font-size: 1.25rem; padding: 8px 20px; }
+  #t-koncaj.res { background: var(--miss); color: #fff; }
+  #zacetek .gumbi .velik { padding: 10px 18px; font-size: 1.3rem; }
+  .velik.zlati { background: var(--gold); color: var(--ink); }
+  .pokal-ik { font-size: 2.4rem; line-height: 1; flex: none; }
+  .pokal { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 14px; text-align: left; border: 4px solid #c9971c; border-radius: 18px;
+    background: linear-gradient(135deg, #fff6d6, #ffe08a); box-shadow: 3px 4px 0 var(--ink), inset 0 0 0 2px #fff3c4; }
+  .pokal .krona { font-size: 2rem; flex: none; }
+  .pokal b { font-family: 'Lilita One', system-ui, sans-serif; font-weight: 400; font-size: 1.4rem; display: block; line-height: 1.05; }
+  .pokal small { display: block; color: var(--muted); font-size: .85rem; }
+  .pokal .t-moj { margin-left: auto; text-align: right; font-size: 1.05rem; flex: none; }
+  .pokal[aria-pressed="true"] { box-shadow: 3px 4px 0 var(--ink), 0 0 0 4px var(--ink); }
+  .pokal.zaklenjeno { filter: grayscale(.55); }
+  .t-celine { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .t-cel { padding: 7px 6px; font-weight: 900; display: flex; flex-direction: column; align-items: center; gap: 1px; border-color: var(--ink); border-left: 8px solid var(--c); }
+  .t-cel small { color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
+  .t-cel[aria-pressed="true"] { background: var(--ink); color: #fff; } .t-cel[aria-pressed="true"] small { color: #d8def0; }
+  .t-lest { margin-top: 12px; text-align: left; background: #fff; border: 3px solid var(--ink); border-radius: 14px; padding: 8px 12px; }
+  .t-lest .zav { display: flex; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
+  .t-lest .zav .chip { font-size: .85rem; padding: 4px 12px; }
+  .t-lest .prazno { color: var(--muted); padding: 6px 0; }
+  .lest { list-style: none; margin: 0; padding: 0; }
+  .lest li { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 8px; font-variant-numeric: tabular-nums; }
+  .lest li + li { border-top: 1px dashed var(--line); }
+  .lest .m { width: 30px; text-align: center; flex: none; font-family: 'Lilita One', system-ui, sans-serif; font-weight: 400; }
+  .lest .e { flex: none; } .lest .i { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lest .r { color: var(--muted); font-size: .8rem; flex: none; }
+  .lest .c { flex: none; font-family: 'Lilita One', system-ui, sans-serif; font-weight: 400; }
+  .lest li.jaz { background: #fff1b8; }
+  .lest li.vmes { justify-content: center; color: var(--muted); border-top: 0; padding: 0; }
+  .lest .prvak { display: block; font-size: .75rem; color: #a07400; }
+  .namig-prijava { margin-top: 6px; font-size: .9rem; color: var(--muted); }
+  .namig-prijava a { color: var(--teal); }
+  .tk-cas { font-family: 'Lilita One', system-ui, sans-serif; font-size: clamp(2.6rem, 9vw, 3.6rem); line-height: 1; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+  .odstevanje { position: fixed; left: 50%; top: 45%; z-index: 9; pointer-events: none; transform: translate(-50%, -50%); font-family: 'Lilita One', system-ui, sans-serif;
+    font-size: clamp(4rem, 16vw, 9rem); color: #fff; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; text-shadow: 5px 6px 0 var(--ink); animation: odstej .7s ease-out forwards; }
+  @keyframes odstej { from { opacity: 0; transform: translate(-50%, -50%) scale(2); } 25% { opacity: 1; transform: translate(-50%, -50%) scale(1); } to { opacity: 0; transform: translate(-50%, -50%) scale(.8); } }
+  .kazen { color: #ffd0c8; -webkit-text-stroke: 1.5px #7f1d1d; text-shadow: 2px 3px 0 #7f1d1d; }
+  /* projektor */
+  #projektor { background: var(--teal); padding: 0; align-items: stretch; justify-content: stretch; }
+  .proj { flex: 1; display: flex; flex-direction: column; padding: 2vh 3vw; color: #fff; overflow: auto; }
+  .proj-vrh { display: flex; align-items: center; gap: 12px; }
+  .proj-vrh .naslov { font-size: clamp(2rem, 5vw, 4rem); flex: 1; color: var(--gold); }
+  .proj-izbira { display: flex; flex-direction: column; gap: 8px; margin: 1.5vh 0; }
+  .p-chipi { display: flex; flex-wrap: wrap; gap: 8px; }
+  .proj button { color: var(--ink); }
+  .p-chipi .chip { font-size: clamp(.9rem, 1.6vw, 1.2rem); }
+  .p-chipi .chip[aria-pressed="true"] { color: #fff; }
+  .p-chipi .chip.pokalc { border-color: #c9971c; background: #ffe08a; }
+  .p-chipi .chip.pokalc[aria-pressed="true"] { background: var(--gold); color: var(--ink); box-shadow: 2px 3px 0 var(--ink), 0 0 0 3px #fff; }
+  .proj-lest { list-style: none; margin: 0; padding: 0; display: grid; gap: .8vh; }
+  .proj-lest li { display: flex; align-items: center; gap: 2vw; background: rgba(255,255,255,.1); border-radius: 16px; padding: .4vh 2vw; font-size: clamp(1.1rem, min(3.4vw, 4.4vh), 2.8rem); line-height: 1.25; font-variant-numeric: tabular-nums; }
+  .proj-lest li.zlato { background: rgba(242,193,78,.3); border: 3px solid var(--gold); }
+  .proj-lest .m { width: 2.2em; font-family: 'Lilita One', system-ui, sans-serif; text-align: center; }
+  .proj-lest .i { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .proj-lest .r { opacity: .75; font-size: .6em; }
+  .proj-lest .c { font-family: 'Lilita One', system-ui, sans-serif; color: var(--gold); }
+  .proj-lest .prvak { display: block; font-size: .5em; color: var(--gold); letter-spacing: .08em; }
+  .proj-prazno { font-size: clamp(1.2rem, 3vw, 2rem); opacity: .85; margin-top: 4vh; text-align: center; }
+  @media (max-width: 620px) { .t-celine { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ura { min-width: 96px; } }
   .nalaga { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 900; color: #fff; z-index: 20; background: var(--sea); font-size: 1.2rem; }
   @media (max-width: 620px) {
     .nacini { grid-template-columns: 1fr; } .nacin { flex-direction: row; justify-content: center; }
@@ -218,6 +281,11 @@
 <div class="vrh">
   <div class="pil trd domov-wrap"><a class="domov" href="https://brihta.github.io/sola/">← Brihta</a></div>
   <button class="pil trd" id="nazaj-meni" style="display:none">Potni list</button>
+  <div class="pil trd" id="t-st-pil" title="Najdene države" style="display:none">🏁 <span id="t-st">0 / 0</span></div>
+  <div class="stanje" id="tek-stanje">
+    <div class="pil trd ura" title="Čas s kaznimi">⏱ <span id="t-ura">0,0 s</span></div>
+    <button class="pil trd" id="t-koncaj">✕ Končaj</button>
+  </div>
   <div class="stanje" id="stanje">
     <div class="pil trd" title="Točke"><svg><use href="#i-zvezda"/></svg><span id="s-tocke">0</span></div>
     <div class="pil trd" id="s-svet-pil" title="Zelene države na tem območju"><svg><use href="#i-globus"/></svg><span id="s-svet">0</span></div>
@@ -272,11 +340,55 @@
       <div class="gumbi">
         <button class="velik trd modri" id="raziskuj">🔍 Raziskuj</button>
         <button class="velik trd" id="zacni">Na pot! ✈</button>
+        <button class="velik trd zlati" id="tekmovanje">🏆 Tekmovanje</button>
       </div>
       <div class="namig" id="z-namig"></div>
       <div class="obvlad" id="obvlad"></div>
       <div class="pomoc">Raziskuj: dotakneš se države in vidiš njeno ime, brez točk in brez napak. Vsak krog nadaljuje tvojo pot: zelene države ostanejo zelene, rdeče in rumene pridejo spet na vrsto, dokler ni vse zeleno. Povečaš s kolescem, s prsti ali z gumbom +. Zemljevid premikaš z vlečenjem.</div>
     </div>
+  </div>
+</div>
+
+<!-- tekmovanje: izbira območja in lestvica -->
+<div class="zaves" id="tek-meni">
+  <div class="potni">
+    <div class="platnica"><span class="pokal-ik">🏆</span><div><small>VOŽNJA NA ČAS · IME DRŽAVE</small><div class="naslov">Tekmovanje</div></div></div>
+    <div class="stran">
+      <button class="pokal trd" id="t-pokal"></button>
+      <h2>Celine</h2>
+      <div class="t-celine" id="t-celine"></div>
+      <div class="gumbi"><button class="velik trd" id="t-start">Start! ⏱</button></div>
+      <div class="gumbi"><button class="tih trd" id="t-nazaj">← Potni list</button><button class="tih trd" id="t-projektor">📺 Lestvica za projektor</button></div>
+      <div class="t-lest" id="t-lest"></div>
+      <div class="pomoc">Poišči državo, ki jo vidiš zgoraj. Ura teče, dokler ne najdeš vseh. Napačen klik: +3 s. Po treh napakah na isti državi se pokaže, kje je, in dobiš še +10 s. Majhne države imajo krogec. Najhitrejši zmaga!</div>
+    </div>
+  </div>
+</div>
+
+<!-- tekmovanje: cilj -->
+<div class="zaves" id="tek-konec">
+  <div class="potni" style="width:min(480px, 100%)">
+    <div class="platnica"><span class="pokal-ik">🏁</span><div><small id="tk-obm">CILJ</small><div class="naslov" id="tk-naslov">Na cilju!</div></div></div>
+    <div class="stran">
+      <div class="tk-cas" id="tk-cas">0,0 s</div>
+      <div id="tk-rekord"></div>
+      <div class="rez">
+        <div><b id="tk-drzav">0</b><span>držav</span></div>
+        <div><b id="tk-napak">0</b><span>napačnih klikov</span></div>
+        <div><b id="tk-kazen">0 s</b><span>kazni</span></div>
+      </div>
+      <div class="gumbi"><button class="velik trd" id="tk-znova">Še enkrat ⏱</button><button class="tih trd" id="tk-meni">Tekmovanje</button><button class="tih trd" id="tk-projektor">📺 Lestvica</button></div>
+      <div class="t-lest" id="tk-lest"></div>
+    </div>
+  </div>
+</div>
+
+<!-- lestvica za projektor -->
+<div class="zaves" id="projektor">
+  <div class="proj">
+    <div class="proj-vrh"><div class="naslov" id="p-naslov">🏆 Lestvica</div><button class="tih trd" id="p-full">⛶ Cel zaslon</button><button class="tih trd" id="p-zapri">✕ Zapri</button></div>
+    <div class="proj-izbira"><div class="p-chipi" id="p-obm"></div><div class="p-chipi" id="p-zav"></div></div>
+    <ol class="proj-lest" id="p-lest"></ol>
   </div>
 </div>
 
@@ -441,14 +553,33 @@ const g = svg.append('g');
 const gG = g.append('path').attr('class', 'mreza'), gL = g.append('g'), gM = g.append('g');
 const gN = svg.append('g').attr('class', 'imena'); // imena držav v Raziskuj: zunaj povečave, da ostanejo enako velika
 let W, H, proj, path, feats = [], marks = [], T = d3.zoomIdentity;
-const zoom = d3.zoom().scaleExtent([1, 60]).on('zoom', e => {
+// clickDistance: klik, pri katerem se miška malo premakne (do 8 točk), je še vedno klik in ne premik zemljevida
+const zoom = d3.zoom().scaleExtent([1, 60]).clickDistance(8).tapDistance(12).on('zoom', e => {
   T = e.transform; g.attr('transform', T);
   gM.selectAll('circle.mark').attr('r', d => d.r / Math.sqrt(T.k) * 1.2);
-  gM.selectAll('circle.hit').attr('r', 13 / T.k);
+  gM.selectAll('circle.hit').attr('r', 16 / T.k);
+  vidnostKrogcev();
   skrijObl();
   if (imena.length) narisiImena();
 });
 svg.call(zoom).on('dblclick.zoom', null);
+// krogec ima vsaka država, ki je pri trenutni povečavi premajhna za prst (manj kot ~16 × 16 točk)
+const MIN_PLOSCINA = 260;
+function vidnostKrogcev() { gM.selectAll('g').style('visibility', m => (m.vid = !m.a || m.a * T.k * T.k < MIN_PLOSCINA) ? null : 'hidden'); }
+const aktivnoObm = () => tek ? tek.obm : razisk ? razisk.obm : igra ? igra.obm : izbObm;
+function klikKrogec(e) {
+  // krogci se lahko prekrivajo (karibski otoki, Bahrajn in Katar): velja najbližji krogec prstu
+  const [px, py] = d3.pointer(e, g.node()), obm = aktivnoObm();
+  let best = null, bd = Infinity;
+  marks.forEach(m => { if (!m.vid || !vObmocju(m.d, obm)) return; const dd = Math.hypot(m.x - px, m.y - py) * T.k; if (dd < bd) { bd = dd; best = m; } });
+  // zunanji del krogca (dlje kot 6 točk od pike) odstopi kopnemu druge države pod prstom (Gvatemala ob krogcu Salvadorja)
+  if (bd > 6) {
+    const pod = document.elementsFromPoint(e.clientX, e.clientY).find(el => el.classList && el.classList.contains('land'));
+    const f = pod && d3.select(pod).datum();
+    if (f && f.d && (!best || f.d !== best.d) && vObmocju(f.d, obm)) return klik(e, f.d, f);
+  }
+  if (best) klik(e, best.d, null);
+}
 
 function drzavaZa(f) {
   const n = f.properties.name;
@@ -475,18 +606,26 @@ async function nalozi() {
   feats.forEach(f => { if (f.d) imaPoligon.add(f.d.k); });
   const ploscina = new Map();
   feats.forEach(f => { if (f.d) ploscina.set(f.d.k, (ploscina.get(f.d.k) || 0) + path.area(f)); });
-  marks = IGRA_DRZAVE.filter(d => !imaPoligon.has(d.k) || ploscina.get(d.k) < 6).map(d => {
+  // krogec dobijo tudi srednje majhne države (Slovenija na celem svetu); ob povečavi se skrije (vidnostKrogcev)
+  marks = IGRA_DRZAVE.filter(d => !imaPoligon.has(d.k) || ploscina.get(d.k) < MIN_PLOSCINA).map(d => {
     let xy = proj([d.ll[1], d.ll[0]]);
-    const f = feats.find(f => f.d === d);
-    if (f) { const c = path.centroid(f); if (isFinite(c[0])) xy = c; }
-    return { d, x: xy[0], y: xy[1], r: 3.2 };
+    // središče največjega dela države; država čez rob zemljevida (Kiribati) dobi krogec pri glavnem mestu
+    let best = null, area = -1;
+    feats.filter(f => f.d === d).forEach(f => {
+      const polys = f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates.map(c => ({ type: 'Polygon', coordinates: c })) : [f.geometry];
+      polys.forEach(g => { const a = path.area(g); if (a > area) { area = a; best = g; } });
+    });
+    const sirok = feats.some(f => f.d === d && (path.bounds(f)[1][0] - path.bounds(f)[0][0]) > W / 2);
+    if (best && !sirok) { const c = path.centroid(best); if (isFinite(c[0])) xy = c; }
+    return { d, x: xy[0], y: xy[1], r: 3.2, a: imaPoligon.has(d.k) ? ploscina.get(d.k) : 0 };
   });
   const mg = gM.selectAll('g').data(marks).join('g');
   mg.append('circle').attr('class', 'mark').attr('cx', m => m.x).attr('cy', m => m.y).attr('r', m => m.r * 1.2);
-  mg.append('circle').attr('class', 'hit').attr('cx', m => m.x).attr('cy', m => m.y).attr('r', 13)
-    .on('click', (e, m) => klik(e, m.d, null))
+  mg.append('circle').attr('class', 'hit').attr('cx', m => m.x).attr('cy', m => m.y).attr('r', 16)
+    .on('click', e => klikKrogec(e))
     .on('mousemove', (e, m) => lebdiD(e, m.d))
     .on('mouseleave', skrijObl);
+  vidnostKrogcev();
   $('nalaga').remove();
 }
 
@@ -494,8 +633,9 @@ function obmMeje(obm) {
   const [[x0, y0], [x1, y1]] = obm.ext;
   const pts = [];
   for (let i = 0; i <= 8; i++) { const x = x0 + (x1 - x0) * i / 8, y = y0 + (y1 - y0) * i / 8; pts.push([x, y0], [x, y1], [x0, y], [x1, y]); }
-  const b = path.bounds({ type: 'MultiPoint', coordinates: pts.map(p => [p[0] > 180 ? p[0] - 360 : p[0], p[1]]) });
-  if (obm.id === 'Oceanija') { b[1][0] = Math.max(b[1][0], proj([179.9, 0])[0]); }
+  // Oceanija sega čez datumsko mejo (Fidži, Samoa, Tonga): rob zemljevida je pri 191° v. d. (rotate -11),
+  // zato točke vzhodneje od tega ostanejo tik ob desnem robu, sicer bi skočile na levo stran in pokazale cel svet
+  const b = path.bounds({ type: 'MultiPoint', coordinates: pts.map(p => [Math.min(p[0], 190.5), p[1]]) });
   return b;
 }
 function fit(obm, cas = 750) {
@@ -506,6 +646,7 @@ function fit(obm, cas = 750) {
   const t = d3.zoomIdentity.translate(W / 2, top + (H - top - bot) / 2).scale(k).translate(-cx, -cy);
   svg.transition().duration(cas).call(zoom.transform, t);
   if (igra) { igra.fitK = t.k; igra.fitX = t.x; igra.fitY = t.y; }
+  if (tek) { tek.fitK = t.k; tek.fitX = t.x; tek.fitY = t.y; }
 }
 $('z-plus').onclick = () => svg.transition().duration(250).call(zoom.scaleBy, 1.6);
 $('z-minus').onclick = () => svg.transition().duration(250).call(zoom.scaleBy, 1 / 1.6);
@@ -533,6 +674,7 @@ function lebdiD(e, d) {
   // med igro ime pokažemo samo pri državah, ki so že rešene ali niso v igri
   if (oblTrajen) return;
   if (razisk && !vObmocju(d, razisk.obm)) return skrijObl();
+  if (tek && (!vObmocju(d, tek.obm) || (!tek.konec && !tek.najdene.has(d.k)))) return skrijObl();
   if (igra && !igra.konec && !igra.stanje.has(d.k)) return skrijObl();
   pokaziObl(e.clientX, e.clientY, opis(d) + (igra && igra.nacin === 'mesto' ? ` · ${d.p}` : ''));
 }
@@ -581,6 +723,7 @@ $('dolzine').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) re
 /* ============ igra ============ */
 let igra = null;
 let razisk = null; // način Raziskuj: { obm, nacin, videno, poudari }
+let tek = null;    // način Tekmovanje (vožnja na čas)
 const premesaj = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 function zacni(seznam) {
@@ -643,6 +786,7 @@ function sel(k) {
 function oznaci(k, cls) { sel(k).forEach(s => s.classed('s1 s2 s3 s4', false).classed(cls, true)); }
 
 function klik(e, d, f) {
+  if (tek) return tekKlik(e, d, f);
   if (razisk) return raziskKlik(e, d, f);
   if (!igra || igra.zaklenjeno) { if (d && (!igra || igra.konec)) pokaziObl(e.clientX, e.clientY, opis(d) + ` · ${d.p}`, 1800); return; }
   if (igra.konec) return;
@@ -713,7 +857,7 @@ function ciljXY(d) {
   let c, w = 0, h = 0;
   if (best && !(m && area < 6)) { const [[x0, y0], [x1, y1]] = path.bounds(best); c = [(x0 + x1) / 2, (y0 + y1) / 2]; w = x1 - x0; h = y1 - y0; }
   else c = [m.x, m.y];
-  const fk = igra.fitK || 1;
+  const fk = (igra && igra.fitK) || (tek && tek.fitK) || 1;
   let k = w || h ? Math.min(W / (w * 4), Hav / (h * 4)) : fk * 4;
   k = Math.max(fk, Math.min(40, k));
   const t = d3.zoomIdentity.translate(W / 2, top + Hav / 2).scale(k).translate(-c[0], -c[1]);
@@ -732,8 +876,8 @@ function naprej(cakaj) {
   }, cakaj);
 }
 
-function plavajoce(x, y, txt) {
-  const el = document.createElement('div'); el.className = 'tocke'; el.textContent = txt;
+function plavajoce(x, y, txt, kazen) {
+  const el = document.createElement('div'); el.className = 'tocke' + (kazen ? ' kazen' : ''); el.textContent = txt;
   el.style.left = x + 'px'; el.style.top = (y - 30) + 'px'; document.body.appendChild(el);
   setTimeout(() => el.remove(), 1000);
 }
@@ -797,6 +941,297 @@ function konfeti() {
   }
 }
 
+/* ============ tekmovanje: vožnja na čas (ime države) ============
+   Lestvica je v Supabase (supabase_zemljevid_tekmovanje.sql v repozitoriju sola), samo za prijavljene učence Brihte.
+   Neprijavljen otrok igra in vidi samo svoj rekord na tej napravi. */
+const TEK_CELINE = ['Evropa', 'Azija', 'Afrika', 'Severna Amerika', 'Južna Amerika', 'Oceanija'];
+const KAZEN_NAPAKA = 3000, KAZEN_ZGRESENO = 10000; // ms: napačen klik; po treh napakah na isti državi še to
+const SUPABASE = { url: 'https://ldczgbajbarlgwqzcggh.supabase.co', key: 'sb_publishable_888IYcEb-nSmGO0d67hEwA_rBFuXnv8' };
+async function rpc(fn, params) {
+  try {
+    const r = await fetch(`${SUPABASE.url}/rest/v1/rpc/${fn}`, { method: 'POST',
+      headers: { apikey: SUPABASE.key, Authorization: `Bearer ${SUPABASE.key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(params) });
+    return r.ok ? await r.json() : null;
+  } catch (e) { return null; }
+}
+let ucenec = null;
+try { const u = JSON.parse(localStorage.getItem('brihta_profile_v1') || 'null'); if (u && u.id && u.username) ucenec = u; } catch (e) {}
+S.tek = S.tek || {};         // najboljši čas po območju na tej napravi (ms)
+S.tekKonc = S.tekKonc || []; // območja, kjer je bila tekma na tej napravi končana
+let tekObm = S.tekObm || 'Evropa', tekZav = 'razred', JAZ = null; // JAZ: { razred, rekordi: {obm: ms} } iz Supabase
+const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const velika = t => String(t || '').trim().toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+const tekIme = o => o === 'svet' ? 'Svetovni pokal' : obmocje(o).ime;
+const tekN = o => IGRA_DRZAVE.filter(d => vObmocju(d, o)).length;
+function fmtCas(ms) {
+  const t = Math.round(ms / 100), m = Math.floor(t / 600), sk = Math.floor(t % 600 / 10), d = t % 10;
+  return m ? `${m}:${String(sk).padStart(2, '0')},${d}` : `${sk},${d} s`;
+}
+const mojRekord = o => (ucenec && JAZ && JAZ.rekordi) ? (JAZ.rekordi[o] ?? null) : (S.tek[o] ?? null);
+const konceneCeline = () => (ucenec && JAZ) ? Object.keys(JAZ.rekordi || {}) : S.tekKonc;
+const manjkaCelin = () => TEK_CELINE.filter(c => !konceneCeline().includes(c));
+const pokalOdklenjen = () => manjkaCelin().length === 0;
+async function naloziJaz() {
+  if (!ucenec) return;
+  const r = await rpc('sola_zemljevid_jaz', { p_student: ucenec.id });
+  if (r && typeof r === 'object') JAZ = { razred: r.razred || null, rekordi: r.rekordi || {} };
+}
+
+/* lestvica: prvih 10 in vedno še otrokovo mesto */
+function lestvicaLi(r, obm) {
+  const medalja = ['🥇', '🥈', '🥉'][r.mesto - 1] || r.mesto + '.';
+  const prvak = obm === 'svet' && r.mesto === 1 ? '<span class="prvak">👑 Svetovni prvak</span>' : '';
+  return `<li class="${r.jaz ? 'jaz' : ''}"><span class="m">${medalja}</span><span class="e">${esc(r.emoji || '🙂')}</span>`
+    + `<span class="i">${esc(velika(r.ime) || 'Učenec')}${prvak}</span>${tekZav === 'sola' && r.razred ? `<span class="r">${esc(r.razred)}</span>` : ''}<span class="c">${fmtCas(r.cas_ms)}</span></li>`;
+}
+async function narisiLestvico(el, obm) {
+  if (!ucenec) {
+    const rek = mojRekord(obm);
+    el.innerHTML = `<b>${tekIme(obm)}</b> · tvoj rekord na tej napravi: <b>${rek ? fmtCas(rek) : 'še ni'}</b>`
+      + `<div class="namig-prijava">Prijavi se na <a href="https://brihta.github.io/sola/">Brihti</a>, pa prideš na lestvico.</div>`;
+    return;
+  }
+  const razred = JAZ && JAZ.razred;
+  if (!razred) tekZav = 'sola';
+  const zav = `<div class="zav">${razred ? `<button class="chip trd" data-zav="razred" aria-pressed="${tekZav === 'razred'}">Moj razred (${esc(razred)})</button>` : ''}`
+    + `<button class="chip trd" data-zav="sola" aria-pressed="${tekZav === 'sola'}">Cela šola</button></div>`;
+  el.innerHTML = zav + '<div class="prazno">Nalagam lestvico …</div>';
+  el.querySelectorAll('[data-zav]').forEach(b => b.onclick = () => { tekZav = b.dataset.zav; narisiLestvico(el, obm); });
+  const vrstice = await rpc('sola_zemljevid_lestvica', { p_student: ucenec.id, p_obmocje: obm, p_razred: tekZav === 'razred' ? razred : null });
+  let html;
+  if (!Array.isArray(vrstice)) html = '<div class="prazno">Lestvica trenutno ni na voljo.</div>';
+  else if (!vrstice.length) html = '<div class="prazno">Še nihče. Bodi prvi! 🏁</div>';
+  else {
+    html = '<ol class="lest">';
+    vrstice.forEach((r, i) => { if (i && r.mesto > vrstice[i - 1].mesto + 1) html += '<li class="vmes">⋯</li>'; html += lestvicaLi(r, obm); });
+    html += '</ol>';
+  }
+  el.innerHTML = zav + html;
+  el.querySelectorAll('[data-zav]').forEach(b => b.onclick = () => { tekZav = b.dataset.zav; narisiLestvico(el, obm); });
+}
+
+/* izbira območja */
+function narisiTekMeni() {
+  const odkl = pokalOdklenjen(), rekS = mojRekord('svet');
+  const p = $('t-pokal');
+  p.classList.toggle('zaklenjeno', !odkl);
+  p.setAttribute('aria-pressed', tekObm === 'svet');
+  p.innerHTML = `<span class="krona">🌍👑</span><span><b>Svetovni pokal</b><small>${odkl ? 'Cel svet · vseh 197 držav' : '🔒 Odkleneš, ko končaš tekmo na vseh 6 celinah. Manjka še: ' + manjkaCelin().join(', ')}</small></span>`
+    + (odkl ? `<span class="t-moj">${rekS ? fmtCas(rekS) : ''}</span>` : '');
+  $('t-celine').innerHTML = TEK_CELINE.map(c => {
+    const r = mojRekord(c);
+    return `<button class="t-cel trd" style="--c:${obmocje(c).barva}" data-t="${c}" aria-pressed="${tekObm === c}">${c}<small>${r ? '✓ ' + fmtCas(r) : tekN(c) + ' držav'}</small></button>`;
+  }).join('');
+  const st = $('t-start'), zakl = tekObm === 'svet' && !odkl;
+  st.disabled = zakl; st.style.opacity = zakl ? .5 : '';
+  st.textContent = zakl ? '🔒 Najprej vse celine' : 'Start! ⏱';
+  narisiLestvico($('t-lest'), tekObm);
+}
+function izberiTekObm(o) {
+  tekObm = o; S.tekObm = o; shrani();
+  narisiTekMeni(); pobarvajTek(); fit(obmocje(o));
+}
+function pobarvajTek() {
+  const cls = d => !d ? 'land neigra' : !vObmocju(d, tekObm) ? 'land off' : 'land';
+  gL.selectAll('path').attr('class', f => cls(f.d));
+  gM.selectAll('circle.mark').attr('class', m => cls(m.d).replace('land', 'mark'));
+  gM.selectAll('circle.hit').style('display', m => vObmocju(m.d, tekObm) ? null : 'none');
+}
+async function odpriTekMeni() {
+  koncajRazisk(); tekPocisti(); glasbaUstavi(); igra = null; oblTrajen = false; skrijObl();
+  ['zacetek', 'konec', 'tek-konec', 'vprasanje', 'stanje', 'napredek'].forEach(id => $(id).classList.remove('on'));
+  $('k-nazaj').style.display = 'none'; $('nazaj-meni').style.display = 'none';
+  $('tek-meni').classList.add('on');
+  narisiTekMeni(); pobarvajTek(); fit(obmocje(tekObm));
+  if (ucenec) { await naloziJaz(); if ($('tek-meni').classList.contains('on')) narisiTekMeni(); }
+}
+$('tekmovanje').onclick = () => { ton(1, 0, .01, .0001, 'sine'); odpriTekMeni(); };
+$('t-pokal').onclick = () => izberiTekObm('svet');
+$('t-celine').onclick = e => { const b = e.target.closest('[data-t]'); if (b) izberiTekObm(b.dataset.t); };
+$('t-nazaj').onclick = meni;
+$('t-start').onclick = () => { ton(1, 0, .01, .0001, 'sine'); tekZacni(); };
+
+/* tekma */
+function tekCas() {
+  if (!tek || tek.zacetek == null) return 0;
+  const zdaj = tek.konecOb || tek.pavzaOd || performance.now();
+  return zdaj - tek.zacetek - tek.pavza + tek.kazen;
+}
+function uraTeci() {
+  if (!tek) return;
+  $('t-ura').textContent = fmtCas(tekCas());
+  if (!tek.konec) tek.raf = requestAnimationFrame(uraTeci);
+}
+function tekStevec() { $('t-st').textContent = `${tek.najdene.size} / ${tek.vrsta.length}`; letalo(tek.najdene.size / tek.vrsta.length); }
+function tekPocisti() {
+  if (tek && tek.raf) cancelAnimationFrame(tek.raf);
+  if (tek) { tek.konec = true; clearTimeout(tek.cas); }
+  tek = null;
+  $('tek-stanje').classList.remove('on'); $('t-st-pil').style.display = 'none'; $('napredek').classList.remove('on');
+  $('t-koncaj').classList.remove('res'); $('t-koncaj').textContent = koncajBes();
+  gL.selectAll('path').classed('s1 s2 s3 s4 pulz', false); gM.selectAll('circle.mark').classed('s1 s2 s3 s4 pulz', false);
+}
+function tekZacni() {
+  if (tekObm === 'svet' && !pokalOdklenjen()) return;
+  tekPocisti(); glasbaUstavi();
+  ['tek-meni', 'tek-konec', 'projektor'].forEach(id => $(id).classList.remove('on'));
+  const vrsta = premesaj(IGRA_DRZAVE.filter(d => vObmocju(d, tekObm)));
+  tek = { obm: tekObm, vrsta, i: 0, napakeTu: 0, napak: 0, zgresenih: 0, kazen: 0, pavza: 0, pavzaOd: null,
+          zacetek: null, konecOb: null, konec: false, zaklenjeno: true, najdene: new Set(), raf: 0, cas: 0 };
+  pobarvajTek();
+  gL.selectAll('path').classed('igra', f => f.d && vObmocju(f.d, tek.obm)); gM.selectAll('circle.mark').classed('igra', m => vObmocju(m.d, tek.obm));
+  $('tek-stanje').classList.add('on'); $('napredek').classList.add('on'); $('t-st-pil').style.display = '';
+  $('t-ura').textContent = fmtCas(0); tekStevec();
+  const v = $('vprasanje'); v.classList.add('on'); $('zig').className = 'zig';
+  $('v-nap').textContent = 'Pripravi se'; $('v-cilj').textContent = tekIme(tek.obm);
+  fit(obmocje(tek.obm));
+  // odštevanje 3, 2, 1, start
+  const t0 = tek;
+  ['3', '2', '1', 'Start!'].forEach((txt, i) => setTimeout(() => {
+    if (tek !== t0) return;
+    const el = document.createElement('div'); el.className = 'odstevanje'; el.textContent = txt;
+    document.body.appendChild(el); setTimeout(() => el.remove(), 700);
+    ton(i < 3 ? 520 : 880, 0, i < 3 ? .12 : .3, .12, 'triangle');
+    if (i === 3) { tek.zacetek = performance.now(); tek.zaklenjeno = false; tekVprasaj(); uraTeci(); glasbaZacni(); }
+  }, 150 + i * 750));
+}
+function tekVprasaj() {
+  const d = tek.vrsta[tek.i]; tek.napakeTu = 0;
+  $('vprasanje').classList.remove('narobe'); $('zig').className = 'zig';
+  $('v-nap').textContent = 'Poišči državo'; $('v-cilj').textContent = d.sl;
+  tekStevec();
+}
+function tekKlik(e, d, f) {
+  if (tek.konec) { if (d) pokaziObl(e.clientX, e.clientY, opis(d), 1500); return; }
+  if (tek.zaklenjeno || !d) return;
+  if (!vObmocju(d, tek.obm)) { pokaziObl(e.clientX, e.clientY, opis(d) + ' · ni v tej tekmi', 1000); return; }
+  if (tek.najdene.has(d.k)) { pokaziObl(e.clientX, e.clientY, opis(d), 900); return; }
+  const cilj = tek.vrsta[tek.i];
+  if (d === cilj) {
+    tek.najdene.add(d.k); oznaci(d.k, tek.napakeTu ? 's2' : 's1');
+    ZVOK.prav(); zig('✓', true);
+    pokaziObl(e.clientX, e.clientY, '✓ ' + opis(d), 700);
+    return tekNaprej();
+  }
+  tek.napakeTu++; tek.napak++; tek.kazen += KAZEN_NAPAKA;
+  ZVOK.narobe();
+  const v = $('vprasanje'); v.classList.remove('narobe'); void v.offsetWidth; v.classList.add('narobe');
+  sel(d.k).forEach(s => { s.classed('blisk', true); setTimeout(() => s.classed('blisk', false), 500); });
+  pokaziObl(e.clientX, e.clientY, 'To je ' + opis(d), 1000);
+  if (tek.napakeTu < 3) { plavajoce(e.clientX, e.clientY, '+3 s', true); return; }
+  // tretja napaka: država utripne, +10 s, naprej (ura med prikazom stoji, ker otrok le gleda)
+  tek.kazen += KAZEN_ZGRESENO; tek.zgresenih++;
+  plavajoce(e.clientX, e.clientY, '+13 s', true);
+  tek.zaklenjeno = true; tek.pavzaOd = performance.now();
+  tek.najdene.add(cilj.k); oznaci(cilj.k, 's4'); zig('+10 s', false);
+  const t0 = tek, xy = ciljXY(cilj);
+  setTimeout(() => {
+    if (tek !== t0) return;
+    ZVOK.izgubil();
+    svg.transition().duration(600).call(zoom.transform, xy.t).on('end interrupt', () => {
+      if (tek !== t0) return;
+      sel(cilj.k).forEach(s => s.classed('pulz', true));
+      const [sx, sy] = xy.t.apply(xy.c);
+      oblTrajen = true; pokaziObl(sx, sy - xy.vis * xy.t.k / 2, 'Tukaj je ' + opis(cilj));
+      tek.cas = setTimeout(() => {
+        if (tek !== t0) return;
+        sel(cilj.k).forEach(s => s.classed('pulz', false)); oblTrajen = false; skrijObl();
+        tek.pavza += performance.now() - tek.pavzaOd; tek.pavzaOd = null; tek.zaklenjeno = false;
+        tekNaprej(true);
+      }, 1500);
+    });
+  }, 350);
+}
+function tekNaprej(vrni) {
+  tek.i++;
+  if (tek.i >= tek.vrsta.length) return tekKoncaj();
+  // povečan zemljevid se po vsaki državi sam pomanjša nazaj na območje (ura teče naprej)
+  if (vrni || Math.abs(T.k - (tek.fitK || T.k)) > .01 || Math.hypot(T.x - tek.fitX, T.y - tek.fitY) > 2) fit(obmocje(tek.obm), 450);
+  tekVprasaj();
+}
+let tekKoncajCas = 0;
+function koncajBes(res) { const ozko = innerWidth <= 620; return res ? (ozko ? 'Res?' : 'Res? Čas se ne bo štel') : (ozko ? '✕' : '✕ Končaj'); }
+$('t-koncaj').onclick = () => {
+  const b = $('t-koncaj');
+  if (!b.classList.contains('res')) { b.classList.add('res'); b.textContent = koncajBes(true); clearTimeout(tekKoncajCas); tekKoncajCas = setTimeout(() => { b.classList.remove('res'); b.textContent = koncajBes(); }, 2500); return; }
+  odpriTekMeni();
+};
+async function tekKoncaj() {
+  tek.konec = true; tek.konecOb = performance.now(); tek.zaklenjeno = true;
+  cancelAnimationFrame(tek.raf); glasbaUstavi();
+  const cas = Math.round(tekCas() / 100) * 100, obm = tek.obm, n = tek.vrsta.length;
+  $('t-ura').textContent = fmtCas(cas); tekStevec();
+  $('vprasanje').classList.remove('on');
+  const bilOdkl = pokalOdklenjen();
+  // na tej napravi
+  const prejLok = S.tek[obm] ?? null;
+  if (prejLok == null || cas < prejLok) S.tek[obm] = cas;
+  if (!S.tekKonc.includes(obm)) S.tekKonc.push(obm);
+  shrani();
+  // prijavljen: shrani v Supabase (vsak poskus), strežnik vrne prejšnji najboljši čas
+  let prej = prejLok, shranjeno = null;
+  if (ucenec) {
+    const prejS = JAZ && JAZ.rekordi ? (JAZ.rekordi[obm] ?? null) : undefined;
+    shranjeno = await rpc('sola_zemljevid_shrani', { p_student: ucenec.id, p_obmocje: obm, p_drzav: n, p_cas_ms: cas, p_napak: tek.napak });
+    if (shranjeno && shranjeno.ok) prej = shranjeno.prej ?? null; else if (prejS !== undefined) prej = prejS;
+    await naloziJaz();
+  }
+  if (!tek || tek.obm !== obm) return; // otrok je medtem že odšel
+  $('tk-obm').textContent = 'CILJ · ' + tekIme(obm).toUpperCase();
+  $('tk-cas').textContent = fmtCas(cas);
+  $('tk-drzav').textContent = n; $('tk-napak').textContent = tek.napak; $('tk-kazen').textContent = Math.round(tek.kazen / 1000) + ' s';
+  let rekordHTML, naslov = 'Na cilju!';
+  if (prej == null) rekordHTML = '<span class="rekord">Prvi čas na tem območju! 🎉</span>';
+  else if (cas < prej) { naslov = 'Nov rekord!'; rekordHTML = `<span class="rekord">Nov osebni rekord! Hitreje za ${fmtCas(prej - cas).replace(' s', '')} s 🎉</span>`; }
+  else rekordHTML = `<p style="margin:4px 0 0;color:var(--muted)">Tvoj rekord: <b>${fmtCas(prej)}</b></p>`;
+  if (ucenec && shranjeno && !shranjeno.ok) rekordHTML += '<p class="namig-prijava">Ta čas ni prišel na lestvico.</p>';
+  if (ucenec && shranjeno === null) rekordHTML += '<p class="namig-prijava">Lestvica trenutno ni dosegljiva, čas je shranjen samo na tej napravi.</p>';
+  $('tk-naslov').textContent = naslov; $('tk-rekord').innerHTML = rekordHTML;
+  tekZav = tekZav || 'razred';
+  narisiLestvico($('tk-lest'), obm);
+  fit(obmocje(obm));
+  setTimeout(() => {
+    if (!tek || tek.obm !== obm) return;
+    $('tek-konec').classList.add('on'); ZVOK.konec();
+    if (prej == null || cas < prej) konfeti();
+    if (!bilOdkl && pokalOdklenjen()) setTimeout(() => pasica('Svetovni pokal odklenjen! 🌍👑'), 700);
+  }, 500);
+}
+$('tk-znova').onclick = () => { ton(1, 0, .01, .0001, 'sine'); tekObm = tek ? tek.obm : tekObm; tekZacni(); };
+$('tk-meni').onclick = odpriTekMeni;
+
+/* lestvica za projektor: velika, berljiva od daleč; območje in razred */
+let pObm = 'Evropa', pRaz = null, pOsvezi = 0;
+async function narisiProjektor() {
+  $('p-naslov').textContent = (pObm === 'svet' ? '🌍👑 Svetovni pokal' : '🏆 ' + obmocje(pObm).ime) + (pRaz ? ' · ' + pRaz : '');
+  $('p-obm').innerHTML = ['svet', ...TEK_CELINE].map(o => `<button class="chip trd${o === 'svet' ? ' pokalc' : ''}" data-o="${o}" aria-pressed="${o === pObm}">${o === 'svet' ? '🌍👑 Svetovni pokal' : o}</button>`).join('');
+  const razredi = await rpc('sola_zemljevid_razredi', { p_obmocje: pObm });
+  const rs = Array.isArray(razredi) ? razredi.map(r => r.razred).filter(Boolean) : [];
+  if (pRaz && !rs.includes(pRaz)) rs.unshift(pRaz);
+  $('p-zav').innerHTML = `<button class="chip trd" data-r="" aria-pressed="${!pRaz}">Cela šola</button>` + rs.map(r => `<button class="chip trd" data-r="${esc(r)}" aria-pressed="${r === pRaz}">${esc(r)}</button>`).join('');
+  const vrstice = await rpc('sola_zemljevid_lestvica', { p_student: null, p_obmocje: pObm, p_razred: pRaz });
+  if (!Array.isArray(vrstice)) { $('p-lest').innerHTML = '<li class="proj-prazno" style="background:none">Lestvica trenutno ni na voljo.</li>'; return; }
+  if (!vrstice.length) { $('p-lest').innerHTML = '<li class="proj-prazno" style="background:none">Še nihče. Kdo bo prvi? 🏁</li>'; return; }
+  $('p-lest').innerHTML = vrstice.filter(r => r.mesto <= 10).map(r => {
+    const medalja = ['🥇', '🥈', '🥉'][r.mesto - 1] || r.mesto + '.';
+    const prvak = pObm === 'svet' && r.mesto === 1 ? '<span class="prvak">👑 SVETOVNI PRVAK</span>' : '';
+    return `<li class="${r.mesto === 1 ? 'zlato' : ''}"><span class="m">${medalja}</span><span>${esc(r.emoji || '🙂')}</span><span class="i">${esc(velika(r.ime) || 'Učenec')}${prvak}</span>`
+      + `${!pRaz && r.razred ? `<span class="r">${esc(r.razred)}</span>` : ''}<span class="c">${fmtCas(r.cas_ms)}</span></li>`;
+  }).join('');
+}
+function odpriProjektor(obm) {
+  pObm = obm || tekObm; pRaz = null;
+  $('projektor').classList.add('on'); narisiProjektor();
+  clearInterval(pOsvezi); pOsvezi = setInterval(() => { if ($('projektor').classList.contains('on')) narisiProjektor(); else clearInterval(pOsvezi); }, 20000);
+}
+$('p-obm').onclick = e => { const b = e.target.closest('[data-o]'); if (b) { pObm = b.dataset.o; pRaz = null; narisiProjektor(); } };
+$('p-zav').onclick = e => { const b = e.target.closest('[data-r]'); if (b) { pRaz = b.dataset.r || null; narisiProjektor(); } };
+$('p-zapri').onclick = () => { $('projektor').classList.remove('on'); clearInterval(pOsvezi); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} };
+$('p-full').onclick = () => { const el = document.documentElement; try { (el.requestFullscreen || el.webkitRequestFullscreen).call(el); } catch (e) {} };
+$('t-projektor').onclick = () => odpriProjektor(tekObm);
+$('tk-projektor').onclick = () => odpriProjektor(tek ? tek.obm : tekObm);
+
 /* ============ raziskuj (brez točk, brez časa, brez napak) ============ */
 function raziskuj(zgresene) {
   glasbaUstavi(); igra = null; oblTrajen = false; skrijObl();
@@ -835,8 +1270,12 @@ function odSegmenta(x, y, a, b) {
 function notranjaTocka(geom, meje) {
   // točka globoko v največjem delu države (in znotraj območja, npr. evropski del Rusije)
   let ring = null, A = -1;
-  obroci(geom).forEach(r => { const a = Math.abs(d3.polygonArea(r)); if (a > A) { A = a; ring = r; } });
-  const razd = (x, y) => { let m = Infinity; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) m = Math.min(m, odSegmenta(x, y, ring[j], ring[i])); return m; };
+  const rs = obroci(geom);
+  rs.forEach(r => { const a = Math.abs(d3.polygonArea(r)); if (a > A) { A = a; ring = r; } });
+  // luknje (npr. Zahodni breg v Izraelu): točka ne sme pasti vanje
+  const luknje = rs.filter(r => r !== ring && r.length > 2 && d3.polygonContains(ring, r[0]));
+  const notri = p => d3.polygonContains(ring, p) && !luknje.some(l => d3.polygonContains(l, p));
+  const razd = (x, y) => { let m = Infinity; [ring, ...luknje].forEach(r => { for (let i = 0, j = r.length - 1; i < r.length; j = i++) m = Math.min(m, odSegmenta(x, y, r[j], r[i])); }); return m; };
   const vMejah = (x, y) => !meje || (x > meje[0][0] && x < meje[1][0] && y > meje[0][1] && y < meje[1][1]);
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   ring.forEach(([x, y]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
@@ -844,7 +1283,7 @@ function notranjaTocka(geom, meje) {
   const isci = (cx, cy, w, h, n) => {
     for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
       const x = cx - w / 2 + w * (i + .5) / n, y = cy - h / 2 + h * (j + .5) / n;
-      if (!vMejah(x, y) || !d3.polygonContains(ring, [x, y])) continue;
+      if (!vMejah(x, y) || !notri([x, y])) continue;
       const dd = razd(x, y); if (dd > bd) { bd = dd; best = [x, y]; }
     }
   };
@@ -852,7 +1291,7 @@ function notranjaTocka(geom, meje) {
   if (!best && meje) return notranjaTocka(geom, null);
   if (best) isci(best[0], best[1], (x1 - x0) / 8, (y1 - y0) / 8, 8);
   const c = d3.polygonCentroid(ring);
-  if (vMejah(c[0], c[1]) && d3.polygonContains(ring, c) && razd(c[0], c[1]) >= bd * .6) return c;
+  if (vMejah(c[0], c[1]) && notri(c) && razd(c[0], c[1]) >= bd * .6) return c;
   return best || c;
 }
 function sidroDrzave(d, obm) {
@@ -950,7 +1389,8 @@ function koncajRazisk() {
 }
 
 function meni() {
-  koncajRazisk();
+  koncajRazisk(); tekPocisti();
+  ['tek-meni', 'tek-konec', 'projektor'].forEach(id => $(id).classList.remove('on'));
   glasbaUstavi(); igra = null; $('k-nazaj').style.display = 'none'; oblTrajen = false; skrijObl();
   $('konec').classList.remove('on'); $('zacetek').classList.add('on');
   $('vprasanje').classList.remove('on'); $('stanje').classList.remove('on'); $('napredek').classList.remove('on');

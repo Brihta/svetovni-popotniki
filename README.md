@@ -45,6 +45,18 @@ je gumb poudarjen. Na zemljevidu so izpisana imena vseh držav območja (večja 
 majhna se umaknejo ob državo s črtico ali se pokažejo ob povečavi); stikalo »Imena: vklop/izklop«, v igri imen ni. Če je v krogu v prvo najdenih manj kot `NIZEK_REZULTAT` (50 %, na vrhu skripta), konec svetuje
 Raziskuj (glavni gumb, z zgrešenimi državami poudarjenimi), »Igraj znova« je drugoten.
 
+**🏆 Tekmovanje** (vožnja na čas, ime države): izbor celine ali Svetovni pokal (Cel svet, 197 držav). Po odštevanju 3, 2, 1
+igra kaže imena držav v naključnem vrstnem redu, dokler niso na vrsti vse. Napačen klik +3 s, po treh napakah na isti državi
+se država pokaže (ura med tem stoji) in doda še +10 s. Rezultat je čas s kaznimi na desetinko. Gumb ✕ Končaj = rezultat se ne šteje.
+Svetovni pokal se odklene, ko je tekma končana na vseh 6 celinah (prijavljen: iz Supabase, neprijavljen: na tej napravi).
+Lestvica (Moj razred / Cela šola, prvih 10 + moje mesto, 📺 velik prikaz za projektor) je samo za prijavljene učence Brihte
+(`brihta_profile_v1`) in se bere iz Supabase: `supabase_zemljevid_tekmovanje.sql` v repozitoriju `sola` (pisanje samo prek
+RPC `sola_zemljevid_shrani`, ki zavrne čas pod 0,4 s na državo in napačno število držav). V repozitoriju ni imen ali časov učencev.
+
+Majhne države imajo krogec, kadar so pri trenutni povečavi manjše od ~16 × 16 točk (`MIN_PLOSCINA`); ob povečavi krogec izgine.
+Pri prekrivajočih se krogcih velja najbližji prstu, zunanji rob krogca pa odstopi kopnemu sosednje države. Oceanija se pokaže
+povečana (rob zemljevida je pri 191° v. d., zato Fidži, Samoa in Tonga ostanejo na desni).
+
 | | |
 |---|---|
 | `js/igra-podatki.js` | 197 držav (članice OZN + Kosovo, Palestina, Vatikan, Tajvan): zastava, slovensko ime, glavno mesto, celina. Vir: world-countries (ODbL), imena iz `drzave.js` |
