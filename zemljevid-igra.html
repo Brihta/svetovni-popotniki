@@ -53,8 +53,10 @@
   .trd:active { transform: translate(2px, 3px); box-shadow: 1px 1px 0 var(--ink); }
 
   /* zgornja vrstica */
-  .vrh { position: fixed; top: 10px; left: 10px; right: 10px; display: flex; align-items: flex-start; gap: 10px; pointer-events: none; z-index: 5; }
+  .vrh { position: fixed; top: 10px; left: 10px; right: 10px; display: flex; align-items: flex-start; gap: 10px; pointer-events: none; z-index: 12; }
   .vrh > * { pointer-events: auto; }
+  /* zgornja vrstica (← Brihta, glasba, zvok) je nad okni, da se vedno lahko vrneš; okna so zato nekoliko nižje */
+  body:has(#projektor.on) .vrh { display: none; }
   .pil { padding: 7px 13px; font-weight: 900; display: flex; align-items: center; gap: 7px; height: 46px; }
   .pil svg { width: 20px; height: 20px; flex: none; }
   .domov { color: var(--ink); text-decoration: none; }
@@ -111,7 +113,8 @@
   /* potni list (začetek) in prihod (konec) */
   .zaves { position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center; padding: 14px; background: rgba(15,40,70,.35); }
   .zaves.on { display: flex; }
-  .potni { width: min(660px, 100%); max-height: calc(100vh - 28px); overflow: auto; background: var(--paper); border: 4px solid var(--ink); border-radius: 22px; box-shadow: 6px 8px 0 var(--ink); }
+  .zaves { padding-top: 66px; }
+  .potni { width: min(660px, 100%); max-height: calc(100vh - 80px); overflow: auto; background: var(--paper); border: 4px solid var(--ink); border-radius: 22px; box-shadow: 6px 8px 0 var(--ink); }
   .platnica { background: var(--teal); color: var(--gold); padding: 14px 20px 12px; display: flex; align-items: center; gap: 14px; border-bottom: 4px solid var(--ink); }
   .platnica svg { width: 48px; height: 48px; flex: none; }
   .platnica .naslov { font-size: clamp(1.6rem, 4.4vw, 2.3rem); line-height: 1; color: #fff; }
@@ -260,8 +263,10 @@
     .zigi { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .vrh { gap: 6px; } .pil { height: 40px; padding: 5px 9px; } .ikona { width: 40px; } .stanje { gap: 6px; }
     .stanje .pil { font-size: 1rem; }
-    #konec { justify-content: center; padding-top: 14px; } #konec .potni { max-height: calc(100vh - 28px); }
+    #konec { justify-content: center; padding-top: 58px; } #konec .potni { max-height: calc(100vh - 72px); }
+    .zaves { padding-top: 58px; } .potni { max-height: calc(100vh - 72px); }
     .domov-wrap { display: none; }
+    body:has(#zacetek.on, #tek-meni.on, #tek-konec.on) .domov-wrap { display: flex; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition: none !important; } }
 </style>
