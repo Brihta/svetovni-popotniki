@@ -227,6 +227,7 @@
   .lest li.jaz { background: #fff1b8; }
   .lest li.vmes { justify-content: center; color: var(--muted); border-top: 0; padding: 0; }
   .lest .prvak { display: block; font-size: .75rem; color: #a07400; }
+  .do-mesta { margin: 8px 0 2px; padding-top: 8px; border-top: 3px solid var(--line); font-weight: 800; }
   .namig-prijava { margin-top: 6px; font-size: .9rem; color: var(--muted); }
   .namig-prijava a { color: var(--teal); }
   .tk-cas { font-family: 'Lilita One', system-ui, sans-serif; font-size: clamp(2.6rem, 9vw, 3.6rem); line-height: 1; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
@@ -966,7 +967,6 @@ S.tek = S.tek || {};         // najboljši čas po območju na tej napravi (ms)
 S.tekKonc = S.tekKonc || []; // območja, kjer je bila tekma na tej napravi končana
 let tekObm = S.tekObm || 'Evropa', tekZav = 'razred', JAZ = null; // JAZ: { razred, rekordi: {obm: ms} } iz Supabase
 const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const velika = t => String(t || '').trim().toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
 const tekIme = o => o === 'svet' ? 'Svetovni pokal' : obmocje(o).ime;
 const tekN = o => IGRA_DRZAVE.filter(d => vObmocju(d, o)).length;
 function fmtCas(ms) {
@@ -983,12 +983,21 @@ async function naloziJaz() {
   if (r && typeof r === 'object') JAZ = { razred: r.razred || null, rekordi: r.rekordi || {} };
 }
 
-/* lestvica: prvih 10 in vedno še otrokovo mesto */
+/* lestvica: prvih 10 in vedno še otrokovo mesto; samo uporabniško ime, nikoli pravo ime ali razred (Nino, 24. 12. 2026) */
 function lestvicaLi(r, obm) {
   const medalja = ['🥇', '🥈', '🥉'][r.mesto - 1] || r.mesto + '.';
   const prvak = obm === 'svet' && r.mesto === 1 ? '<span class="prvak">👑 Svetovni prvak</span>' : '';
   return `<li class="${r.jaz ? 'jaz' : ''}"><span class="m">${medalja}</span><span class="e">${esc(r.emoji || '🙂')}</span>`
-    + `<span class="i">${esc(velika(r.ime) || 'Učenec')}${prvak}</span>${tekZav === 'sola' && r.razred ? `<span class="r">${esc(r.razred)}</span>` : ''}<span class="c">${fmtCas(r.cas_ms)}</span></li>`;
+    + `<span class="i">${esc(r.ime || 'Učenec')}${prvak}</span><span class="c">${fmtCas(r.cas_ms)}</span></li>`;
+}
+/* »Si na 4. mestu. Do 3. mesta ti manjka 5,8 s.« Strežnik vrne tudi mesto tik pred otrokom. */
+function doNaslednjega(vrstice) {
+  const i = vrstice.findIndex(r => r.jaz);
+  if (i < 0) return '';
+  const jaz = vrstice[i], pred = vrstice[i - 1];
+  if (!pred) return '<p class="do-mesta">👑 Si na 1. mestu!</p>';
+  const m = jaz.cas_ms - pred.cas_ms;
+  return `<p class="do-mesta">Si na ${jaz.mesto}. mestu. ` + (m > 0 ? `Do ${pred.mesto}. mesta ti manjka ${fmtCas(m)}.` : `Tvoj čas je enak kot na ${pred.mesto}. mestu. Še malo hitreje!`) + '</p>';
 }
 async function narisiLestvico(el, obm) {
   if (!ucenec) {
@@ -1010,7 +1019,7 @@ async function narisiLestvico(el, obm) {
   else {
     html = '<ol class="lest">';
     vrstice.forEach((r, i) => { if (i && r.mesto > vrstice[i - 1].mesto + 1) html += '<li class="vmes">⋯</li>'; html += lestvicaLi(r, obm); });
-    html += '</ol>';
+    html += '</ol>' + doNaslednjega(vrstice);
   }
   el.innerHTML = zav + html;
   el.querySelectorAll('[data-zav]').forEach(b => b.onclick = () => { tekZav = b.dataset.zav; narisiLestvico(el, obm); });
@@ -1221,8 +1230,8 @@ async function narisiProjektor() {
   $('p-lest').innerHTML = vrstice.filter(r => r.mesto <= 10).map(r => {
     const medalja = ['🥇', '🥈', '🥉'][r.mesto - 1] || r.mesto + '.';
     const prvak = pObm === 'svet' && r.mesto === 1 ? '<span class="prvak">👑 SVETOVNI PRVAK</span>' : '';
-    return `<li class="${r.mesto === 1 ? 'zlato' : ''}"><span class="m">${medalja}</span><span>${esc(r.emoji || '🙂')}</span><span class="i">${esc(velika(r.ime) || 'Učenec')}${prvak}</span>`
-      + `${!pRaz && r.razred ? `<span class="r">${esc(r.razred)}</span>` : ''}<span class="c">${fmtCas(r.cas_ms)}</span></li>`;
+    return `<li class="${r.mesto === 1 ? 'zlato' : ''}"><span class="m">${medalja}</span><span>${esc(r.emoji || '🙂')}</span><span class="i">${esc(r.ime || 'Učenec')}${prvak}</span>`
+      + `<span class="c">${fmtCas(r.cas_ms)}</span></li>`;
   }).join('');
 }
 function odpriProjektor(obm) {
@@ -1416,7 +1425,12 @@ $('k-nazaj').onclick = () => { $('konec').classList.add('on'); $('k-nazaj').styl
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && igra && igra.konec) ($('konec').classList.contains('on') ? $('k-poglej') : $('k-nazaj')).click(); });
 
 
-nalozi().then(() => { narisiIzbiro(); fit(obmocje(), 0); }).catch(err => { $('nalaga').textContent = 'Zemljevida ni bilo mogoče naložiti.'; console.error(err); });
+// ?tekma=Evropa (Izziv tedna na domači strani Šole): takoj odpre Tekmovanje s to celino, otrok pritisne Start
+const tekmaIzNaslova = new URLSearchParams(location.search).get('tekma');
+nalozi().then(() => {
+  narisiIzbiro(); fit(obmocje(), 0);
+  if (tekmaIzNaslova === 'svet' || TEK_CELINE.includes(tekmaIzNaslova)) { tekObm = tekmaIzNaslova; odpriTekMeni(); }
+}).catch(err => { $('nalaga').textContent = 'Zemljevida ni bilo mogoče naložiti.'; console.error(err); });
 </script>
 </body>
 </html>

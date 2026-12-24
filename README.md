@@ -49,6 +49,8 @@ Raziskuj (glavni gumb, z zgrešenimi državami poudarjenimi), »Igraj znova« je
 igra kaže imena držav v naključnem vrstnem redu, dokler niso na vrsti vse. Napačen klik +3 s, po treh napakah na isti državi
 se država pokaže (ura med tem stoji) in doda še +10 s. Rezultat je čas s kaznimi na desetinko. Gumb ✕ Končaj = rezultat se ne šteje.
 Svetovni pokal se odklene, ko je tekma končana na vseh 6 celinah (prijavljen: iz Supabase, neprijavljen: na tej napravi).
+Naslov `zemljevid-igra.html?tekma=Evropa` (tudi druge celine ali `svet`) takoj odpre Tekmovanje s tem območjem (gumb Izziv tedna na domači strani Šole).
+Pod lestvico piše, koliko otroku manjka do naslednjega mesta (`doNaslednjega`). Na lestvici je samo uporabniško ime.
 Lestvica (Moj razred / Cela šola, prvih 10 + moje mesto, 📺 velik prikaz za projektor) je samo za prijavljene učence Brihte
 (`brihta_profile_v1`) in se bere iz Supabase: `supabase_zemljevid_tekmovanje.sql` v repozitoriju `sola` (pisanje samo prek
 RPC `sola_zemljevid_shrani`, ki zavrne čas pod 0,4 s na državo in napačno število držav). V repozitoriju ni imen ali časov učencev.
