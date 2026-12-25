@@ -53,6 +53,9 @@ Naslov `zemljevid-igra.html?tekma=Evropa` (tudi druge celine ali `svet`) takoj o
 **Videz tekmovanja = dirka (Nino, 25. 12. 2026). Zemljevid ima vedno naravne barve, enake kot pri vadbi;** vijolično »noč« je Nino zavrnil
 (»looks like a radar«). Posebno je samo okrog zemljevida: zlata glava okna (Svetovni pokal temno modra s krono), ciljna karo črta, štartna tabla,
 velika zlata ura, rdeč utrip roba ob napaki (`kazenBlisk`) in zamah zastave ob vstopu. `body.tekma` / `body.tekma-svet` preklaplja `dirka(true/false)`.
+**Meni tekmovanja je arena čez cel zaslon (Nino, 25. 12. 2026: potni list in tekmovanje morata biti na prvi pogled različna).** Potni list = majhna
+knjižica na zemljevidu; arena = oranžni žarki (Svetovni pokal zlati), velike ploščice celin z obrisom (`obris`), semafor s stopničkami
+(`narisiStopnicke`, vidijo ga tudi neprijavljeni) in velik gumb Start. Zemljevid se pokaže šele med tekmo. Okno Na cilju ostane na zemljevidu.
 **Najboljši vseh časov** v potnem listu (`narisiVecno`, `#vecna`): za izbrano območje (Cel svet = Svetovni pokal) prvi trije in otrokovo mesto,
 gumb »Pokaži prvih 10«. Vidijo ga vsi, tudi brez prijave. Izziv tedna na domači strani Šole se vsak ponedeljek začne znova, ti časi ostanejo.
 Pod lestvico piše, koliko otroku manjka do naslednjega mesta (`doNaslednjega`). Na lestvici je samo uporabniško ime.

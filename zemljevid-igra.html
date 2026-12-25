@@ -280,6 +280,68 @@
   @media (min-width: 901px) and (max-width: 1250px) { .tekma .vozovnica { max-width: min(560px, calc(100vw - 628px)); } .tekma .ura.trd { min-width: 124px; font-size: 1.3rem; } }
   @media (max-width: 900px) { .tekma .vozovnica { top: 78px; } }
   @media (max-width: 620px) { .tekma .vrh { top: 17px; } .tekma .vozovnica { top: 68px; } .tekma .ura.trd { min-width: 100px; font-size: 1.2rem; } .tekma .vozovnica .stub { width: 33px; } }
+  /* arena: meni tekmovanja je čez cel zaslon (brez zemljevida zadaj), da se na prvi pogled loči od potnega lista (Nino, 25. 12. 2026) */
+  .arena { --z1: #ff6a3d; --z2: #f4532a; padding: 0; align-items: stretch; background: var(--z1); }
+  .tekma-svet .arena { --z1: #ffd35c; --z2: #f7bf3a; }
+  .arena::before { content: ''; position: absolute; inset: 0; background: repeating-conic-gradient(from 0deg at 50% 46%, var(--z1) 0 9deg, var(--z2) 9deg 18deg); }
+  .arena::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 14px; background: var(--karo) / 14px 14px; border-bottom: 3px solid var(--ink); }
+  .ar { position: relative; flex: 1; overflow: auto; display: grid; gap: 14px 26px; align-content: safe center; justify-content: center; padding: 26px 26px 18px;
+    grid-template-columns: minmax(0, 540px) minmax(0, 500px); grid-template-areas: 'vrh vrh' 'proge tabla' 'dno dno' 'pravila pravila'; }
+  .ar-vrh { grid-area: vrh; display: flex; align-items: center; justify-content: center; gap: 16px; color: #fff; }
+  .ar-ik { font-size: clamp(2.6rem, 6vw, 4.6rem); line-height: 1; filter: drop-shadow(3px 4px 0 var(--ink)); }
+  .ar-vrh .naslov { font-size: clamp(2.2rem, 6vw, 4.4rem); line-height: 1; -webkit-text-stroke: 7px var(--ink); paint-order: stroke fill; text-shadow: 4px 6px 0 var(--ink); }
+  .ar-vrh small { display: inline-block; margin-top: 8px; padding: 3px 14px; background: var(--ink); color: #fff; border-radius: 99px; font-weight: 900; font-size: clamp(.8rem, 1.6vw, 1rem); }
+  .ar-proge { grid-area: proge; display: flex; flex-direction: column; gap: 12px; }
+  .arena .pokal { border-color: var(--ink); background: linear-gradient(135deg, #24365f, var(--ink)); color: var(--zlata); padding: 14px 16px; box-shadow: 4px 5px 0 var(--ink); }
+  .arena .pokal small { color: #dfe6f7; }
+  .arena .pokal.zaklenjeno { filter: none; } .arena .pokal.zaklenjeno .krona { filter: grayscale(1); opacity: .7; }
+  .arena .pokal[aria-pressed="true"] { box-shadow: 0 0 0 5px #fff, 4px 5px 0 5px var(--ink); }
+  .arena .t-celine { flex: 1; grid-auto-rows: minmax(104px, 1fr); gap: 12px; }
+  .arena .t-cel.trd { position: relative; overflow: hidden; isolation: isolate; align-items: flex-start; justify-content: flex-end; text-align: left; padding: 10px 12px; border: 3px solid var(--ink); border-radius: 18px;
+    background: var(--c); color: #fff; font-size: 1.12rem; line-height: 1.1; box-shadow: 4px 5px 0 var(--ink); text-shadow: 0 1px 0 rgba(0,0,0,.45), 0 0 6px rgba(0,0,0,.35); }
+  .arena .t-cel small { color: #fff; font-size: 1rem; }
+  .arena .t-cel img { position: absolute; z-index: -1; right: 0; top: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 50%; opacity: .34; pointer-events: none; }
+  .arena .t-cel.trd[aria-pressed="true"] { background: var(--c); color: #fff; box-shadow: 0 0 0 5px #fff, 4px 5px 0 5px var(--ink); }
+  .arena .t-cel.trd[aria-pressed="true"] small { color: #fff; } .arena .t-cel[aria-pressed="true"] img { opacity: .55; }
+  /* semafor s stopničkami */
+  .ar-tabla { grid-area: tabla; display: flex; flex-direction: column; background: var(--ink); color: #fff; border: 4px solid #fff; border-radius: 22px; box-shadow: 0 0 0 4px var(--ink), 5px 9px 0 3px var(--ink); padding: 12px 16px 14px; --muted: #b9c5e2; --line: rgba(255,255,255,.18); }
+  .ar-tabla h3 { margin: 0; font-family: 'Lilita One', system-ui, sans-serif; font-weight: 400; font-size: 1.5rem; color: var(--zlata); }
+  .ar-glava { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .ar-tabla .zav { display: flex; gap: 6px; }
+  .ar-tabla .chip { font-size: .82rem; padding: 4px 11px; box-shadow: none; background: transparent; color: #fff; border: 2px solid rgba(255,255,255,.5); }
+  .ar-tabla .chip[aria-pressed="true"] { background: #fff; color: var(--ink); border-color: #fff; }
+  .stopnicke { flex: 1; display: grid; grid-template-columns: 1fr 1.16fr 1fr; align-items: end; gap: 6px; margin-top: 12px; min-height: 232px; }
+  .stop { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .stop .e { font-size: 2.1rem; line-height: 1.1; } .stop.m1 .e { font-size: 3rem; }
+  .stop .i { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.1rem; } .stop.m1 .i { font-size: 1.3rem; }
+  .stop.jaz .i { background: #fff; color: var(--ink); border-radius: 99px; padding: 0 12px; }
+  .stop .blok { width: 100%; margin-top: 6px; border-radius: 12px 12px 0 0; color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 8px; font-family: 'Lilita One', system-ui, sans-serif; font-weight: 400; }
+  .stop .blok b { font-weight: 400; font-size: 1.9rem; line-height: 1; } .stop .blok span { font-size: 1.25rem; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .stop.m1 .blok { height: 138px; background: linear-gradient(#ffe08a, #f2b63a); } .stop.m1 .blok b { font-size: 2.6rem; } .stop.m1 .blok span { font-size: 1.6rem; }
+  .stop.m2 .blok { height: 104px; background: linear-gradient(#eef2f8, #b9c4d6); } .stop.m3 .blok { height: 82px; background: linear-gradient(#f0b98a, #cf8449); }
+  .stop.prosto .i { color: var(--muted); font-size: .95rem; } .stop.prosto .blok { opacity: .45; }
+  .ar-tabla .lest { margin-top: 8px; max-height: 172px; overflow: auto; }
+  .ar-tabla .lest li.jaz { background: rgba(255,255,255,.16); } .ar-tabla .lest .c { color: var(--zlata); }
+  .ar-tabla .do-mesta { margin: 10px 0 0; padding: 7px 12px; border: 0; border-radius: 10px; background: rgba(255,255,255,.12); text-align: center; }
+  .ar-tabla .prazno { margin: auto; padding: 60px 0; color: #fff; }
+  .ar-tabla .namig-prijava { text-align: center; } .ar-tabla .namig-prijava a { color: var(--zlata); }
+  .ar-dno { grid-area: dno; display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 8px; }
+  .arena #t-start { background: linear-gradient(#ffe894, #ffc531); color: var(--ink); font-size: clamp(1.7rem, 3.6vw, 2.5rem); padding: 10px 56px; border-radius: 22px; border-width: 4px; box-shadow: 5px 7px 0 var(--ink); animation: startdih 1.5s ease-in-out infinite; }
+  .tekma-svet .arena #t-start { background: var(--red); color: #fff; }
+  .arena #t-start:disabled { animation: none; }
+  @keyframes startdih { 50% { transform: scale(1.045); } }
+  .ar-pravila { grid-area: pravila; margin: 0; text-align: center; color: var(--ink); font-size: .9rem; }
+  /* stalna višina: gumb Start se ob menjavi celine ne premika */
+  @media (min-width: 821px) { .ar-tabla { height: 440px; } .ar-tabla .stopnicke { min-height: 0; } .ar-tabla .lest { max-height: 108px; flex: none; }
+    .stop.m1 .blok { height: 118px; } .stop.m2 .blok { height: 88px; } .stop.m3 .blok { height: 70px; } .stop.m1 .e { font-size: 2.6rem; }
+    .stopnicke:not(:has(~ .lest)) .m1 .blok { height: 188px; } .stopnicke:not(:has(~ .lest)) .m2 .blok { height: 142px; } .stopnicke:not(:has(~ .lest)) .m3 .blok { height: 106px; } .stopnicke:not(:has(~ .lest)) .m1 .e { font-size: 3.4rem; } }
+  @media (max-width: 820px) {
+    .ar { grid-template-columns: minmax(0, 560px); grid-template-areas: 'vrh' 'proge' 'dno' 'tabla' 'pravila'; align-content: start; padding: 78px 16px 22px; }
+    .ar-dno { flex-wrap: wrap; gap: 12px; } .arena #t-start { order: -1; flex: 1 1 100%; }
+    .arena .t-celine { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 92px; gap: 9px; }
+  }
+  @media (max-width: 620px) { .arena .t-cel.trd { padding: 8px; font-size: .95rem; border-radius: 14px; } .arena .t-cel small { font-size: .85rem; } .ar-vrh { gap: 10px; } .ar-tabla { padding: 10px 10px 12px; }
+    .stop .i { font-size: .95rem; } .stop.m1 .i { font-size: 1.1rem; } .stop .blok span { font-size: 1.05rem; } .stop.m1 .blok span { font-size: 1.35rem; } }
   /* projektor */
   #projektor { background: var(--teal); padding: 0; align-items: stretch; justify-content: stretch; }
   .proj { flex: 1; display: flex; flex-direction: column; padding: 2vh 3vw; color: #fff; overflow: auto; }
@@ -403,18 +465,20 @@
 </div>
 
 <!-- tekmovanje: izbira območja in lestvica -->
-<div class="zaves" id="tek-meni">
-  <div class="potni">
-    <div class="platnica"><span class="pokal-ik" id="t-ik">🏆</span><div><small>VOŽNJA NA ČAS · IME DRŽAVE</small><div class="naslov" id="t-naslov">Tekmovanje</div></div></div>
-    <div class="stran">
+<div class="zaves arena" id="tek-meni">
+  <div class="ar">
+    <header class="ar-vrh"><span class="ar-ik" id="t-ik">🏆</span><div><div class="naslov" id="t-naslov">Tekmovanje</div><small>Kdo najhitreje najde vse države?</small></div></header>
+    <div class="ar-proge">
       <button class="pokal trd" id="t-pokal"></button>
-      <h2>Celine</h2>
       <div class="t-celine" id="t-celine"></div>
-      <div class="gumbi"><button class="velik trd" id="t-start">Start! ⏱</button></div>
-      <div class="gumbi"><button class="tih trd" id="t-nazaj">← Potni list</button><button class="tih trd" id="t-projektor">📺 Lestvica za projektor</button></div>
-      <div class="t-lest" id="t-lest"></div>
-      <div class="pomoc">Poišči državo, ki jo vidiš zgoraj. Ura teče, dokler ne najdeš vseh. Napačen klik: +3 s. Po treh napakah na isti državi se pokaže, kje je, in dobiš še +10 s. Majhne države imajo krogec. Najhitrejši zmaga!</div>
     </div>
+    <section class="ar-tabla" id="t-lest" aria-label="Lestvica"></section>
+    <div class="ar-dno">
+      <button class="tih trd" id="t-nazaj">← Potni list</button>
+      <button class="velik trd" id="t-start">Start! ⏱</button>
+      <button class="tih trd" id="t-projektor">📺 Lestvica za projektor</button>
+    </div>
+    <p class="ar-pravila">Napačen klik: +3 s. Po treh napakah na isti državi se pokaže, kje je, in dobiš še +10 s. Majhne države imajo krogec.</p>
   </div>
 </div>
 
@@ -1108,6 +1172,43 @@ function dirka(on) {
 $('zamah').addEventListener('animationend', () => $('zamah').classList.remove('on'));
 function kazenBlisk() { const r = $('rob'); r.classList.remove('kazen-blisk'); void r.offsetWidth; r.classList.add('kazen-blisk'); }
 
+/* semafor v areni: stopničke za prve tri, pod njimi 4. do 10. mesto in otrokovo mesto; vidijo ga tudi neprijavljeni */
+let stopSt = 0;
+async function narisiStopnicke(obm) {
+  const el = $('t-lest'), st = ++stopSt, razred = ucenec && JAZ && JAZ.razred;
+  if (!razred) tekZav = 'sola';
+  const glava = `<div class="ar-glava"><h3>${obm === 'svet' ? 'Svetovni pokal' : tekIme(obm)}</h3>` + (razred ? `<div class="zav"><button class="chip" data-zav="razred" aria-pressed="${tekZav === 'razred'}">Moj razred (${esc(razred)})</button>`
+    + `<button class="chip" data-zav="sola" aria-pressed="${tekZav === 'sola'}">Cela šola</button></div>` : '') + '</div>';
+  const pokazi = html => { el.innerHTML = glava + html; el.querySelectorAll('[data-zav]').forEach(b => b.onclick = () => { tekZav = b.dataset.zav; narisiStopnicke(obm); }); };
+  pokazi('<div class="prazno">Nalagam lestvico …</div>');
+  const v = await rpc('sola_zemljevid_lestvica', { p_student: ucenec ? ucenec.id : null, p_obmocje: obm, p_razred: tekZav === 'razred' ? razred : null });
+  if (st !== stopSt) return;   // medtem je izbral drugo območje
+  if (!Array.isArray(v)) return pokazi('<div class="prazno">Lestvica trenutno ni na voljo.</div>');
+  const stop = [1, 0, 2].map(i => { const r = v[i];
+    return r ? `<div class="stop m${i + 1}${r.jaz ? ' jaz' : ''}"><span class="e">${esc(r.emoji || '🙂')}</span><span class="i">${esc(r.ime || 'Učenec')}</span><div class="blok"><b>${r.mesto}</b><span>${fmtCas(r.cas_ms)}</span></div></div>`
+      : `<div class="stop m${i + 1} prosto"><span class="i">Prosto mesto!</span><div class="blok"><b>${i + 1}</b></div></div>`; }).join('');
+  let html = `<div class="stopnicke">${stop}</div>`;
+  const ostali = v.slice(3);
+  if (ostali.length) { html += '<ol class="lest">'; ostali.forEach((r, i) => { if (r.mesto > (i ? ostali[i - 1] : v[2]).mesto + 1) html += '<li class="vmes">⋯</li>'; html += lestvicaLi(r, obm); }); html += '</ol>'; }
+  html += doNaslednjega(v);
+  if (!ucenec) html += '<div class="namig-prijava">Prijavi se na <a href="https://brihta.github.io/sola/">Brihti</a>, pa prideš na lestvico.</div>';
+  pokazi(html);
+  const jaz = el.querySelector('.lest li.jaz'); if (jaz) jaz.parentElement.scrollTop = jaz.offsetTop - jaz.parentElement.offsetTop - 60;
+}
+
+/* obris celine za ploščico (nariše se enkrat, iz istih držav kot zemljevid) */
+const obrisi = {};
+function obris(c) {
+  if (obrisi[c]) return obrisi[c];
+  const w = 360, h = 220, cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const g = cv.getContext('2d'), [[x0, y0], [x1, y1]] = obmMeje(obmocje(c)), k = Math.min(w / (x1 - x0), h / (y1 - y0)) * .94;
+  g.translate(w / 2, h / 2); g.scale(k, k); g.translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
+  g.beginPath(); g.rect(x0, y0, x1 - x0, y1 - y0); g.clip();
+  g.fillStyle = '#fff'; g.beginPath(); const p = d3.geoPath(proj, g);
+  feats.forEach(f => { if (f.d && vObmocju(f.d, c)) p(f); }); g.fill();
+  return obrisi[c] = cv.toDataURL();
+}
+
 /* izbira območja */
 function narisiTekMeni() {
   dirka(true);
@@ -1120,12 +1221,12 @@ function narisiTekMeni() {
     + (odkl ? `<span class="t-moj">${rekS ? fmtCas(rekS) : ''}</span>` : '');
   $('t-celine').innerHTML = TEK_CELINE.map(c => {
     const r = mojRekord(c);
-    return `<button class="t-cel trd" style="--c:${obmocje(c).barva}" data-t="${c}" aria-pressed="${tekObm === c}">${c}<small>${r ? '✓ ' + fmtCas(r) : tekN(c) + ' držav'}</small></button>`;
+    return `<button class="t-cel trd" style="--c:${obmocje(c).barva}" data-t="${c}" aria-pressed="${tekObm === c}"><img src="${obris(c)}" alt="">${c}<small>${r ? '✓ ' + fmtCas(r) : tekN(c) + ' držav'}</small></button>`;
   }).join('');
   const st = $('t-start'), zakl = tekObm === 'svet' && !odkl;
   st.disabled = zakl; st.style.opacity = zakl ? .5 : '';
   st.textContent = zakl ? '🔒 Najprej vse celine' : 'Start! ⏱';
-  narisiLestvico($('t-lest'), tekObm);
+  narisiStopnicke(tekObm);
 }
 function izberiTekObm(o) {
   tekObm = o; S.tekObm = o; shrani();
