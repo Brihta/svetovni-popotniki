@@ -228,6 +228,12 @@
   .lest li.vmes { justify-content: center; color: var(--muted); border-top: 0; padding: 0; }
   .lest .prvak { display: block; font-size: .75rem; color: #a07400; }
   .do-mesta { margin: 8px 0 2px; padding-top: 8px; border-top: 3px solid var(--line); font-weight: 800; }
+  .vecna { margin: 10px 0 14px; padding: 10px 14px; background: #fff; border: 3px solid var(--ink); border-radius: 14px; }
+  .vecna[hidden] { display: none; }
+  .vecna .vecna-vrh { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; margin-bottom: 4px; }
+  .vecna .vecna-vrh b { font-weight: 900; font-size: 1.05rem; }
+  .vecna .vecna-vrh span { color: var(--muted); font-size: .85rem; }
+  .vecna .vecna-vec { border: 0; background: none; padding: 6px 0 0; font: inherit; font-weight: 800; color: var(--teal); text-decoration: underline; cursor: pointer; }
   .namig-prijava { margin-top: 6px; font-size: .9rem; color: var(--muted); }
   .namig-prijava a { color: var(--teal); }
   .tk-cas { font-family: 'Lilita One', system-ui, sans-serif; font-size: clamp(2.6rem, 9vw, 3.6rem); line-height: 1; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
@@ -349,6 +355,7 @@
         <button class="velik trd zlati" id="tekmovanje">🏆 Tekmovanje</button>
       </div>
       <div class="namig" id="z-namig"></div>
+      <section class="vecna t-lest" id="vecna" aria-label="Najboljši vseh časov" hidden></section>
       <div class="obvlad" id="obvlad"></div>
       <div class="pomoc">Raziskuj: dotakneš se države in vidiš njeno ime, brez točk in brez napak. Vsak krog nadaljuje tvojo pot: zelene države ostanejo zelene, rdeče in rumene pridejo spet na vrsto, dokler ni vse zeleno. Povečaš s kolescem, s prsti ali z gumbom +. Zemljevid premikaš z vlečenjem.</div>
     </div>
@@ -701,6 +708,7 @@ function narisiIzbiro() {
   const zacetnik = stej(izbObm, izbNac).nic === stej(izbObm, izbNac).n;
   $('raziskuj').classList.toggle('priporoceno', zacetnik);
   $('z-namig').textContent = zacetnik ? 'Prvič tukaj? Najprej raziskuj zemljevid, potem pojdi na pot!' : 'Raziskuj: oglej si države brez točk.';
+  narisiVecno(izbObm);
   $('obvlad').innerHTML = napredekHTML(izbObm, izbNac) + `<div class="vrsta" style="margin-top:4px"><span class="muted">${rek ? 'Rekord: ' + rek + ' točk' : 'Še brez rekorda'}</span><button class="brisi" id="brisi">Pobriši napredek (${obmocje().ime}, ${NACINI[izbNac].toLowerCase()})</button></div>`;
   $('brisi').onclick = () => {
     const b = $('brisi');
@@ -1025,6 +1033,32 @@ async function narisiLestvico(el, obm) {
   el.querySelectorAll('[data-zav]').forEach(b => b.onclick = () => { tekZav = b.dataset.zav; narisiLestvico(el, obm); });
 }
 
+/* Potni list: najboljši vseh časov na izbranem območju (Nino, 24. 12. 2026). Izziv tedna na domači strani Šole se vsak
+   teden začne znova, ti časi pa ostanejo za vedno. Najprej prvi trije in otrok, ki gleda; gumb pokaže prvih 10. */
+let vecnaObm = null, vecnaVse = false, vecnaPodatki = {};   // vecnaPodatki se izprazni po shranjeni tekmi
+async function narisiVecno(obm) {
+  const el = $('vecna');
+  if (vecnaObm !== obm) { vecnaObm = obm; vecnaVse = false; }
+  if (!vecnaPodatki[obm]) {
+    const vrstice = await rpc('sola_zemljevid_lestvica', { p_student: ucenec ? ucenec.id : null, p_obmocje: obm, p_razred: null });
+    if (vecnaObm !== obm) return;   // medtem je izbral drugo območje
+    if (!Array.isArray(vrstice)) { el.hidden = true; return; }
+    vecnaPodatki[obm] = vrstice;
+  }
+  const vse = vecnaPodatki[obm], vidne = vecnaVse ? vse : vse.filter(r => r.mesto <= 3 || r.jaz);
+  let html = `<div class="vecna-vrh"><b>🏆 Najboljši vseh časov: ${esc(obm === 'svet' ? 'cel svet' : tekIme(obm))}</b><span>tekmovanje na čas</span></div>`;
+  if (!vse.length) html += '<div class="prazno">Še nihče. Bodi prvi! 🏁</div>';
+  else {
+    html += '<ol class="lest">';
+    vidne.forEach((r, i) => { if (i && r.mesto > vidne[i - 1].mesto + 1) html += '<li class="vmes">⋯</li>'; html += lestvicaLi(r, obm); });
+    html += '</ol>' + doNaslednjega(vse);
+    if (vse.some(r => r.mesto > 3 && !r.jaz)) html += `<button class="vecna-vec" type="button">${vecnaVse ? 'Pokaži manj' : 'Pokaži prvih 10'}</button>`;
+  }
+  el.innerHTML = html; el.hidden = false;
+  const vec = el.querySelector('.vecna-vec');
+  if (vec) vec.onclick = () => { vecnaVse = !vecnaVse; narisiVecno(obm); };
+}
+
 /* izbira območja */
 function narisiTekMeni() {
   const odkl = pokalOdklenjen(), rekS = mojRekord('svet');
@@ -1188,6 +1222,7 @@ async function tekKoncaj() {
   if (ucenec) {
     const prejS = JAZ && JAZ.rekordi ? (JAZ.rekordi[obm] ?? null) : undefined;
     shranjeno = await rpc('sola_zemljevid_shrani', { p_student: ucenec.id, p_obmocje: obm, p_drzav: n, p_cas_ms: cas, p_napak: tek.napak });
+    vecnaPodatki = {};
     if (shranjeno && shranjeno.ok) prej = shranjeno.prej ?? null; else if (prejS !== undefined) prej = prejS;
     await naloziJaz();
   }
