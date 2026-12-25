@@ -212,6 +212,7 @@
   .pokal.zaklenjeno { filter: grayscale(.55); }
   .t-celine { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .t-cel { padding: 7px 6px; font-weight: 900; display: flex; flex-direction: column; align-items: center; gap: 1px; border-color: var(--ink); border-left: 8px solid var(--c); }
+  @media (max-width: 620px) { .t-celine { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ura { min-width: 96px; } }
   .t-cel small { color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
   .t-cel[aria-pressed="true"] { background: var(--ink); color: #fff; } .t-cel[aria-pressed="true"] small { color: #d8def0; }
   .t-lest { margin-top: 12px; text-align: left; background: #fff; border: 3px solid var(--ink); border-radius: 14px; padding: 8px 12px; }
@@ -241,6 +242,44 @@
     font-size: clamp(4rem, 16vw, 9rem); color: #fff; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; text-shadow: 5px 6px 0 var(--ink); animation: odstej .7s ease-out forwards; }
   @keyframes odstej { from { opacity: 0; transform: translate(-50%, -50%) scale(2); } 25% { opacity: 1; transform: translate(-50%, -50%) scale(1); } to { opacity: 0; transform: translate(-50%, -50%) scale(.8); } }
   .kazen { color: #ffd0c8; -webkit-text-stroke: 1.5px #7f1d1d; text-shadow: 2px 3px 0 #7f1d1d; }
+  /* ===== videz tekmovanja: dirka (Nino, 25. 12. 2026). ZEMLJEVID OSTANE ENAK kot pri vadbi (modro morje, naravne barve držav);
+     nočne barve je Nino zavrnil (»looks like a radar«). Posebno je samo okrog zemljevida: zlato, ciljna karo črta, štartna tabla, velika ura.
+     body.tekma vklopi odpriTekMeni(), izklopi meni(); body.tekma-svet, ko je izbran ves svet. ===== */
+  :root { --zlata: #ffd35c; --karo: conic-gradient(#fff 25%, var(--ink) 0 50%, #fff 0 75%, var(--ink) 0) 0 0; }
+  #rob { position: fixed; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .3s; border: solid var(--gold); border-width: 0 6px; }
+  .tekma #rob { opacity: 1; }
+  #rob i { position: absolute; left: -6px; right: -6px; height: 12px; background: var(--karo) / 12px 12px; }
+  #rob i:nth-child(1) { top: 0; border-bottom: 2px solid var(--ink); } #rob i:nth-child(2) { bottom: 0; border-top: 2px solid var(--ink); }
+  #rob::after { content: ''; position: absolute; inset: 0; opacity: 0; box-shadow: inset 0 0 80px 22px #ff2d2d; }
+  #rob.kazen-blisk::after { animation: kazenblisk .55s ease-out; }
+  @keyframes kazenblisk { 0% { opacity: 0; } 18% { opacity: .9; } 100% { opacity: 0; } }
+  /* ob vstopu čez zaslon zamahne ciljna zastava */
+  #zamah { position: fixed; top: -10%; bottom: -10%; left: 0; width: 46vw; z-index: 30; pointer-events: none; visibility: hidden; background: var(--karo) / 64px 64px; border: solid var(--gold); border-width: 0 12px; }
+  #zamah.on { visibility: visible; animation: zamah .75s cubic-bezier(.45,.05,.4,1) forwards; }
+  @keyframes zamah { from { transform: translateX(-60vw) skewX(-14deg); } to { transform: translateX(115vw) skewX(-14deg); } }
+  @media (prefers-reduced-motion: reduce) { #zamah { display: none; } }
+  .tekma .vrh { top: 20px; }
+  /* okna: zlata glava s karo črto */
+  .tekma .potni { box-shadow: 6px 8px 0 var(--ink), 0 0 0 5px var(--gold); border-color: var(--ink); }
+  .tekma .platnica { background: linear-gradient(120deg, #ffe08a, #f2b63a 60%, #ffd35c); border-bottom: 0; position: relative; padding-bottom: 28px; }
+  .tekma .platnica::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 16px; background: var(--karo) / 16px 16px; border: solid var(--ink); border-width: 3px 0; box-sizing: content-box; height: 12px; background-size: 12px 12px; }
+  .tekma .platnica .naslov, .tekma .platnica small { color: var(--ink); }
+  .tekma-svet .platnica { background: linear-gradient(120deg, #24365f, var(--ink)); }
+  .tekma-svet .platnica .naslov { color: var(--zlata); } .tekma-svet .platnica small { color: #fff; }
+  .tekma .t-cel.trd[aria-pressed="true"] { background: var(--gold); color: var(--ink); } .tekma .t-cel.trd[aria-pressed="true"] small { color: #5a4308; }
+  .tekma .tk-cas { color: var(--red); }
+  /* med tekmo: štartna tabla, velika zlata ura, letalo leti proti ciljni zastavi */
+  .tekma .vozovnica { top: 20px; border-color: var(--ink); box-shadow: var(--hard), 0 0 0 4px var(--gold); }
+  .tekma .vozovnica .stub { width: 44px; flex: none; padding: 0; border-right: 3px solid var(--ink); background: var(--karo) / 22px 22px; }
+  .tekma .vozovnica .stub > * { display: none; }
+  .tekma .ura.trd { background: var(--zlata); font-family: 'Lilita One', system-ui, sans-serif; font-weight: 400; font-size: 1.5rem; min-width: 140px; }
+  .tekma .napredek { bottom: 24px; } .tekma .zoom { bottom: 26px; }
+  .tekma .napredek .pika:nth-child(3) { width: 26px; height: 26px; margin-top: -13px; border-radius: 6px; background: var(--karo) / 10px 10px; }
+  /* dolga imena (Združeno kraljestvo) ne smejo pod uro: tabla se prilagodi prostoru med gumbi */
+  @media (min-width: 901px) { .tekma .vozovnica { max-width: min(560px, calc(100vw - 800px)); } }
+  @media (min-width: 901px) and (max-width: 1250px) { .tekma .vozovnica { max-width: min(560px, calc(100vw - 628px)); } .tekma .ura.trd { min-width: 124px; font-size: 1.3rem; } }
+  @media (max-width: 900px) { .tekma .vozovnica { top: 78px; } }
+  @media (max-width: 620px) { .tekma .vrh { top: 17px; } .tekma .vozovnica { top: 68px; } .tekma .ura.trd { min-width: 100px; font-size: 1.2rem; } .tekma .vozovnica .stub { width: 33px; } }
   /* projektor */
   #projektor { background: var(--teal); padding: 0; align-items: stretch; justify-content: stretch; }
   .proj { flex: 1; display: flex; flex-direction: column; padding: 2vh 3vw; color: #fff; overflow: auto; }
@@ -261,8 +300,8 @@
   .proj-lest .r { opacity: .75; font-size: .6em; }
   .proj-lest .c { font-family: 'Lilita One', system-ui, sans-serif; color: var(--gold); }
   .proj-lest .prvak { display: block; font-size: .5em; color: var(--gold); letter-spacing: .08em; }
+  .proj-vrh { padding-bottom: calc(14px + 1.5vh); background: var(--karo) / 14px 14px; background-size: 14px 14px; background-repeat: repeat-x; background-position: 0 100%; }
   .proj-prazno { font-size: clamp(1.2rem, 3vw, 2rem); opacity: .85; margin-top: 4vh; text-align: center; }
-  @media (max-width: 620px) { .t-celine { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ura { min-width: 96px; } }
   .nalaga { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 900; color: #fff; z-index: 20; background: var(--sea); font-size: 1.2rem; }
   @media (max-width: 620px) {
     .nacini { grid-template-columns: 1fr; } .nacin { flex-direction: row; justify-content: center; }
@@ -281,6 +320,7 @@
 <body>
 <div class="nalaga" id="nalaga">Nalagam zemljevid …</div>
 <svg id="map" aria-label="Zemljevid sveta"></svg>
+<div id="rob"><i></i><i></i></div><div id="zamah"></div>
 
 <svg width="0" height="0" style="position:absolute">
   <symbol id="i-letalo" viewBox="0 0 24 24"><path fill="currentColor" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></symbol>
@@ -365,7 +405,7 @@
 <!-- tekmovanje: izbira območja in lestvica -->
 <div class="zaves" id="tek-meni">
   <div class="potni">
-    <div class="platnica"><span class="pokal-ik">🏆</span><div><small>VOŽNJA NA ČAS · IME DRŽAVE</small><div class="naslov">Tekmovanje</div></div></div>
+    <div class="platnica"><span class="pokal-ik" id="t-ik">🏆</span><div><small>VOŽNJA NA ČAS · IME DRŽAVE</small><div class="naslov" id="t-naslov">Tekmovanje</div></div></div>
     <div class="stran">
       <button class="pokal trd" id="t-pokal"></button>
       <h2>Celine</h2>
@@ -1059,8 +1099,19 @@ async function narisiVecno(obm) {
   if (vec) vec.onclick = () => { vecnaVse = !vecnaVse; narisiVecno(obm); };
 }
 
+/* videz dirke okrog zemljevida (zemljevid sam ostane enak); ob vstopu čez zaslon zamahne ciljna zastava */
+function dirka(on) {
+  const b = document.body.classList;
+  if (on && !b.contains('tekma')) { const w = $('zamah'); w.classList.remove('on'); void w.offsetWidth; w.classList.add('on'); }
+  b.toggle('tekma', on); b.toggle('tekma-svet', on && tekObm === 'svet');
+}
+$('zamah').addEventListener('animationend', () => $('zamah').classList.remove('on'));
+function kazenBlisk() { const r = $('rob'); r.classList.remove('kazen-blisk'); void r.offsetWidth; r.classList.add('kazen-blisk'); }
+
 /* izbira območja */
 function narisiTekMeni() {
+  dirka(true);
+  $('t-naslov').textContent = tekObm === 'svet' ? 'Svetovni pokal' : 'Tekmovanje'; $('t-ik').textContent = tekObm === 'svet' ? '👑' : '🏆';
   const odkl = pokalOdklenjen(), rekS = mojRekord('svet');
   const p = $('t-pokal');
   p.classList.toggle('zaklenjeno', !odkl);
@@ -1122,7 +1173,7 @@ function tekPocisti() {
 }
 function tekZacni() {
   if (tekObm === 'svet' && !pokalOdklenjen()) return;
-  tekPocisti(); glasbaUstavi();
+  tekPocisti(); glasbaUstavi(); dirka(true);
   ['tek-meni', 'tek-konec', 'projektor'].forEach(id => $(id).classList.remove('on'));
   const vrsta = premesaj(IGRA_DRZAVE.filter(d => vObmocju(d, tekObm)));
   tek = { obm: tekObm, vrsta, i: 0, napakeTu: 0, napak: 0, zgresenih: 0, kazen: 0, pavza: 0, pavzaOd: null,
@@ -1163,7 +1214,7 @@ function tekKlik(e, d, f) {
     return tekNaprej();
   }
   tek.napakeTu++; tek.napak++; tek.kazen += KAZEN_NAPAKA;
-  ZVOK.narobe();
+  ZVOK.narobe(); kazenBlisk();
   const v = $('vprasanje'); v.classList.remove('narobe'); void v.offsetWidth; v.classList.add('narobe');
   sel(d.k).forEach(s => { s.classed('blisk', true); setTimeout(() => s.classed('blisk', false), 500); });
   pokaziObl(e.clientX, e.clientY, 'To je ' + opis(d), 1000);
@@ -1199,7 +1250,7 @@ function tekNaprej(vrni) {
   tekVprasaj();
 }
 let tekKoncajCas = 0;
-function koncajBes(res) { const ozko = innerWidth <= 620; return res ? (ozko ? 'Res?' : 'Res? Čas se ne bo štel') : (ozko ? '✕' : '✕ Končaj'); }
+function koncajBes(res) { return res ? (innerWidth <= 620 ? 'Res?' : 'Res? Čas se ne bo štel') : (innerWidth <= 1250 ? '✕' : '✕ Končaj'); }
 $('t-koncaj').onclick = () => {
   const b = $('t-koncaj');
   if (!b.classList.contains('res')) { b.classList.add('res'); b.textContent = koncajBes(true); clearTimeout(tekKoncajCas); tekKoncajCas = setTimeout(() => { b.classList.remove('res'); b.textContent = koncajBes(); }, 2500); return; }
@@ -1438,7 +1489,7 @@ function koncajRazisk() {
 }
 
 function meni() {
-  koncajRazisk(); tekPocisti();
+  koncajRazisk(); tekPocisti(); dirka(false);
   ['tek-meni', 'tek-konec', 'projektor'].forEach(id => $(id).classList.remove('on'));
   glasbaUstavi(); igra = null; $('k-nazaj').style.display = 'none'; oblTrajen = false; skrijObl();
   $('konec').classList.remove('on'); $('zacetek').classList.add('on');

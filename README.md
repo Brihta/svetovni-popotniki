@@ -50,6 +50,9 @@ igra kaže imena držav v naključnem vrstnem redu, dokler niso na vrsti vse. Na
 se država pokaže (ura med tem stoji) in doda še +10 s. Rezultat je čas s kaznimi na desetinko. Gumb ✕ Končaj = rezultat se ne šteje.
 Svetovni pokal se odklene, ko je tekma končana na vseh 6 celinah (prijavljen: iz Supabase, neprijavljen: na tej napravi).
 Naslov `zemljevid-igra.html?tekma=Evropa` (tudi druge celine ali `svet`) takoj odpre Tekmovanje s tem območjem (gumb Izziv tedna na domači strani Šole).
+**Videz tekmovanja = dirka (Nino, 25. 12. 2026). Zemljevid ima vedno naravne barve, enake kot pri vadbi;** vijolično »noč« je Nino zavrnil
+(»looks like a radar«). Posebno je samo okrog zemljevida: zlata glava okna (Svetovni pokal temno modra s krono), ciljna karo črta, štartna tabla,
+velika zlata ura, rdeč utrip roba ob napaki (`kazenBlisk`) in zamah zastave ob vstopu. `body.tekma` / `body.tekma-svet` preklaplja `dirka(true/false)`.
 **Najboljši vseh časov** v potnem listu (`narisiVecno`, `#vecna`): za izbrano območje (Cel svet = Svetovni pokal) prvi trije in otrokovo mesto,
 gumb »Pokaži prvih 10«. Vidijo ga vsi, tudi brez prijave. Izziv tedna na domači strani Šole se vsak ponedeljek začne znova, ti časi ostanejo.
 Pod lestvico piše, koliko otroku manjka do naslednjega mesta (`doNaslednjega`). Na lestvici je samo uporabniško ime.
