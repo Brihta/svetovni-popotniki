@@ -63,6 +63,18 @@ Lestvica (Moj razred / Cela šola, prvih 10 + moje mesto, 📺 velik prikaz za p
 (`brihta_profile_v1`) in se bere iz Supabase: `supabase_zemljevid_tekmovanje.sql` v repozitoriju `sola` (pisanje samo prek
 RPC `sola_zemljevid_shrani`, ki zavrne čas pod 0,4 s na državo in napačno število držav). V repozitoriju ni imen ali časov učencev.
 
+**Novosti (`js/zemljevid-novo.js`, `js/zemljevid-zanimivosti.js`; Claudio, 27. 12. 2026): zaenkrat SAMO za pik5** (`NOVO_VIDI` na koncu
+`zemljevid-igra.html`; za vse: `NOVO_ZA_VSE = true`). Drugi teh datotek sploh ne naložijo, zanje je igra enaka kot prej. Datoteka ovije funkcije iz
+`zemljevid-igra.html` (vprasaj, narobe, meni …), zato ob spremembi teh funkcij preveri še novosti.
+- **Obris** (oblika države; po 1. napaki začetnica, po 2. ime) in **Poimenuj** (država je označena, otrok izbere med štirimi imeni iste okolice).
+- **Posebne poti**: Sosede Slovenije, Evropska unija, Nekdanja Jugoslavija, Ob Sredozemlju, Velikani, Palčki, Ob ekvatorju (seznami v `POTI`). Brez tekmovanja.
+- **Smerokaz**: po napaki pove smer neba in razdaljo med središčema držav (ali da državi mejita).
+- **Skrivnostna država**: toplo–hladno po vsem svetu, vsak dan ena za vse enaka (`drzavaDneva`, 163 držav nad 10.000 km², v enem krogu brez ponovitev),
+  poleg tega naključne. Namigi po 4., 7. in 10. poskusu.
+- **Zanimivosti** za vseh 197 držav (Raziskuj, cilj, skrivnostna država) in **Moji žigi** (vsako območje v vsakem načinu, skupaj 70).
+- **Napredek za vsak račun posebej** (prej skupen za napravo) in v Supabase: `supabase_zemljevid_napredek.sql` v repozitoriju `sola` (ZAGNANO 27. 12. 2026).
+- Zemljevid se prilagodi, ko otrok zavrti tablico.
+
 Majhne države imajo krogec, kadar so pri trenutni povečavi manjše od ~16 × 16 točk (`MIN_PLOSCINA`); ob povečavi krogec izgine.
 Pri prekrivajočih se krogcih velja najbližji prstu, zunanji rob krogca pa odstopi kopnemu sosednje države. Oceanija se pokaže
 povečana (rob zemljevida je pri 191° v. d., zato Fidži, Samoa in Tonga ostanejo na desni).
