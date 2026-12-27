@@ -90,6 +90,12 @@ RPC `sola_zemljevid_shrani`, ki zavrne čas pod 0,4 s na državo in napačno št
 - **Zanimivosti** za vseh 197 držav (Raziskuj, cilj, konec skrivnostne države) in **Moji žigi** (vsako območje v vsakem načinu, skupaj 70).
 - **Napredek za vsak račun posebej** (prej skupen za napravo) in v Supabase: `supabase_zemljevid_napredek.sql` v repozitoriju `sola` (ZAGNANO 27. 12. 2026).
 - Zemljevid se prilagodi, ko otrok zavrti tablico.
+- **Lupa za majhne države** (`js/zemljevid-lupa.js`, Claudio, 28. 12. 2026; učenci: majhne države je med tekmo težko zadeti). Dotik točno na iskano državo velja takoj.
+  Dvoumen dotik (tik ob meji, do 17 točk od majhne države; z miško manj) odpre okroglo povečavo, v njej otrok izbere; dotik zunaj lupe jo zapre brez kazni. Odpre se ne glede na
+  to, ali je iskana država zraven, zato ne izda odgovora. Velja za tekmovanje, vadbo in Skrivnostno državo, ne za Raziskuj in Poimenuj. Meritev z napako prsta 7 točk: neupravičene
+  kazni na iPadu s 25 % (Azija) in 38 % (cel svet) na 1–2 %, na telefonu (cel svet) s 70 % na 11 %.
+- **Tekmovanje proti sebi** (`js/zemljevid-dirka.js`, 28. 12. 2026): senca lastnega rekorda na progi (`S.tekSled`), medalje za povprečen čas na državo (`MEDALJE`), **Kratka dirka** 10 držav
+  brez lestvice (`S.tekKr`, na strežnik ne gre nič) in »Vadi zgrešene« na cilju. Pravila in lestvica velike tekme so nespremenjeni.
 
 Majhne države imajo krogec, kadar so pri trenutni povečavi manjše od ~16 × 16 točk (`MIN_PLOSCINA`); ob povečavi krogec izgine.
 Pri prekrivajočih se krogcih velja najbližji prstu, zunanji rob krogca pa odstopi kopnemu sosednje države. Oceanija se pokaže

@@ -320,6 +320,7 @@ const sosedeIgre = new Map(IGRA_DRZAVE.map(({ k }) => { const b = [...(NAMIGI_PO
 NAMIGI.nastavi(k => PO_K.get(k), k => sosedeIgre.get(k), IGRA_DRZAVE.map(d => d.k), NAMIGI_SVET);
 let prim = null;   // { v: 2, dan (null = vaja), obm: 'Evropa' | 'svet', kode, i, odkriti: [namig], videni: [ključ], ugibi (ustrezajo), napake (ne ustrezajo), odziv, ods, t0, rez, stanje: igra | najdena | karta | konec, fit, premaknjen }
 let obmPrejPrim = null;
+window.PRIM = () => prim;   // js/zemljevid-lupa.js
 const danKljuc = (t = new Date()) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
 const vceraj = () => { const t = new Date(); t.setDate(t.getDate() - 1); return danKljuc(t); };
 const fmtDan = k => { const [, m, d] = k.split('-').map(Number); return `${d}. ${m}.`; };
