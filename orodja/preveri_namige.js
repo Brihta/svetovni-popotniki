@@ -40,6 +40,10 @@ Object.entries(REKE).forEach(([r, d]) => preveri(d.split(' ').every(k => P[k]), 
 ISK.forEach(k => { preveri(P[k].kraj && /^rodila? /.test(P[k].oseba), k + ': manjka mesto ali oseba'); if (!N.reke(k).length) console.log('  brez reke: ' + poK.get(k).sl); });
 EVR.forEach(k => preveri(P[k].kraj !== poK.get(k).p, k + ': mesto je glavno mesto'));
 
+// en sam uradni jezik, ki je uraden tudi v večjezični državi, mora biti v namigu »edini« (Avstrija in Švica)
+EVR.forEach(k => { const j = P[k].jez, tudi = EVR.some(x => x !== k && P[x].jez.length > 1 && P[x].jez.includes(j[0]));
+  if (j.length === 1) preveri(N.besedilo({ id: 'jezik' }, k).startsWith('Edini') === tudi, k + ': namig o jeziku ni enoličen'); });
+
 /* namigi so naključni, zato za vsako državo sestavi 300 zaporedij: besedilo ne sme izdati imena, na koncu mora ostati ena sama država,
    vsaka povratna informacija se mora skladati z namigom. Izpiše povprečno število držav, ki še ustrezajo po vsakem namigu. */
 let parov = 0; const vrsteVse = {}, povp = Array(N.MESTO).fill(0);

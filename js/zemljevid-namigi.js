@@ -152,6 +152,8 @@ const NAMIGI = (() => {
   const priblizno = k => (P[k].pr < 1 ? '' : 'približno ') + prebivalci(k);
   const nSosed = k => sos(k).size;
   const jeziki = k => { const j = P[k].jez; return (j.length === 1 ? 'Uradni jezik je ' : j.length === 2 ? 'Uradna jezika sta ' : 'Uradni jeziki so ') + nasteti(j); };
+  /* Nemščina je uradna tudi v Švici, nizozemščina tudi v Belgiji …: tam mora namig povedati, da je v iskani državi edini uradni jezik. */
+  const jezikNamig = k => { const j = P[k].jez; return j.length === 1 && VSE.some(x => P[x].jez.length > 1 && P[x].jez.includes(j[0])) ? `Edini uradni jezik je ${j[0]}` : jeziki(k); };
   const vrh = k => `${P[k].vrh[0]}, ${P[k].vrh[1]}\u00a0m`;
   const vAziji = k => drz(k).c.includes('Azija');
   const znan = k => P[k].znan.replace(/^\+/, ''), jeZnan = k => `Tam ${P[k].znan[0] === '+' ? 'so' : 'je'} ${znan(k)}`;
@@ -172,7 +174,7 @@ const NAMIGI = (() => {
     znan: { ikona: '📸', ime: 'znamenitost', ustreza: (u, c) => znan(u) === znan(c), namig: k => jeZnan(k) + '.' },
     vrh: { ikona: '⛰️', ime: 'najvišji vrh', ustreza: (u, c) => P[u].vrh[0] === P[c].vrh[0], namig: k => `Najvišji vrh je ${vrh(k)}.` },
     oseba: { ikona: '👤', ime: 'znana oseba', ustreza: (u, c) => P[u].oseba === P[c].oseba, namig: k => `Tam se je ${P[k].oseba}.` },
-    jezik: { ikona: '💬', ime: 'jezik', ustreza: (u, c) => P[u].jez.slice().sort().join() === P[c].jez.slice().sort().join(), namig: k => jeziki(k) + '.' },
+    jezik: { ikona: '💬', ime: 'jezik', ustreza: (u, c) => P[u].jez.slice().sort().join() === P[c].jez.slice().sort().join(), namig: k => jezikNamig(k) + '.' },
     zadnja: { ikona: '…a', ime: 'zadnja črka', ustreza: (u, c) => zadnja(u) === zadnja(c), namig: k => `Ime se konča na črko ${crka(zadnja(k))}.` },
     prva: { ikona: 'A…', ime: 'prva črka', ustreza: (u, c) => prva(u) === prva(c), namig: k => `Ime se začne na črko ${crka(prva(k))}.` },
     mesto: { ikona: '🏛️', ime: 'glavno mesto', ustreza: (u, c) => drz(u).p === drz(c).p, namig: k => `Glavno mesto je ${drz(k).p}.` },
@@ -209,6 +211,7 @@ const NAMIGI = (() => {
       case 'prva': return [r(ok, ok ? `Tudi se začne na ${crka(prva(c))}.` : `Začne se na ${crka(prva(u))}, ne na ${crka(prva(c))}.`)];
       case 'jezik': { if (ok) return [r(true, 'Uradni jezik se ujema.')];
         const sk = P[u].jez.filter(j => P[c].jez.includes(j));
+        if (sk.length && P[c].jez.length === 1) return [r(false, `${jeziki(u)}, ne samo ${sk[0]}.`)];
         return [r(false, sk.length ? `${sk.length > 1 ? 'Skupni jeziki' : 'Skupni jezik'}: ${nasteti(sk)}. Drugo se ne ujema.` : `${jeziki(u)}, ne ${nasteti(P[c].jez)}.`)]; }
       case 'znan': return [r(ok, `${jeZnan(u)}.`)];
       default: return [r(ok, `Glavno mesto je ${drz(u).p}, ne ${drz(c).p}.`)];
