@@ -152,8 +152,9 @@ const NAMIGI = (() => {
   const priblizno = k => (P[k].pr < 1 ? '' : 'približno ') + prebivalci(k);
   const nSosed = k => sos(k).size;
   const jeziki = k => { const j = P[k].jez; return (j.length === 1 ? 'Uradni jezik je ' : j.length === 2 ? 'Uradna jezika sta ' : 'Uradni jeziki so ') + nasteti(j); };
-  /* Nemščina je uradna tudi v Švici, nizozemščina tudi v Belgiji …: tam mora namig povedati, da je v iskani državi edini uradni jezik. */
-  const jezikNamig = k => { const j = P[k].jez; return j.length === 1 && VSE.some(x => P[x].jez.length > 1 && P[x].jez.includes(j[0])) ? `Edini uradni jezik je ${j[0]}` : jeziki(k); };
+  /* Nemščina je uradna tudi v Švici, nizozemščina tudi v Belgiji …: tam mora namig povedati, da je v iskani državi uraden samo en jezik.
+     »V vsej državi«, ker so ponekod krajevno uradni še drugi (slovenščina na avstrijskem Koroškem, valižanščina v Walesu). */
+  const jezikNamig = k => { const j = P[k].jez; return j.length === 1 && VSE.some(x => P[x].jez.length > 1 && P[x].jez.includes(j[0])) ? `V vsej državi je uraden samo en jezik: ${j[0]}` : jeziki(k); };
   const vrh = k => `${P[k].vrh[0]}, ${P[k].vrh[1]}\u00a0m`;
   const vAziji = k => drz(k).c.includes('Azija');
   const znan = k => P[k].znan.replace(/^\+/, ''), jeZnan = k => `Tam ${P[k].znan[0] === '+' ? 'so' : 'je'} ${znan(k)}`;
