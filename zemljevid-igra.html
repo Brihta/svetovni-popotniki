@@ -1616,7 +1616,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && igra && ig
 
 // ?tekma=Evropa (Izziv tedna na domači strani Šole): takoj odpre Tekmovanje s to celino, otrok pritisne Start
 const tekmaIzNaslova = new URLSearchParams(location.search).get('tekma');
-// Novosti (js/zemljevid-novo.js: Obris, Poimenuj, Skrivnostne države, posebne poti, smerokaz): zaenkrat SAMO za pik5.
+// Novosti (js/zemljevid-novo.js: Obris, Poimenuj, Skrivnostna država, posebne poti, smerokaz): zaenkrat SAMO za pik5.
 // Ko Nino reče »za vse«: NOVO_ZA_VSE = true. Prej poženi sola/supabase_zemljevid_napredek.sql.
 const NOVO_ZA_VSE = false, NOVO_VIDI = ['pik5'];
 const zazeni = () => nalozi().then(() => {
@@ -1626,7 +1626,7 @@ const zazeni = () => nalozi().then(() => {
 }).catch(err => { $('nalaga').textContent = 'Zemljevida ni bilo mogoče naložiti.'; console.error(err); });
 if (NOVO_ZA_VSE || (ucenec && NOVO_VIDI.includes(String(ucenec.username).toLowerCase()))) {
   const nalozeno = src => new Promise(r => { const s = document.createElement('script'); s.src = src; s.onload = s.onerror = r; document.head.append(s); });
-  Promise.all([nalozeno('js/zemljevid-zanimivosti.js?v=1'), nalozeno('js/zemljevid-namigi.js?v=1')]).then(() => nalozeno('js/zemljevid-novo.js?v=3')).then(zazeni);
+  Promise.all([nalozeno('js/zemljevid-zanimivosti.js?v=1'), nalozeno('js/zemljevid-namigi.js?v=2')]).then(() => nalozeno('js/zemljevid-novo.js?v=4')).then(zazeni);
 } else zazeni();
 </script>
 </body>

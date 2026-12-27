@@ -69,17 +69,23 @@ RPC `sola_zemljevid_shrani`, ki zavrne čas pod 0,4 s na državo in napačno št
 - **Obris** (oblika države; po 1. napaki začetnica, po 2. ime) in **Poimenuj** (država je označena, otrok izbere med štirimi imeni iste okolice).
 - **Posebne poti**: Sosede Slovenije, Evropska unija, Nekdanja Jugoslavija, Ob Sredozemlju, Velikani, Palčki, Ob ekvatorju (seznami v `POTI`). Brez tekmovanja.
 - **Smerokaz**: po napaki pove smer neba in razdaljo med središčema držav (ali da državi mejita).
-- **Skrivnostne države** (Nino, 27. 12. 2026; zamenjale so »toplo–hladno«, kjer so otroci gledali samo merilnik in ne držav). Zaenkrat samo Evropa.
-  - **Potek**: primer = 5 držav, ura teče. Prvi namig (celina in morje) je zastonj, naslednji (prebivalci, sosede, jezik, najvišji vrh, glavno mesto)
-    stanejo +10 s. Dotik države odpre kartico; **ogled je zastonj in nikoli ne pove smeri ali toplote**. Gumb »To je ta!« je ugib: napačen stane +30 s in pove, kateri
-    že odkriti namigi se ujemajo, smer neba in merilnik ledeno/hladno/toplo/vroče (brez kilometrov). Predaja +90 s. Kazni so v `KAZ`.
-  - **Primer dneva** je za vse enak (`NAMIGI.primerDneva`, 7 dni brez ponovitve). Šteje samo prvi končani; začetega lahko otrok nadaljuje (`S.primZdaj`), ura med odsotnostjo stoji.
-    **Vaja** je naključna in ne šteje. Rezultati so v `S.prim`. Stari vnosi `S.skr` ostanejo shranjeni, igra jih ne rabi več.
+- **Skrivnostna država** (Nino, 27. 12. 2026; zamenjala je »toplo–hladno«, kjer so otroci gledali samo merilnik in ne držav). Zaenkrat samo Evropa.
+  - **Potek**: dnevna igra = 3 države. Prva je za vse enaka, drugi dve sta izpeljani iz računa in datuma, najprej iz držav brez žiga. Šteje enkrat na dan, začeto lahko otrok nadaljuje.
+    **Vaja** je naključna in ne šteje (brez žigov in lestvice).
+  - **Namigi po vrsti**: 1. del Evrope in morje, 2. prebivalci v primerjavi s Slovenijo (razpon), 3. soseda (Islandija, Irska, Združeno kraljestvo: otok), 4. zadnja črka,
+    5. jezik, 6. znamenitost, 7. prva črka, 8. glavno mesto. Prebivalci so namenoma v razponu: natančno število bi državo skoraj vedno takoj izdalo.
+  - **Prečrtavanje** je jedro igre: gumb »Prečrtuj« (dotik prečrta ali vrne) ali gumb na kartici. Igra ne prečrta ničesar sama; če je prečrtana iskana država, ob novem namigu samo
+    opozori, naj otrok preveri prečrtane. Ogled kartice je zastonj; glavno mesto se na njej pokaže šele z 8. namigom.
+  - **Ugib** »To je ta!«: napačen pove, kateri odkriti namigi se ujemajo. **Kompas** (smer in merilnik ledeno do vroče) je na voljo enkrat na državo po prvem napačnem ugibu.
+    Po najdeni državi sledi vprašanje za spomin, nato cela kartica.
+  - **Točke na državo** (`NAMIGI.TOC`): 90, od tretjega namiga −10, napačen ugib −15, kompas −10, najdena nikoli pod 10, spomin +10, predana 0. Žig: zlat od 70, srebrn od 40, sicer bronast.
+    Čas se meri potiho in samo loči izenačene. Ob spremembi točk ali seznama iskanih držav popravi tudi SQL.
+  - **Shramba**: `S.sd = { dni, zigi, zdaj }`. Stari vnosi `S.skr` ostanejo shranjeni, igra jih ne rabi več.
   - **Podatki, viri in dogovori pri spornih podatkih** so v glavi `js/zemljevid-namigi.js`. Iskanih je 37 držav (brez zelo majhnih, Slovenije, Cipra in Turčije), kartice ima vseh 47.
-    Po vsaki spremembi podatkov poženi `node orodja/preveri_namige.js` (z `--vse` izpiše vse namige): preveri popolnost, sosede in da namigi določijo eno samo državo.
-  - **Lestvica dneva**: `supabase_zemljevid_primer.sql` v repozitoriju `sola` (**ŠE NI ZAGNANO**). Najprej število najdenih držav, nato čas; samo uporabniška imena.
-    Do zagona igra deluje, rezultat ostane na napravi in se pošlje, ko so funkcije v Supabase (rezultat za danes ali včeraj). V igri ni treba spremeniti ničesar.
-- **Zanimivosti** za vseh 197 držav (Raziskuj, cilj, konec skrivnostnih držav) in **Moji žigi** (vsako območje v vsakem načinu, skupaj 70).
+    Po vsaki spremembi podatkov poženi `node orodja/preveri_namige.js`: za vsako državo izpiše, koliko držav še ustreza po vsakem namigu, in preveri, da na koncu ostane ena (z `--vse` tudi besedila).
+  - **Lestvica tedna** (seštevek dnevnih iger od ponedeljka, samo uporabniška imena): `supabase_zemljevid_skrivnostna.sql` v repozitoriju `sola` (**ŠE NI ZAGNANO**).
+    Točke izračuna strežnik sam. Do zagona igra deluje, rezultat ostane na napravi in se pošlje, ko so funkcije v Supabase (za danes ali včeraj). V igri ni treba spremeniti ničesar.
+- **Zanimivosti** za vseh 197 držav (Raziskuj, cilj, konec skrivnostne države) in **Moji žigi** (vsako območje v vsakem načinu, skupaj 70).
 - **Napredek za vsak račun posebej** (prej skupen za napravo) in v Supabase: `supabase_zemljevid_napredek.sql` v repozitoriju `sola` (ZAGNANO 27. 12. 2026).
 - Zemljevid se prilagodi, ko otrok zavrti tablico.
 
