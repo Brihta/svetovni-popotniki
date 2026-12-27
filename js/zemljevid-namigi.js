@@ -1,4 +1,4 @@
-/* Zemljevid sveta: podatki in besedila za igro Skrivnostna država (js/zemljevid-novo.js). Zaenkrat samo Evropa (47 držav igre).
+/* Zemljevid sveta: podatki in besedila za igro Skrivnostna država (js/zemljevid-novo.js). Tu je Evropa (47 držav igre) in vsa pravila; ostali svet doda js/zemljevid-namigi-svet.js.
 
    POLJA: rod = ime v rodilniku (»zahodno od Avstrije«), pr = prebivalci v tisočih (igra jih ne pokaže, samo izpusti zelo majhne sosede), morje = '' pomeni brez morja,
    jez = uradni jeziki, vrh = [ime, višina v metrih], brez = mejna država samo prek čezmorskega ozemlja (se ne šteje),
@@ -166,9 +166,25 @@ const NAMIGI_ISKANE = 'al at ba be bg by ch cz de dk ee es fi fr gb gr hr hu ie 
    PRAVILO IGRE (Nino, 27. 12. 2026): otrok se dotakne države, ki ustreza vsem namigom. Če ustreza, dobi nov namig zastonj; če ne ustreza, mu igra zadnji namig vzame.
    Namig je { id, x } in se izbere sproti: nov namig nikoli ne velja za državo, ki se je je otrok pravkar dotaknil, iskanih držav pa ostane približno pol. */
 const NAMIGI = (() => {
-  const P = NAMIGI_PODATKI, L = NAMIGI_LASTNOSTI, REKE = NAMIGI_REKE, VSE = Object.keys(P);
-  L.morje.da = VSE.filter(k => P[k].morje).join(' ');
-  const ima = {}, morda = {}; Object.keys(L).forEach(id => { ima[id] = new Set(L[id].da.split(' ')); morda[id] = new Set(L[id].morda.split(' ')); });
+  const P = NAMIGI_PODATKI, REKE = NAMIGI_REKE, EVR = Object.keys(P), CELINE = ['Azija', 'Afrika', 'Severna Amerika', 'Južna Amerika'];
+  const ko = s => s.split(' ').filter(Boolean);
+  let vse = [], SV = null;   // vse države igre; SV = NAMIGI_SVET, če je naložen
+  /* področje igre: Evropa ali svet; U = { id, VSE, L, ima, morda, iskane } */
+  let U = null; const narejena = {};
+  function naredi(id) {
+    if (narejena[id]) return narejena[id];
+    const evr = id === 'Evropa', L = {}, dodaj = (k, l, da, morda) => { L[k] = Object.assign({}, l, { da, morda }); };
+    const zunaj = vse.filter(k => !P[k]);
+    Object.entries(NAMIGI_LASTNOSTI).forEach(([k, l]) => dodaj(k, l, k === 'morje' ? EVR.filter(x => P[x].morje) : ko(l.da), [...ko(l.morda), ...(evr ? [] : zunaj)]));
+    if (!evr) {
+      Object.entries(SV.lastnosti).forEach(([k, l]) => dodaj(k, l, k === 'severnaP' ? vse.filter(x => !ko(SV.lastnosti.juznaP.da + ' ' + l.morda).includes(x)) : ko(l.da), ko(l.morda)));
+      Object.entries(SV.pokrajine).forEach(([k, l]) => dodaj(k, { ikona: '🌍', namig: `Leži ${l.kje}.`, zakaj: `ne leži ${l.kje}` }, ko(l.da), ko(l.morda)));
+      dodaj('morje', NAMIGI_LASTNOSTI.morje, vse.filter(k => !ko(SV.brezMorja + ' ' + SV.kaspijske).includes(k)), ko(SV.kaspijske));
+    }
+    const ima = {}, morda = {}; Object.keys(L).forEach(k => { ima[k] = new Set(L[k].da); morda[k] = new Set(L[k].morda); });
+    return narejena[id] = { id, VSE: evr ? EVR : vse, L, ima, morda, iskane: evr ? NAMIGI_ISKANE : [...NAMIGI_ISKANE, ...Object.keys(SV.fora)] };
+  }
+  const celina = k => k === 'tr' ? 'Azija' : drz(k).c.find(c => SV.celine[c]), vCelini = k => 'v ' + SV.celine[celina(k)];
   let drz = null, sos = null;   // drz(k) = zapis iz IGRA_DRZAVE, sos(k) = Set kod sosed
   const nasteti = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' in ' + a[a.length - 1];
   const sklon = (n, e, d, t, p) => { const m = n % 100; return m === 1 ? e : m === 2 ? d : m === 3 || m === 4 ? t : p; };
@@ -177,30 +193,36 @@ const NAMIGI = (() => {
   const vrh = k => `${P[k].vrh[0]}, ${P[k].vrh[1]}\u00a0m`;
   const vAziji = k => drz(k).c.includes('Azija');
   const znan = k => P[k].znan.replace(/^\+/, ''), jeZnan = k => `Tam ${P[k].znan[0] === '+' ? 'so' : 'je'} ${znan(k)}`;
-  const tozilnik = ime => ime.replace(/a(?=\s|$)/g, 'o');   // Italija → Italijo, Črna gora → Črno goro; moška in srednja imena so enaka
+  const MNOZINA = { 'Združeni arabski emirati': 'Združene arabske emirate', 'Marshallovi otoki': 'Marshallove otoke', 'Salomonovi otoki': 'Salomonove otoke', 'Zelenortski otoki': 'Zelenortske otoke', Bahami: 'Bahame', Filipini: 'Filipine', Komori: 'Komore', Maldivi: 'Maldive', 'Sejšeli': 'Sejšele', 'Sveti Tomaž in Princ': 'Svetega Tomaža in Princ', 'Sveti Krištof in Nevis': 'Svetega Krištofa in Nevis', 'Sveti Vincencij in Grenadine': 'Svetega Vincencija in Grenadine' };
+  const tozilnik = ime => MNOZINA[ime] || ime.replace(/a(?=\s|$)/g, 'o');   // Italija → Italijo, Črna gora → Črno goro; moška in srednja imena so enaka
   const prva = k => [...drz(k).sl][0].toLocaleUpperCase('sl');
   const crka = c => `<b class="crka">${c}</b>`;
+  const fora = k => P[k] && P[k].fora || SV && SV.fora[k], sosed = (u, x) => sos(u).has(x) || !!(SV && ko(SV.brez[u] || '').includes(x));
   const reke = k => Object.keys(REKE).filter(x => REKE[x].split(' ').includes(k));
   const oseba = k => P[k].oseba && P[k].oseba.replace(/^rodila? /, '');
 
   /* ozki namigi veljajo samo za iskano državo */
   const OZKI = {
-    fora: { ikona: '⭐', namig: k => P[k].fora }, znan: { ikona: '📸', namig: k => jeZnan(k) + '.' }, kraj: { ikona: '🏙️', namig: k => `Eno večjih mest je ${P[k].kraj}.` },
-    oseba: { ikona: '👤', namig: k => `Tam se je ${P[k].oseba}.` }, mesto: { ikona: '🏛️', namig: k => `Glavno mesto je ${drz(k).p}.` },
+    fora: { ikona: '⭐', namig: fora }, znan: { ikona: '📸', namig: k => jeZnan(k) + '.' }, kraj: { ikona: '🏙️', namig: k => `Eno večjih mest je ${P[k].kraj}.` },
+    oseba: { ikona: '👤', namig: k => `Tam se je ${P[k].oseba}.` }, mesto: { ikona: '🏛️', namig: k => { const a = brezNagl(drz(k).p), b = brezNagl(drz(k).sl); return a === b ? 'Glavno mesto ima enako ime kot država.' : a.includes(b) ? 'V imenu glavnega mesta je tudi ime države.' : `Glavno mesto je ${drz(k).p}.`; } },
   };
+  const brezNagl = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const izda = (n, c) => ` ${drz(n).sl} `.includes(` ${drz(c).sl} `);   // Južni Sudan izda Sudan, Gvineja Bissau Gvinejo
   const kljuc = h => h.id + ':' + h.x;
-  const ikona = h => h.id === 'del' ? '🌍' : h.id === 'soseda' ? '🤝' : h.id === 'reka' ? '🏞️' : h.id === 'prva' ? '🔤' : (L[h.id] || OZKI[h.id]).ikona;
+  const ikona = h => h.id === 'del' || h.id === 'celina' ? '🌍' : h.id === 'soseda' ? '🤝' : h.id === 'reka' ? '🏞️' : h.id === 'prva' ? '🔤' : (U.L[h.id] || OZKI[h.id]).ikona;
   /* ali namig h o iskani državi c dovoljuje državo u */
   function ustreza(h, u, c) {
     if (u === c) return true;
-    if (L[h.id]) return morda[h.id].has(u) || ima[h.id].has(u) === h.x;
-    if (h.id === 'del') return P[u].del === h.x || (NAMIGI_DEL_TUDI[u] || '').split(' ').includes(h.x);
-    if (h.id === 'soseda') return sos(u).has(h.x);
+    if (h.id === 'celina') return drz(u).c.includes(h.x);
+    if (U.L[h.id]) return U.morda[h.id].has(u) || U.ima[h.id].has(u) === h.x;
+    if (h.id === 'del') return !!P[u] && P[u].del === h.x || (NAMIGI_DEL_TUDI[u] || '').split(' ').includes(h.x);
+    if (h.id === 'soseda') return sosed(u, h.x);
     if (h.id === 'reka') return REKE[h.x].split(' ').includes(u);
     return h.id === 'prva' && prva(u) === h.x;
   }
   function besedilo(h, c) {
-    if (L[h.id]) return h.x ? L[h.id].namig : L[h.id].ne;
+    if (h.id === 'celina') return `Leži ${vCelini(c)}.`;
+    if (U.L[h.id]) return h.x ? U.L[h.id].namig : U.L[h.id].ne;
     if (h.id === 'del') return `Leži ${vDelu(c)}.`;
     if (h.id === 'soseda') return `Meji na ${tozilnik(drz(h.x).sl)}.`;
     if (h.id === 'reka') return `Tam teče reka ${h.x}.`;
@@ -210,26 +232,28 @@ const NAMIGI = (() => {
   /* zakaj država u ne ustreza namigu */
   function zakaj(h, u, c) {
     const ime = `<b>${drz(u).sl}</b> `;
-    if (L[h.id]) return ime + (h.x ? L[h.id].zakaj : L[h.id].zakajNe) + '.';
-    if (h.id === 'del') return `${ime}leži ${vDelu(u)}.`;
+    if (h.id === 'celina') return `${ime}leži ${vCelini(u)}.`;
+    if (U.L[h.id]) return ime + (h.x ? U.L[h.id].zakaj : U.L[h.id].zakajNe) + '.';
+    if (h.id === 'del') return `${ime}leži ${P[u] ? vDelu(u) : vCelini(u)}.`;
     if (h.id === 'soseda') return u === h.x ? `Iskana država meji na ${tozilnik(drz(u).sl)}, zato to ni ona.` : `${ime}ne meji na ${tozilnik(drz(h.x).sl)}.`;
     if (h.id === 'reka') return `Reka ${h.x} ne teče skozi ${tozilnik(drz(u).sl)}.`;
     if (h.id === 'prva') return `${ime}se ne začne na ${crka(h.x)}.`;
     return `Namig »${besedilo(h, c)}« ne velja za ${tozilnik(drz(u).sl)}.`;
   }
-  const siroki = c => [{ id: 'del', x: P[c].del },
-    ...Object.keys(L).filter(id => !morda[id].has(c) && (ima[id].has(c) || L[id].ne)).map(id => ({ id, x: ima[id].has(c) })),
-    ...[...sos(c)].filter(n => P[n] && P[n].pr >= 1000).map(x => ({ id: 'soseda', x })),
+  const siroki = c => [...(U.id === 'svet' ? [{ id: 'celina', x: celina(c) }] : []), ...(P[c] && c !== 'tr' ? [{ id: 'del', x: P[c].del }] : []),
+    ...Object.keys(U.L).filter(id => !U.morda[id].has(c) && (U.ima[id].has(c) || U.L[id].ne)).map(id => ({ id, x: U.ima[id].has(c) })),
+    ...[...sos(c)].filter(n => (!P[n] || P[n].pr >= 1000) && !izda(n, c)).map(x => ({ id: 'soseda', x })),
     ...reke(c).filter(x => REKE[x].split(' ').length > 2).map(x => ({ id: 'reka', x })), { id: 'prva', x: prva(c) }];
-  const ozki = c => ['fora', 'znan', 'kraj', 'oseba'].filter(id => id !== 'oseba' || NAMIGI_OSEBE.includes(c)).map(id => ({ id, x: null }));
+  const ozki = c => ['fora', 'znan', 'kraj', 'oseba'].filter(id => id === 'fora' ? fora(c) : P[c] && P[c][id] && (id !== 'oseba' || NAMIGI_OSEBE.includes(c))).map(id => ({ id, x: null }));
 
   /* Nov namig. odkriti = namigi na zaslonu, zadnja = država, ki je pravkar ustrezala, poskusi = vse že dotaknjene države, videni = ključi že videnih namigov */
   function naslednji(c, { odkriti = [], zadnja = null, poskusi = [], videni = [] } = {}, nak = Math.random) {
     const izb = a => a[Math.floor(nak() * a.length)], ima1 = odkriti.map(kljuc), nov = h => !ima1.includes(kljuc(h));
-    const mozne = VSE.filter(u => u === c || !poskusi.includes(u) && odkriti.every(h => ustreza(h, u, c))), izloci = h => !zadnja || !ustreza(h, zadnja, c);
+    if (U.id === 'svet' && !odkriti.length) return { id: 'celina', x: celina(c) };   // na svetu se vedno začne s celino
+    const mozne = U.VSE.filter(u => u === c || !poskusi.includes(u) && odkriti.every(h => ustreza(h, u, c))), izloci = h => !zadnja || !ustreza(h, zadnja, c);
     const s = siroki(c).filter(h => nov(h) && izloci(h)).map(h => ({ h, st: mozne.filter(u => ustreza(h, u, c)).length, v: videni.includes(kljuc(h)) }));
-    const raje = a => { const n = a.filter(x => !x.v); return izb(n.length ? n : a).h; };
-    if (!odkriti.length) return raje(s.filter(x => x.st >= 7 && x.st <= 24 && x.h.id !== 'prva'));
+    const raje = a => { if (!a.length) a = s; const n = a.filter(x => !x.v); return izb(n.length ? n : a).h; };
+    if (!odkriti.length) return raje(s.filter(x => x.st >= Math.floor(U.VSE.length * .16) && x.st <= U.VSE.length * .53 && x.h.id !== 'prva'));
     const pol = s.filter(x => x.st > 1 && x.st >= mozne.length * .2 && x.st <= mozne.length * .7), vec = s.filter(x => x.st > 1 && x.st < mozne.length || x.st > 2);
     if (pol.some(x => !x.v)) return raje(pol);
     if (vec.some(x => !x.v)) return raje(vec);
@@ -246,6 +270,12 @@ const NAMIGI = (() => {
 
   /* tri države dneva: prva je za vse enaka (v 37 dneh se ne ponovi), drugi dve sta izpeljani iz računa in datuma, najprej iz še nerešenih */
   const NA_DAN = 3;
+  /* tri naključne države; na svetu vsaka z druge celine (Oceanija ima malo iskanih držav, zato pride redkeje) */
+  function izberi(nak = Math.random) {
+    if (U.id !== 'svet') return mesaj(U.iskane, nak).slice(0, NA_DAN);
+    const c = [...new Set(mesaj(['Evropa', ...CELINE, 'Evropa', ...CELINE, 'Oceanija'], nak))].slice(0, NA_DAN);
+    return c.map(x => { const a = U.iskane.filter(k => celina(k) === x); return a[Math.floor(nak() * a.length)]; });
+  }
   const seme = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.codePointAt(0), 16777619); return () => { h = Math.imul(h ^ h >>> 15, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); h ^= h >>> 16; h = (h + 0x6D2B79F5) | 0; return (h >>> 0) / 4294967296; }; };
   const mesaj = (a, nak) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(nak() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   function skupnaDneva(kljuc) {
@@ -257,6 +287,9 @@ const NAMIGI = (() => {
     return [prva1, ...ost.filter(k => !resene.includes(k)), ...ost.filter(k => resene.includes(k))].slice(0, NA_DAN);
   }
 
-  return { nastavi(d, s) { drz = d; sos = s; }, naslednji, ustreza, besedilo, zakaj, ikona, kljuc, siroki, ozki, zapis, TOC, tocke, zig, seme, NA_DAN, drzaveDneva, skupnaDneva, reke, oseba, znan, delIme, nasteti, sklon, vrh, vAziji };
+  const lega = k => { if (P[k] && k !== 'tr') return delIme(k); const p = SV && Object.values(SV.pokrajine).find(x => ko(x.da).includes(k)); return p ? p.ime : celina(k); };
+  const imaMorje = k => !ko(SV.brezMorja).includes(k);
+  return { nastavi(d, s, v, svet) { drz = d; sos = s; vse = v; SV = svet || null; U = naredi('Evropa'); }, obmocje(id) { U = naredi(id); return U; }, izberi, celina, lega, imaMorje, fora,
+    naslednji, ustreza, besedilo, zakaj, ikona, kljuc, siroki, ozki, zapis, TOC, tocke, zig, seme, NA_DAN, drzaveDneva, skupnaDneva, reke, oseba, znan, delIme, nasteti, sklon, vrh, vAziji };
 })();
 if (typeof module !== 'undefined') module.exports = { NAMIGI_PODATKI, NAMIGI_REKE, NAMIGI_LASTNOSTI, NAMIGI_ISKANE, NAMIGI };

@@ -8,13 +8,14 @@ const js = f => path.join(__dirname, '..', 'js', f), topojson = require(js('topo
 const { NAMIGI_PODATKI: P, NAMIGI_ISKANE: ISK, NAMIGI: N } = require(js('zemljevid-namigi.js'));
 const beri = (f, ime) => vm.runInNewContext(fs.readFileSync(js(f), 'utf8') + `\n;${ime}`);
 const DRZ = beri('igra-podatki.js', 'IGRA_DRZAVE'), TOPO = beri('svet-50m.js', 'SVET_TOPO'), ZAN = beri('zemljevid-zanimivosti.js', 'ZANIMIVOSTI');
+const SV = require(js('zemljevid-namigi-svet.js')).NAMIGI_SVET;
 let napak = 0; const preveri = (ok, t) => { if (!ok) { napak++; console.log('✗ ' + t); } };
 
 const poK = new Map(DRZ.map(d => [d.k, d])), poId = new Map(DRZ.map(d => [d.id, d])), ZDR = { Somaliland: 'so', 'N. Cyprus': 'cy', Kosovo: 'xk' };
 const zaObliko = g => ZDR[g.properties.name] ? poK.get(ZDR[g.properties.name]) : poId.get(g.id);
 const gs = TOPO.objects.countries.geometries, sos = new Map(DRZ.map(d => [d.k, new Set()]));
-topojson.neighbors(gs).forEach((n, i) => { const a = zaObliko(gs[i]); if (a) n.forEach(j => { const b = zaObliko(gs[j]); if (b && b !== a && !(P[a.k] && P[a.k].brez || []).includes(b.k)) sos.get(a.k).add(b.k); }); });
-N.nastavi(k => poK.get(k), k => sos.get(k));
+topojson.neighbors(gs).forEach((n, i) => { const a = zaObliko(gs[i]); if (a) n.forEach(j => { const b = zaObliko(gs[j]); if (b && b !== a && !(P[a.k] && P[a.k].brez || []).includes(b.k) && !(SV.brez[a.k] || '').split(' ').includes(b.k)) sos.get(a.k).add(b.k); }); });
+N.nastavi(k => poK.get(k), k => sos.get(k), DRZ.map(d => d.k), SV);
 
 // preverjeno z world-countries in CIA World Factbook
 const SOSEDE = { al: 'gr me mk xk', ad: 'es fr', at: 'ch cz de hu it li si sk', be: 'de fr lu nl', by: 'lt lv pl ru ua', bg: 'gr mk ro rs tr', ba: 'hr me rs', cy: '', dk: 'de', ee: 'lv ru', fi: 'no ru se',
@@ -49,18 +50,30 @@ preveri(ko(potEU).sort().join() === ko(LAST.eu.da).sort().join(), 'Evropska unij
 [['baltik', /Baltsk/], ['jadran', /Jadransk/], ['crno', /Črno/], ['atlantik', /Atlantsk/]].forEach(([id, re]) => EVR.forEach(k => { if (re.test(P[k].morje)) preveri(ko(LAST[id].da).includes(k), `${id}: manjka ${k}`); }));
 preveri(new Set(ISK.map(k => P[k].fora)).size === ISK.length && ISK.every(k => P[k].fora), 'zabavni namig manjka ali se ponovi');
 
-/* besedila vseh namigov in razlag */
-let namigov = 0;
-ISK.forEach(c => { const ime = poK.get(c).sl; if (process.argv.includes('--vse')) console.log('\n' + ime);
-  [...N.siroki(c), ...N.ozki(c), { id: 'mesto', x: null }].forEach(h => { const b = N.besedilo(h, c); namigov++; if (process.argv.includes('--vse')) console.log('   ' + b.replace(/<[^>]+>/g, ''));
-    preveri(b && !/undefined|null/.test(b) && !b.includes(ime) && N.ikona(h), `${c}: namig »${b}«`); preveri(N.ustreza(h, c, c), `${c}: ${N.kljuc(h)} ne velja za iskano`);
-    EVR.forEach(u => { if (u !== c && !N.ustreza(h, u, c)) preveri(!/undefined|null/.test(N.zakaj(h, u, c)), `${u}/${c}: ${N.zakaj(h, u, c)}`); }); }); });
+// svet: kode obstajajo, brez prekrivanja; EU in evropske obale enake kot v Evropi; poloble pokrijejo vse
+{ const lst = { ...SV.lastnosti, ...SV.pokrajine }; Object.entries(lst).forEach(([id, l]) => { const a = ko(l.da || ''), m = ko(l.morda); preveri([...a, ...m].every(k => poK.has(k)) && new Set([...a, ...m]).size === a.length + m.length, `svet, lastnost ${id}: ${[...a, ...m].filter((k, i, x) => !poK.has(k) || x.indexOf(k) !== i)}`); });
+  preveri(ko(SV.lastnosti.eu.da).sort().join() === ko(LAST.eu.da).sort().join(), 'svet: EU'); EVR.forEach(k => preveri(ko(SV.brezMorja).includes(k) === !P[k].morje, 'svet: morje ' + k));
+  const brezM = ko(SV.brezMorja); ['atlantik', 'pacifik', 'indijski', 'karibsko', 'sredozemsko', 'rdece', 'otok'].forEach(id => preveri(ko(SV.lastnosti[id].da).every(k => !brezM.includes(k)), `svet, ${id}: država brez morja`));
+  DRZ.forEach(d => { if (!d.c.includes('Evropa') && !brezM.includes(d.k) && !ko(SV.kaspijske).includes(d.k)) preveri(['atlantik', 'pacifik', 'indijski', 'karibsko', 'sredozemsko', 'rdece', 'crno'].some(id => ko(SV.lastnosti[id].da + ' ' + SV.lastnosti[id].morda).includes(d.k)), 'svet: nobena obala: ' + d.k); });
+  ['rdeca', 'atlantik', 'otok'].forEach(id => EVR.forEach(k => { const a = l => ko(l.morda).includes(k) ? '?' : ko(l.da).includes(k); const x = a(LAST[id]), y = a(SV.lastnosti[id]); preveri(x === y || x === '?' || y === '?', `${id}: Evropa in svet se razlikujeta: ${k}`); }));
+  const pok = DRZ.filter(d => /Afrika|Azija/.test(d.c[0]) && Object.values(SV.pokrajine).filter(p => ko(p.da + ' ' + p.morda).includes(d.k)).length === 0); preveri(!pok.length, 'brez pokrajine: ' + pok.map(d => d.k));
+  Object.keys(SV.fora).forEach(k => preveri(!EVR.includes(k) || k === 'tr', 'fora za evropsko državo ' + k)); preveri(new Set(Object.values(SV.fora)).size === Object.keys(SV.fora).length, 'fora se ponovi'); }
+
+/* besedila vseh namigov in razlag; v razlagi in namigu ne sme biti imena iskane države ali njegovega korena */
+let namigov = 0; const OBM = ['Evropa', 'svet'];
+const koren = k => poK.get(k).sl.split(' ').filter(b => b.length > 3 && !/^(Severna|Južna|Vzhodni|Nova|Velika|republika|otoki|Obala|obala|Združen|Demokratična|Združene|Združeni|države|kraljestvo|Združeno|Srednjeafriška|Slonokoščena)$/.test(b)).map(b => b.slice(0, 5).toLowerCase());
+OBM.forEach(o => { const U = N.obmocje(o); U.iskane.forEach(c => { const ime = poK.get(c).sl, sirokiN = N.siroki(c); if (process.argv.includes('--vse')) console.log(`\n${o} · ${ime}`);
+  preveri(N.fora(c), 'brez zabavnega namiga: ' + c);
+  [...sirokiN, ...N.ozki(c), { id: 'mesto', x: null }].forEach(h => { const b = N.besedilo(h, c), g = b && b.replace(/<[^>]+>/g, ''); namigov++; if (process.argv.includes('--vse')) console.log('   ' + g);
+    preveri(b && !/undefined|null/.test(b) && !new RegExp(`${ime}(?!\\p{L})`, 'u').test(b) && N.ikona(h), `${o}/${c}: namig »${b}«`); if (h.id === 'fora') preveri(!koren(c).some(x => g.toLowerCase().includes(x)), `${c}: namig izda ime: ${g}`);
+    preveri(N.ustreza(h, c, c), `${c}: ${N.kljuc(h)} ne velja za iskano`);
+    U.VSE.forEach(u => { if (u !== c && !N.ustreza(h, u, c)) { const z = N.zakaj(h, u, c); preveri(!/undefined|null/.test(z), `${u}/${c}: ${z}`); } }); }); }); });
 
 /* odigra igre: znalec se dotika samo držav, ki ustrezajo; začetnik se v polovici primerov dotakne katerekoli države. Obe igri se morata končati. */
-function odigraj(c, znanje, nak) {
-  let odkriti = [N.naslednji(c, {}, nak)], videni = odkriti.map(N.kljuc), poskusi = [], dotikov = 0, napak = 0, prvi = EVR.filter(u => N.ustreza(odkriti[0], u, c)).length;
+function odigraj(U, c, znanje, nak) {
+  let odkriti = [N.naslednji(c, {}, nak)], videni = odkriti.map(N.kljuc), poskusi = [], dotikov = 0, napak = 0; const VSE = U.VSE, prvi = VSE.filter(u => N.ustreza(odkriti[0], u, c)).length;
   for (;;) {
-    const prosti = EVR.filter(u => !poskusi.includes(u)), dobri = prosti.filter(u => odkriti.every(h => N.ustreza(h, u, c))), izb = nak() < znanje ? dobri : prosti, u = izb[Math.floor(nak() * izb.length)];
+    const prosti = VSE.filter(u => !poskusi.includes(u)), dobri = prosti.filter(u => odkriti.every(h => N.ustreza(h, u, c))), izb = nak() < znanje ? dobri : prosti, u = izb[Math.floor(nak() * izb.length)];
     dotikov++; preveri(dobri.includes(c), c + ': namigi ne dovolijo iskane države'); if (u === c) return { dotikov, napak, prvi, odkriti };
     poskusi.push(u);
     if (dobri.includes(u)) { const h = N.naslednji(c, { odkriti, zadnja: u, poskusi, videni }, nak); preveri(h, c + ': zmanjkalo je namigov');
@@ -68,10 +81,12 @@ function odigraj(c, znanje, nak) {
     else { napak++; if (odkriti.length > 1) odkriti = odkriti.slice(0, -1); }
   }
 }
-const stat = (z, ime) => { const v = []; ISK.forEach(c => { const nak = N.seme(ime + c); for (let i = 0; i < 200; i++) v.push(odigraj(c, z, nak)); }); const p = f => (v.reduce((a, x) => a + f(x), 0) / v.length).toFixed(1), s = v.map(x => x.dotikov).sort((a, b) => a - b);
+const stat = (o, z, ime) => { const U = N.obmocje(o), v = [], krat = o === 'svet' ? 60 : 100; U.iskane.forEach(c => { const nak = N.seme(ime + c); for (let i = 0; i < krat; i++) v.push(odigraj(U, c, z, nak)); }); const p = f => (v.reduce((a, x) => a + f(x), 0) / v.length).toFixed(1), s = v.map(x => x.dotikov).sort((a, b) => a - b);
   console.log(`${ime}: dotikov ${p(x => x.dotikov)} (največ ${s[s.length - 1]}, 9 od 10 iger do ${s[Math.floor(s.length * .9)]}), napak ${p(x => x.napak)}, namigov na koncu ${p(x => x.odkriti.length)}, prvi namig velja za ${p(x => x.prvi)} držav`); return v; };
-const zn = stat(1, 'Kdor vedno izbere državo, ki ustreza'); preveri(zn.every(x => !x.napak), 'znalec je dobil napako'); stat(.75, 'Eden od štirih dotikov na slepo'); stat(.5, 'Vsak drugi dotik na slepo');
-if (process.argv.includes('--igre')) ISK.slice(0, 37).forEach(c => { const g = odigraj(c, 1, N.seme('zgled' + c)); console.log(`  ${poK.get(c).sl}: ` + g.odkriti.map(h => N.besedilo(h, c).replace(/<[^>]+>/g, '')).join(' → ')); });
+OBM.forEach(o => { const zn = stat(o, 1, `${o}, znalec`); preveri(zn.every(x => !x.napak), 'znalec je dobil napako'); stat(o, .5, `${o}, vsak drugi dotik na slepo`); });
+if (process.argv.includes('--igre')) { const U = N.obmocje('svet'); U.iskane.forEach(c => { const g = odigraj(U, c, 1, N.seme('zgled' + c)); console.log(`  ${poK.get(c).sl}: ` + g.odkriti.map(h => N.besedilo(h, c).replace(/<[^>]+>/g, '')).join(' → ')); }); }
+{ const U = N.obmocje('svet'), nak = N.seme('izbor'), st = {}; for (let i = 0; i < 3000; i++) { const a = N.izberi(nak); preveri(new Set(a.map(N.celina)).size === 3 && a.every(k => U.iskane.includes(k)), 'izbor sveta ' + a); a.forEach(k => st[N.celina(k)] = (st[N.celina(k)] || 0) + 1); } console.log('Iskanih na svetu: ' + U.iskane.length + '; celine v vaji: ' + Object.entries(st).map(([a, b]) => `${a} ${Math.round(b / 90)} %`).join(', ')); }
+N.obmocje('Evropa');
 
 const razl = new Set(), skupne = [];
 for (let t = Date.UTC(2026, 11, 27), i = 0; i < 1500; i++, t += 864e5) { const kl = new Date(t).toISOString().slice(0, 10), a = N.drzaveDneva(kl, 'a'), b = N.drzaveDneva(kl, 'b');

@@ -69,9 +69,12 @@ RPC `sola_zemljevid_shrani`, ki zavrne čas pod 0,4 s na državo in napačno št
 - **Obris** (oblika države; po 1. napaki začetnica, po 2. ime) in **Poimenuj** (država je označena, otrok izbere med štirimi imeni iste okolice).
 - **Posebne poti**: Sosede Slovenije, Evropska unija, Nekdanja Jugoslavija, Ob Sredozemlju, Velikani, Palčki, Ob ekvatorju (seznami v `POTI`). Brez tekmovanja.
 - **Smerokaz**: po napaki pove smer neba in razdaljo med središčema držav (ali da državi mejita).
-- **Skrivnostna država** (Nino, 27. 12. 2026; zamenjala je »toplo–hladno«, kjer so otroci gledali samo merilnik in ne držav). Zaenkrat samo Evropa.
+- **Skrivnostna država** (Nino, 27. 12. 2026; zamenjala je »toplo–hladno«, kjer so otroci gledali samo merilnik in ne držav). Današnja igra je Evropa, **Cel svet** je posebna igra.
   - **Potek**: dnevna igra = 3 države. Prva je za vse enaka, drugi dve sta izpeljani iz računa in datuma, najprej iz držav brez žiga. Šteje enkrat na dan, začeto lahko otrok nadaljuje.
     **Vaja** je naključna in ne šteje (brez žigov in lestvice).
+  - **Cel svet** (Ninova želja, 27. 12. 2026): 3 naključne države s treh različnih celin, iskanih je 163. Prvi namig vedno pove celino; ko otrok zadene prvo državo na njej, se zemljevid približa.
+    Namigi in viri so v `js/zemljevid-namigi-svet.js` (pokrajine, ekvator, oceani, jeziki, Sahara, Andi, zastava, sosede, zabavna dejstva). Ne šteje za žige in lestvico: strežnik sprejme samo 37 evropskih držav,
+    za kaj več je potreben nov SQL.
   - **Pravilo** (Ninova zamisel, 27. 12. 2026; prejšnja različica s plačljivimi namigi, karticami in prečrtavanjem je bila dolgočasna): otrok se dotakne države, ki ustreza vsem namigom.
     Ustreza, a ni prava: **nov namig zastonj**. Ne ustreza: igra pove zakaj in **zadnji namig vzame** (prvi vedno ostane). Prava: država je najdena, pokaže se cela kartica.
   - **Namigi se izbirajo sproti** (`NAMIGI.naslednji`): nov namig nikoli ne velja za pravkar dotaknjeno državo in pusti približno polovico možnih. Najprej široki (`NAMIGI_LASTNOSTI`: lega glede na
