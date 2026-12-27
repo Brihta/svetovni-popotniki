@@ -59,7 +59,9 @@
   body:has(#projektor.on) .vrh { display: none; }
   .pil { padding: 7px 13px; font-weight: 900; display: flex; align-items: center; gap: 7px; height: 46px; }
   .pil svg { width: 20px; height: 20px; flex: none; }
-  .domov { color: var(--ink); text-decoration: none; }
+  /* cel gumb je povezava (prej samo besedilo); ::after drži klik tudi na robu, ko se gumb ob pritisku premakne */
+  .domov { color: var(--ink); text-decoration: none; position: relative; }
+  .domov::after { content: ''; position: absolute; inset: -7px; }
   .stanje { display: none; gap: 8px; margin-left: auto; }
   .stanje.on { display: flex; }
   .stanje .pil { font-variant-numeric: tabular-nums; font-size: 1.15rem; }
@@ -393,7 +395,7 @@
 </svg>
 
 <div class="vrh">
-  <div class="pil trd domov-wrap"><a class="domov" href="https://brihta.github.io/sola/">← Brihta</a></div>
+  <a class="pil trd domov domov-wrap" href="https://brihta.github.io/sola/" draggable="false">← Brihta</a>
   <button class="pil trd" id="nazaj-meni" style="display:none">Potni list</button>
   <div class="pil trd" id="t-st-pil" title="Najdene države" style="display:none">🏁 <span id="t-st">0 / 0</span></div>
   <div class="stanje" id="tek-stanje">
