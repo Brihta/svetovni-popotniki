@@ -1624,7 +1624,7 @@ const zazeni = () => nalozi().then(() => {
 }).catch(err => { $('nalaga').textContent = 'Zemljevida ni bilo mogoče naložiti.'; console.error(err); });
 if (NOVO_ZA_VSE || (ucenec && NOVO_VIDI.includes(String(ucenec.username).toLowerCase()))) {
   const nalozeno = src => new Promise(r => { const s = document.createElement('script'); s.src = src; s.onload = s.onerror = r; document.head.append(s); });
-  nalozeno('js/zemljevid-zanimivosti.js?v=1').then(() => nalozeno('js/zemljevid-novo.js?v=1')).then(zazeni);
+  nalozeno('js/zemljevid-zanimivosti.js?v=1').then(() => nalozeno('js/zemljevid-novo.js?v=2')).then(zazeni);
 } else zazeni();
 </script>
 </body>

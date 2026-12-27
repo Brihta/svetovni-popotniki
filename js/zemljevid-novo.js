@@ -31,7 +31,7 @@ const POTI = [
   { id: 'sosede', barva: '#1f9a55', ime: 'Sosede Slovenije', kratko: 'Sosede<br>Slovenije', toz: 'Slovenijo in vse sosede', ext: [[5, 35.5], [24, 50]], k: 'si it at hu hr' },
   { id: 'eu', barva: '#2f4fc6', ime: 'Evropska unija', kratko: 'Evropska<br>unija', toz: 'vso Evropsko unijo', ext: [[-11, 34], [35, 70]], k: 'at be bg hr cy cz dk ee fi fr de gr hu ie it lv lt lu mt nl pl pt ro sk si es se' },
   { id: 'jug', barva: '#7a3fc4', ime: 'Nekdanja Jugoslavija', kratko: 'Nekdanja<br>Jugoslavija', toz: 'vso nekdanjo Jugoslavijo', ext: [[12.5, 40.3], [24, 47.2]], k: 'si hr ba rs me mk xk' },
-  { id: 'sred', barva: '#0b8fa8', ime: 'Ob Sredozemlju', kratko: 'Ob<br>Sredozemlju', toz: 'vse države ob Sredozemskem morju', ext: [[-13, 22], [43, 50]], k: 'es fr mc it si hr ba me al gr tr cy sy lb il ps eg ly tn dz ma mt' },
+  { id: 'sred', barva: '#0b8fa8', ime: 'Ob Sredozemlju', kratko: 'Ob Sredo-<br>zemlju', toz: 'vse države ob Sredozemskem morju', ext: [[-13, 22], [43, 50]], k: 'es fr mc it si hr ba me al gr tr cy sy lb il ps eg ly tn dz ma mt' },
   { id: 'velikani', barva: '#d6452b', ime: 'Velikani sveta', kratko: 'Velikani<br>sveta', toz: 'vseh deset velikanov', ext: [[-170, -56], [180, 78]], k: 'ru ca cn us br au in ar kz dz' },
   { id: 'palcki', barva: '#c98a00', ime: 'Palčki sveta', kratko: 'Palčki<br>sveta', toz: 'vseh deset palčkov', ext: [[-170, -56], [180, 78]], k: 'va mc nr tv sm li mh kn mv mt' },
   { id: 'ekvator', barva: '#b0357e', ime: 'Ob ekvatorju', kratko: 'Ob<br>ekvatorju', toz: 'vse države na ekvatorju', ext: [[-95, -36], [142, 36]], k: 'ec co br st ga cg cd ug ke so id' },
