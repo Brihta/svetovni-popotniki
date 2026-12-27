@@ -72,18 +72,16 @@ RPC `sola_zemljevid_shrani`, ki zavrne čas pod 0,4 s na državo in napačno št
 - **Skrivnostna država** (Nino, 27. 12. 2026; zamenjala je »toplo–hladno«, kjer so otroci gledali samo merilnik in ne držav). Zaenkrat samo Evropa.
   - **Potek**: dnevna igra = 3 države. Prva je za vse enaka, drugi dve sta izpeljani iz računa in datuma, najprej iz držav brez žiga. Šteje enkrat na dan, začeto lahko otrok nadaljuje.
     **Vaja** je naključna in ne šteje (brez žigov in lestvice).
-  - **Namigi so naključni** (`NAMIGI.zaporedje`; Nino, 27. 12. 2026: število prebivalcev mu ne pove ničesar): 1. del Evrope in morje, 2. soseda ali reka (Islandija, Irska, Združeno
-    kraljestvo: otok), 3. večje mesto, znamenitost, najvišji vrh ali znana oseba, 4. zadnja črka, 5. in 6. karkoli od preostalega (tudi jezik), 7. prva črka, 8. glavno mesto.
-    V dnevni igri so namigi za isto državo pri vseh enaki, v vaji vsakič drugi. Po drugem namigu ustrezata povprečno še dve državi, po tretjem ena. Prebivalci so samo še na celi kartici na koncu.
-  - **Prečrtavanje** je jedro igre: gumb »Prečrtuj« (dotik prečrta ali vrne) ali gumb na kartici. Igra ne prečrta ničesar sama; če je prečrtana iskana država, ob novem namigu samo
-    opozori, naj otrok preveri prečrtane. Ogled kartice je zastonj; glavno mesto se na njej pokaže šele z 8. namigom.
-  - **Ugib** »To je ta!«: napačen pove, kateri odkriti namigi se ujemajo. **Kompas** (smer in merilnik ledeno do vroče) je na voljo enkrat na državo po prvem napačnem ugibu.
-    Po najdeni državi sledi vprašanje za spomin, nato cela kartica.
-  - **Točke na državo** (`NAMIGI.TOC`): 90, od tretjega namiga −10, napačen ugib −15, kompas −10, najdena nikoli pod 10, spomin +10, predana 0. Žig: zlat od 70, srebrn od 40, sicer bronast.
-    Čas se meri potiho in samo loči izenačene. Ob spremembi točk ali seznama iskanih držav popravi tudi SQL.
+  - **Pravilo** (Ninova zamisel, 27. 12. 2026; prejšnja različica s plačljivimi namigi, karticami in prečrtavanjem je bila dolgočasna): otrok se dotakne države, ki ustreza vsem namigom.
+    Ustreza, a ni prava: **nov namig zastonj**. Ne ustreza: igra pove zakaj in **zadnji namig vzame** (prvi vedno ostane). Prava: država je najdena, pokaže se cela kartica.
+  - **Namigi se izbirajo sproti** (`NAMIGI.naslednji`): nov namig nikoli ne velja za pravkar dotaknjeno državo in pusti približno polovico možnih. Najprej široki (`NAMIGI_LASTNOSTI`: lega glede na
+    Slovenijo, morja, EU, evro, zastava, kralji, slovanski jeziki …, del Evrope, sosede, reke, prva črka), nato ozki (`fora`, znamenitost, mesto, oseba), nazadnje glavno mesto.
+    `morda` pri lastnosti in `NAMIGI_DEL_TUDI` pomenita, da viri niso enotni: tam dotik ne velja za napako.
+  - **Točke na državo**: 100, vsaka napaka −15, najdena nikoli pod 20, predana 0. Žig: zlat od 70, srebrn od 40, sicer bronast. SQL je ostal isti: igra vedno pošlje `n = 2` in `spomin = najdena`
+    (`NAMIGI.zapis`). Čas se meri potiho in samo loči izenačene. Ob spremembi točk ali seznama iskanih držav popravi tudi SQL.
   - **Shramba**: `S.sd = { dni, zigi, zdaj }`. Stari vnosi `S.skr` ostanejo shranjeni, igra jih ne rabi več.
   - **Podatki, viri in dogovori pri spornih podatkih** so v glavi `js/zemljevid-namigi.js`. Iskanih je 37 držav (brez zelo majhnih, Slovenije, Cipra in Turčije), kartice ima vseh 47.
-    Po vsaki spremembi podatkov poženi `node orodja/preveri_namige.js`: za vsako državo sestavi 300 naključnih zaporedij, izpiše, koliko držav povprečno še ustreza po vsakem namigu, in preveri, da na koncu vedno ostane ena (z `--vse` tudi besedila).
+    Po vsaki spremembi podatkov poženi `node orodja/preveri_namige.js`: preveri podatke in odigra več tisoč iger z različnim znanjem (z `--vse` izpiše vse namige, z `--igre` zglede iger).
   - **Lestvica tedna** (seštevek dnevnih iger od ponedeljka, samo uporabniška imena): `supabase_zemljevid_skrivnostna.sql` v repozitoriju `sola` (zagnano 27. 12. 2026).
     Točke izračuna strežnik sam. Brez povezave rezultat ostane na napravi in se pošlje pozneje (velja za danes ali včeraj).
 - **Zanimivosti** za vseh 197 držav (Raziskuj, cilj, konec skrivnostne države) in **Moji žigi** (vsako območje v vsakem načinu, skupaj 70).
