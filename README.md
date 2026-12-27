@@ -83,8 +83,8 @@ RPC `sola_zemljevid_shrani`, ki zavrne čas pod 0,4 s na državo in napačno št
   - **Shramba**: `S.sd = { dni, zigi, zdaj }`. Stari vnosi `S.skr` ostanejo shranjeni, igra jih ne rabi več.
   - **Podatki, viri in dogovori pri spornih podatkih** so v glavi `js/zemljevid-namigi.js`. Iskanih je 37 držav (brez zelo majhnih, Slovenije, Cipra in Turčije), kartice ima vseh 47.
     Po vsaki spremembi podatkov poženi `node orodja/preveri_namige.js`: za vsako državo izpiše, koliko držav še ustreza po vsakem namigu, in preveri, da na koncu ostane ena (z `--vse` tudi besedila).
-  - **Lestvica tedna** (seštevek dnevnih iger od ponedeljka, samo uporabniška imena): `supabase_zemljevid_skrivnostna.sql` v repozitoriju `sola` (**ŠE NI ZAGNANO**).
-    Točke izračuna strežnik sam. Do zagona igra deluje, rezultat ostane na napravi in se pošlje, ko so funkcije v Supabase (za danes ali včeraj). V igri ni treba spremeniti ničesar.
+  - **Lestvica tedna** (seštevek dnevnih iger od ponedeljka, samo uporabniška imena): `supabase_zemljevid_skrivnostna.sql` v repozitoriju `sola` (zagnano 27. 12. 2026).
+    Točke izračuna strežnik sam. Brez povezave rezultat ostane na napravi in se pošlje pozneje (velja za danes ali včeraj).
 - **Zanimivosti** za vseh 197 držav (Raziskuj, cilj, konec skrivnostne države) in **Moji žigi** (vsako območje v vsakem načinu, skupaj 70).
 - **Napredek za vsak račun posebej** (prej skupen za napravo) in v Supabase: `supabase_zemljevid_napredek.sql` v repozitoriju `sola` (ZAGNANO 27. 12. 2026).
 - Zemljevid se prilagodi, ko otrok zavrti tablico.
