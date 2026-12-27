@@ -1,6 +1,6 @@
 /* Preveri podatke igre Skrivnostna država (js/zemljevid-namigi.js): node orodja/preveri_namige.js  (z --vse izpiše tudi besedila namigov)
    1. vsaka država Evrope v igri ima vse podatke; 2. sosede z zemljevida so enake preverjenemu seznamu;
-   3. za vsako iskano državo izpiše, koliko od 47 držav še ustreza po vsakem namigu; na koncu mora ostati ena sama;
+   3. za vsako iskano državo sestavi 300 naključnih zaporedij namigov in izpiše, koliko od 47 držav povprečno še ustreza; na koncu mora vedno ostati ena sama;
    4. države dneva: tri različne, prva za vse enaka, najprej nerešene; 5. povratne informacije za vse pare; 6. vprašanja za spomin imajo eno pravo možnost;
    7. točke in žigi; 8. kompas za znane primere. */
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -30,30 +30,35 @@ EVR.forEach(k => {
   preveri(p.rod && p.pr > 0 && typeof p.morje === 'string' && p.jez && p.jez.length && p.jez.every(Boolean) && p.vrh && p.vrh[0] && p.vrh[1] > 0 && p.vrh[1] < 6000 && ['S', 'SR', 'Z', 'V', 'J', 'JV'].includes(p.del) && p.znan, k + ': manjka podatek');
   preveri(poK.get(k).p && ZAN[k] && fs.existsSync(path.join(__dirname, '..', 'assets', 'zastave', k + '.svg')), k + ': manjka glavno mesto, zanimivost ali zastava');
   preveri([...sos.get(k)].sort().join(' ') === SOSEDE[k], `${k}: sosede z zemljevida (${[...sos.get(k)].sort().join(' ')}) niso ${SOSEDE[k]}`);
-  N.VRSTE.forEach(v => preveri(!/undefined|NaN|null/.test(v.namig(k)), `${k}: namig ${v.id}: ${v.namig(k)}`));
 });
 preveri(new Set(ISK).size === ISK.length && ISK.every(k => EVR.includes(k)), 'seznam iskanih držav');
 
 preveri(new Set(EVR.map(N.znan)).size === EVR.length, 'znamenitost se ponovi');
-// besedilo namiga ne sme vsebovati imena iskane države; 3. namig (soseda) ga sme samo, če ime vsebuje ime sosede
-const NV = N.VRSTE.length, poNamigih = Array(NV).fill(0);
-console.log('Koliko držav še ustreza po namigu 1–' + NV + ' (' + N.VRSTE.map(v => v.ime.toLowerCase()).join(', ') + ')');
+const REKE = require(js('zemljevid-namigi.js')).NAMIGI_REKE;
+Object.entries(REKE).forEach(([r, d]) => preveri(d.split(' ').every(k => P[k]), 'reka ' + r));
+['kraj', 'oseba'].forEach(x => { const a = EVR.filter(k => P[k][x]).map(k => P[k][x]); preveri(new Set(a).size === a.length, x + ' se ponovi'); });
+ISK.forEach(k => { preveri(P[k].kraj && /^rodila? /.test(P[k].oseba), k + ': manjka mesto ali oseba'); if (!N.reke(k).length) console.log('  brez reke: ' + poK.get(k).sl); });
+EVR.forEach(k => preveri(P[k].kraj !== poK.get(k).p, k + ': mesto je glavno mesto'));
+
+/* namigi so naključni, zato za vsako državo sestavi 300 zaporedij: besedilo ne sme izdati imena, na koncu mora ostati ena sama država,
+   vsaka povratna informacija se mora skladati z namigom. Izpiše povprečno število držav, ki še ustrezajo po vsakem namigu. */
+let parov = 0; const vrsteVse = {}, povp = Array(N.MESTO).fill(0);
+console.log('Koliko držav še ustreza po namigu 1–' + N.MESTO + ' (povprečje 300 naključnih zaporedij)');
 ISK.slice().sort((a, b) => poK.get(a).sl.localeCompare(poK.get(b).sl, 'sl')).forEach(k => {
-  let ost = EVR, kdaj = 0; const n = [], ime = poK.get(k).sl;
-  N.VRSTE.forEach((v, i) => { ost = ost.filter(x => v.ustreza(x, k)); n.push(ost.length); if (ost.length === 1 && !kdaj) kdaj = i + 1;
-    preveri(v.ustreza(k, k), `${k}: namig ${v.id} ne velja za iskano državo`); preveri(!v.namig(k).includes(ime), `${k}: namig ${v.id} izda ime`); });
-  preveri(ost.length === 1 && ost[0] === k, `${k}: namigi ne določijo ene države (${ost})`);
-  poNamigih[kdaj - 1]++;
-  console.log(`  ${ime.padEnd(22)} ${n.map(x => String(x).padStart(2)).join(' → ')}   ${N.VRSTE[2].namig(k)}`);
-  if (process.argv.includes('--vse')) console.log('      ' + N.VRSTE.map(v => v.namig(k).replace(/<[^>]+>/g, '')).join('\n      '));
+  const nak = N.seme('preizkus' + k), vsota = Array(N.MESTO).fill(0), videni = new Map(), ime = poK.get(k).sl; let zadnje;
+  for (let i = 0; i < 300; i++) {
+    const z = zadnje = N.zaporedje(k, nak); let ost = EVR;
+    preveri(z.length === N.MESTO && new Set(z.map(h => h.id)).size === N.MESTO && z[0].id === 'lega' && ['soseda', 'reka'].includes(z[1].id) && z[3].id === 'zadnja' && z[6].id === 'prva' && z[7].id === 'mesto', `${k}: zaporedje ${z.map(h => h.id)}`);
+    z.forEach((h, j) => { ost = ost.filter(x => N.ustreza(h, x, k)); vsota[j] += ost.length; videni.set(h.id + '|' + h.x, h); });
+    preveri(ost.length === 1 && ost[0] === k, `${k}: namigi ne določijo ene države (${ost})`);
+  }
+  videni.forEach(h => { const b = N.besedilo(h, k); vrsteVse[h.id] = (vrsteVse[h.id] || 0) + 1; preveri(!/undefined|NaN|null/.test(b) && !b.includes(ime), `${k}: namig »${b}«`); preveri(N.ustreza(h, k, k), `${k}: namig ${h.id} ne velja za iskano državo`);
+    EVR.filter(u => u !== k).forEach(u => { parov++; const r = N.primerjaj(h, u, k); r.forEach(x => preveri(typeof x.ok === 'boolean' && !/undefined|NaN|null/.test(x.t), `${u}/${k}: ${x.t}`)); preveri(r.every(x => x.ok) === N.ustreza(h, u, k), `${u}/${k}: ${h.id} se ne sklada z namigom`); }); });
+  console.log(`  ${ime.padEnd(22)} ${vsota.map((x, j) => { povp[j] += x / 300 / ISK.length; return (x / 300).toFixed(1).padStart(4); }).join(' → ')}`);
+  if (process.argv.includes('--vse')) console.log('      ' + [...videni.values()].map(h => N.besedilo(h, k).replace(/<[^>]+>/g, '')).join('\n      '));
+  preveri(JSON.stringify(N.zaporedje(k, N.seme('2026-12-27/' + k))) === JSON.stringify(N.zaporedje(k, N.seme('2026-12-27/' + k))), k + ': dnevni namigi niso stalni');
 });
-
-// razpon v namigu in število na kartici se morata ujemati
-EVR.forEach(k => { const m = N.prebKartica(k).match(/približno (\d+)\u2011krat/), h = N.VRSTE[1].namig(k), r = h.match(/(\d+)\u2011 do (\d+)/), v = h.match(/več kot (\d+)/), d = h.match(/največ (\d+)/); if (m) preveri(d ? +m[1] <= +d[1] : r ? +m[1] >= +r[1] && +m[1] <= +r[2] : v && +m[1] > +v[1], `${k}: kartica ${m[0]}, namig ${h}`); });
-
-let parov = 0;
-ISK.forEach(c => EVR.filter(u => u !== c).forEach(u => N.VRSTE.forEach((v, i) => { parov++; const r = N.primerjaj(i, u, c); r.forEach(x => preveri(typeof x.ok === 'boolean' && !/undefined|NaN|null/.test(x.t), `${u}/${c}: ${x.t}`));
-  preveri(r.every(x => x.ok) === v.ustreza(u, c), `${u}/${c}: ${v.id} se ne sklada z namigom`); })));
+console.log('  povprečje vseh         ' + povp.map(x => x.toFixed(1).padStart(4)).join(' → '));
 
 let vpr = 0;
 ISK.forEach(c => [false, true].forEach(m => N.vprasanja(c, m).forEach(q => { vpr++; preveri(q.prave.length > 0 && !q.krive.some(x => q.prave.includes(x)) && new Set(q.krive).size > 1 && !/undefined|null/.test(q.t + q.krive + q.prave), `${c}: vprašanje ${q.id}`); preveri(m || q.id !== 'mesto', c + ': mesto prezgodaj'); })));
@@ -76,6 +81,5 @@ const top = (u, c) => N.TOPLOTA[N.toplota(km(u, c), sos.get(u).has(c))].ime;
 const deli = {}; ISK.forEach(c => EVR.forEach(u => { if (u !== c) deli[top(u, c)] = (deli[top(u, c)] || 0) + 1; }));
 
 console.log(`\nDržav s karticami: ${EVR.length}, iskanih: ${ISK.length}, primerjav: ${parov}, vprašanj za spomin: ${vpr}`);
-console.log('Ena sama država ostane po namigu 1–' + NV + ' (število držav): ' + poNamigih.join(', '));
 console.log('Kompas, vsi pari: ' + Object.entries(deli).map(([a, b]) => `${a} ${Math.round(b / (ISK.length * 46) * 100)} %`).join(', '));
 console.log(napak ? `\nNAPAK: ${napak}` : '\nVse je v redu.'); process.exit(napak ? 1 : 0);

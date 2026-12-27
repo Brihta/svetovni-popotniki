@@ -120,7 +120,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
   .pr-racun { margin: 5px 0 0; color: var(--muted); font-size: .84rem; font-weight: 800; text-align: left; }
   .pr-pod, .pr-prim { list-style: none; margin: 6px 0 0; padding: 0; text-align: left; font-size: .92rem; line-height: 1.22; } .pr-pod li, .pr-prim li { padding: 2.5px 0; } .pr-pod span { font-weight: 700; } .pr-pod b { font-weight: 900; }
   .pr-prim li > i { font-style: normal; flex: none; text-align: center; color: #fff; border-radius: 5px; width: 20px; height: 20px; line-height: 20px; font-size: .8rem; } .pr-prim .ok > i { background: #1b8a53; } .pr-prim .ne > i { background: #c8372c; }
-  .pr-gumb { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 9px; } .pr-gumb button { min-height: 44px; font-weight: 900; padding: 6px 12px; } .pr-gumb .velik { font-size: 1.15rem; padding: 6px 20px; }
+  .pr-gumb { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 9px; } .pr-kartica > .pr-gumb { position: sticky; bottom: -12px; background: var(--paper); padding: 6px 0 8px; margin-bottom: -10px; } .pr-gumb button { min-height: 44px; font-weight: 900; padding: 6px 12px; } .pr-gumb .velik { font-size: 1.15rem; padding: 6px 20px; }
   .pr-vse { margin: 6px 0 0; background: #fff1b8; border-radius: 8px; padding: 5px 9px; font-size: .92rem; line-height: 1.2; }
   .pr-smer { display: flex; align-items: center; gap: 9px; margin: 8px 0 0; font-size: .98rem; line-height: 1.2; text-align: left; } .pr-smer svg { width: 24px; height: 24px; flex: none; color: var(--red); }
   .pr-meril { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin: 7px 0; }
@@ -350,7 +350,7 @@ function prUraStoj() { if (prim.t0 != null) { prim.ods = prCas(); prim.t0 = null
 /* začeta dnevna igra se shrani po vsaki potezi, da jo otrok lahko nadaljuje */
 function prShrani() {
   const p = prim; if (!p || !p.dan || p.stanje === 'konec') return;
-  S.sd.zdaj = { dan: p.dan, kode: p.kode, i: p.i, odk: p.odk, ugibi: p.ugibi, prec: p.prec, komp: p.komp, ods: Math.round(prCas()), rez: p.rez, stanje: p.stanje === 'najdena' ? 'spomin' : p.stanje, vpr: p.vpr, odg: p.odg };
+  S.sd.zdaj = { dan: p.dan, kode: p.kode, i: p.i, odk: p.odk, zap: p.zap, ugibi: p.ugibi, prec: p.prec, komp: p.komp, ods: Math.round(prCas()), rez: p.rez, stanje: p.stanje === 'najdena' ? 'spomin' : p.stanje, vpr: p.vpr, odg: p.odg };
   shrani();
 }
 const prZacet = () => S.sd.zdaj && S.sd.zdaj.dan === danKljuc() && !S.sd.dni[danKljuc()] ? S.sd.zdaj : null;
@@ -392,6 +392,7 @@ function prZacni(dnevni) {
   const dan = dnevni ? danKljuc() : null, z = dnevni && prZacet();
   const kode = dan ? NAMIGI.drzaveDneva(dan, ucenec ? ucenec.id : 'gost', Object.keys(S.sd.zigi)) : premesaj(NAMIGI_ISKANE).slice(0, NAMIGI.NA_DAN);
   prim = Object.assign({ dan, kode, i: 0, odk: 1, ugibi: [], prec: [], komp: null, ods: 0, rez: [], stanje: 'igra', vpr: null, odg: null }, z ? kopija(z) : {}, { t0: null, crtaj: false, pogled: null, opoz: false, fit: null });
+  if (!prim.zap) prim.zap = prZaporedje();
   gL.selectAll('path').attr('class', f => 'land ' + (!f.d ? 'neigra' : vObmocju(f.d, 'Evropa') ? 'igra' : 'off')).style('fill', null);
   gM.selectAll('circle.mark').attr('class', m => 'mark ' + (vObmocju(m.d, 'Evropa') ? 'igra' : 'off')).style('fill', null);
   gM.selectAll('circle.hit').style('display', m => vObmocju(m.d, 'Evropa') ? null : 'none');
@@ -399,6 +400,8 @@ function prZacni(dnevni) {
   prNamigi(); prKartica(); prFit(); if (prim.stanje === 'igra') prim.t0 = performance.now(); prShrani();
 }
 const prCilj = () => PO_K.get(prim.kode[prim.i]);
+/* namigi trenutne države: naključni, v dnevni igri pa za isto državo pri vseh enaki */
+const prZaporedje = () => NAMIGI.zaporedje(prCilj().k, prim.dan ? NAMIGI.seme(prim.dan + '/' + prCilj().k) : Math.random);
 
 /* barve: prečrtana je siva s črtami, napačen ugib rdeč, najdena zelena, predana temno siva */
 function prBarve() {
@@ -415,12 +418,12 @@ const prKot = u => kot(prTocka(u), prTocka(prCilj()));
 
 /* zvezek z namigi */
 function prNamigi(nov) {
-  const p = prim, V = NAMIGI.VRSTE, c = prCilj(), vec = p.odk < V.length, vred = NAMIGI.vredna({ n: p.odk, u: p.ugibi.length, komp: p.komp });
+  const p = prim, V = p.zap, c = prCilj(), vec = p.odk < V.length, vred = NAMIGI.vredna({ n: p.odk, u: p.ugibi.length, komp: p.komp });
   $('pr-namigi').hidden = p.stanje !== 'igra' && p.stanje !== 'najdena';
   $('pr-st').textContent = `${p.i + 1}. država`;
   $('pr-pike').innerHTML = p.kode.map((k, i) => { const r = p.rez[i]; return `<i class="${r ? (r.ok ? 'ok' : 'ne') : i === p.i ? 'zdaj' : ''}">${r ? NAMIGI.tocke(r) : i + 1}</i>`; }).join('');
   $('pr-vredna').textContent = p.rez.length > p.i ? NAMIGI.tocke(p.rez[p.i]) : vred;
-  $('pr-seznam').innerHTML = V.slice(0, p.odk).map((v, i) => `<li class="${nov && i === p.odk - 1 ? 'nov' : ''}"><i aria-hidden="true">${v.ikona}</i><span>${v.namig(c.k)}</span></li>`).join('')
+  $('pr-seznam').innerHTML = V.slice(0, p.odk).map((v, i) => `<li class="${nov && i === p.odk - 1 ? 'nov' : ''}"><i aria-hidden="true">${NAMIGI.ikona(v)}</i><span>${NAMIGI.besedilo(v, c.k)}</span></li>`).join('')
     + (p.komp ? `<li class="komp"><i aria-hidden="true">🧭</i><span>Iskana je <b>${NAMIGI.smer(prKot(PO_K.get(p.komp)))}</b> od ${NAMIGI_PODATKI[p.komp].rod}: <b>${NAMIGI.TOPLOTA[prStopnja(PO_K.get(p.komp))].ime.toLowerCase()}</b>.</span></li>` : '');
   $('pr-opoz').hidden = !p.opoz;
   $('pr-poskusi').innerHTML = p.ugibi.map(k => `<button data-k="${k}">✕ ${PO_K.get(k).sl}</button>`).join('');
@@ -436,7 +439,7 @@ function prOdstej(el, naredi) {
   if (raz > 0) { const r = el.getBoundingClientRect(); plavajoce(r.left + r.width / 2, Math.max(90, r.top), `−${raz}`, true); bump($('pr-vredna').parentElement); }
 }
 function prNovNamig() {
-  const p = prim; if (!p || p.stanje !== 'igra' || p.odk >= NAMIGI.VRSTE.length) return;
+  const p = prim; if (!p || p.stanje !== 'igra' || p.odk >= p.zap.length) return;
   prOdstej($('pr-nov'), () => p.odk++); ton(700, 0, .1, .08, 'sine'); ton(930, .08, .14, .08, 'sine');
   p.opoz = p.prec.includes(prCilj().k);
   prNamigi(true); prKartica(); if (!p.premaknjen && innerWidth <= 900) prFit(250); prShrani();
@@ -465,9 +468,10 @@ function prPrecrtaj(d) {
 const prVrsta = (i, ime, t) => `<li><i aria-hidden="true">${i}</i><span>${ime}: <b>${t}</b></span></li>`;
 function prPodatki(d, cela) {
   const p = NAMIGI_PODATKI[d.k], s = [...sosedeEvr.get(d.k)].map(k => PO_K.get(k).sl).sort((a, b) => a.localeCompare(b, 'sl'));
-  return '<ul class="pr-pod">' + prVrsta('🌍', 'Lega', NAMIGI.delIme(d.k) + (NAMIGI.vAziji(d.k) ? ' (in Azija)' : '')) + prVrsta('🌊', 'Morje', p.morje || 'nima morja')
-    + prVrsta('👥', 'Prebivalci', cela ? NAMIGI.priblizno(d.k) : NAMIGI.prebKartica(d.k)) + prVrsta('🤝', 'Sosede', s.join(', ') || 'nima kopenskih sosed') + prVrsta('💬', p.jez.length > 1 ? 'Jeziki' : 'Jezik', NAMIGI.nasteti(p.jez))
-    + prVrsta('📸', 'Znamenitost', NAMIGI.znan(d.k)) + (cela ? prVrsta('⛰️', 'Najvišji vrh', NAMIGI.vrh(d.k)) : '') + (cela || prim && prim.odk >= NAMIGI.MESTO ? prVrsta('🏛️', 'Glavno mesto', d.p) : '') + '</ul>';
+  const reke = NAMIGI.reke(d.k), se = (ikona, ime, v) => v ? prVrsta(ikona, ime, v) : '';
+  return '<ul class="pr-pod">' + prVrsta('🌍', 'Lega', NAMIGI.delIme(d.k) + (NAMIGI.vAziji(d.k) ? ' (in Azija)' : '')) + prVrsta('🌊', 'Morje', p.morje || 'nima morja') + prVrsta('🤝', 'Sosede', s.join(', ') || 'nima kopenskih sosed')
+    + se('🏞️', reke.length > 1 ? 'Reke' : 'Reka', NAMIGI.nasteti(reke)) + se('🏙️', 'Večje mesto', p.kraj) + prVrsta('📸', 'Znamenitost', NAMIGI.znan(d.k)) + prVrsta('⛰️', 'Najvišji vrh', NAMIGI.vrh(d.k)) + se('👤', 'Od tam je', NAMIGI.oseba(d.k))
+    + prVrsta('💬', p.jez.length > 1 ? 'Jeziki' : 'Jezik', NAMIGI.nasteti(p.jez)) + (cela ? prVrsta('👥', 'Prebivalci', NAMIGI.priblizno(d.k)) : '') + (cela || prim && prim.odk >= NAMIGI.MESTO ? prVrsta('🏛️', 'Glavno mesto', d.p) : '') + '</ul>';
 }
 const prGlava = (d, pod, desno = '') => `<div class="pr-glava"><img src="${zastava(d.k)}" alt=""><div><b class="naslov">${d.sl}</b>${pod ? `<small>${pod}</small>` : ''}</div>${desno}</div>`;
 const ZAPRI = '<button data-x="zapri" aria-label="Zapri kartico">✕</button>';
@@ -490,7 +494,7 @@ function prKartica(tresi) {
   const r = p.rez.find(x => x.k === d.k), prec = p.prec.includes(d.k);
   if (r) { sel(d.k).forEach(s => s.classed('izbrana', true)); el.innerHTML = prGlava(d, r.ok ? '✓ To državo že imaš' : 'Ta država je že mimo', ZAPRI) + prPodatki(d); }
   else if (p.ugibi.includes(d.k)) {
-    const vrste = NAMIGI.VRSTE.slice(0, p.odk).flatMap((v, i) => NAMIGI.primerjaj(i, d.k, prCilj().k)), vse = vrste.every(x => x.ok);
+    const vrste = p.zap.slice(0, p.odk).flatMap(h => NAMIGI.primerjaj(h, d.k, prCilj().k)), vse = vrste.every(x => x.ok);
     el.innerHTML = prGlava(d, '✕ Ni iskana država', ZAPRI)
       + (p.komp === d.k ? `<p class="pr-smer">${puscica(prKot(d))}<span>Iskana država je <b>${NAMIGI.smer(prKot(d))}</b> od ${NAMIGI_PODATKI[d.k].rod}.</span></p>` + prMerilnik(prStopnja(d)) : '')
       + `<ul class="pr-prim">${vrste.map(x => `<li class="${x.ok ? 'ok' : 'ne'}"><i aria-label="${x.ok ? 'se ujema' : 'se ne ujema'}">${x.ok ? '✓' : '✕'}</i><span>${x.t}</span></li>`).join('')}</ul>`
@@ -560,6 +564,7 @@ function prNaprej() {
   const p = prim; gL.selectAll('path').classed('pulz', false); gM.selectAll('circle.mark').classed('pulz', false);
   if (p.i >= p.kode.length - 1) return prKonec();
   Object.assign(p, { i: p.i + 1, odk: 1, ugibi: [], prec: [], komp: null, vpr: null, odg: null, stanje: 'igra', pogled: null, opoz: false, crtaj: false, t0: performance.now() });
+  p.zap = prZaporedje();
   prNamigi(true); prKartica(); prFit(500); prShrani();
 }
 
