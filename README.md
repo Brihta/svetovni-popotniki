@@ -73,8 +73,8 @@ RPC `sola_zemljevid_shrani`, ki zavrne čas pod 0,4 s na državo in napačno št
   - **Potek**: dnevna igra = 3 države. Prva je za vse enaka, drugi dve sta izpeljani iz računa in datuma, najprej iz držav brez žiga. Šteje enkrat na dan, začeto lahko otrok nadaljuje.
     **Vaja** je naključna in ne šteje (brez žigov in lestvice).
   - **Cel svet** (Ninova želja, 27. 12. 2026): 3 naključne države s treh različnih celin, iskanih je 163. Prvi namig vedno pove celino; ko otrok zadene prvo državo na njej, se zemljevid približa.
-    Namigi in viri so v `js/zemljevid-namigi-svet.js` (pokrajine, ekvator, oceani, jeziki, Sahara, Andi, zastava, sosede, zabavna dejstva). Ne šteje za žige in lestvico: strežnik sprejme samo 37 evropskih držav,
-    za kaj več je potreben nov SQL.
+    Namigi in viri so v `js/zemljevid-namigi-svet.js` (pokrajine, ekvator, oceani, jeziki, Sahara, Andi, zastava, sosede, zabavna dejstva). Da žige za album (od 29. 12. 2026),
+    za lestvico ne šteje. Najprej izbira države brez žiga; celina se ponovi šele, ko žigi manjkajo na manj kot treh. Poln album je mogoč v približno 55 igrah.
   - **Pravilo** (Ninova zamisel, 27. 12. 2026; prejšnja različica s plačljivimi namigi, karticami in prečrtavanjem je bila dolgočasna): otrok se dotakne države, ki ustreza vsem namigom.
     Ustreza, a ni prava: **nov namig zastonj**. Ne ustreza: igra pove zakaj in **zadnji namig vzame** (prvi vedno ostane). Prava: država je najdena, pokaže se cela kartica.
   - **Namigi se izbirajo sproti** (`NAMIGI.naslednji`): nov namig nikoli ne velja za pravkar dotaknjeno državo in pusti približno polovico možnih. Najprej široki (`NAMIGI_LASTNOSTI`: lega glede na
@@ -82,10 +82,14 @@ RPC `sola_zemljevid_shrani`, ki zavrne čas pod 0,4 s na državo in napačno št
     `morda` pri lastnosti in `NAMIGI_DEL_TUDI` pomenita, da viri niso enotni: tam dotik ne velja za napako.
   - **Točke na državo**: 100, vsaka napaka −15, najdena nikoli pod 20, predana 0. Žig: zlat od 70, srebrn od 40, sicer bronast. SQL je ostal isti: igra vedno pošlje `n = 2` in `spomin = najdena`
     (`NAMIGI.zapis`). Čas se meri potiho in samo loči izenačene. Ob spremembi točk ali seznama iskanih držav popravi tudi SQL.
-  - **Album žigov** (Ninova želja, 29. 12. 2026): gumb na kartici, vrstica »Žigi: 6 od 37« in sličice odprejo pregled vseh 37 držav po delih Evrope. Zbran žig pokaže zastavo, barvo in točke, dotik
-    odpre celo kartico; manjkajoč je siv obris s praznim prostorom, dotik pove le, da ga prinese današnja igra (brez dejstev o državi). Preklop Vsi / Zbrani / Manjkajo.
-    Med začeto državo dnevne igre je album zaprt, ker bi seznam manjkajočih pomagal pri odgovoru. Svet v albumu ni, ker ne šteje za žige.
-  - **Shramba**: `S.sd = { dni, zigi, zdaj }`. Stari vnosi `S.skr` ostanejo shranjeni, igra jih ne rabi več.
+  - **Album žigov** (Ninova želja, 29. 12. 2026): gumb na kartici, vrstica »Žigi: 6 od 163« in sličice odprejo pregled vseh 163 iskanih držav (37 evropskih, 126 drugih). Stran za vsako celino s svojim štetjem,
+    znotraj nje pokrajine; Rusija je v Evropi, Turčija v Aziji, vsaka samo enkrat (Iran v Zahodni Aziji, Južni Sudan v Vzhodni Afriki). Zbran žig pokaže zastavo, barvo in točke, dotik odpre celo kartico;
+    manjkajoč je siv obris, dotik pove le, v kateri igri ga dobiš (brez dejstev o državi). Preklop Vsi / Zbrani / Manjkajo.
+    Med začeto državo dnevne igre je album zaprt, ker bi seznam manjkajočih pomagal pri odgovoru.
+  - **Od kod so žigi**: dnevna igra (strežnik jih izračuna iz shranjenih iger) in končana igra Cel svet, poljubno velikokrat, obvelja najboljši rezultat. Vaja: Evropa žigov ne da.
+    Žigi igre Cel svet čakajo v `S.sd.svet`, dokler jih funkcija `sola_zemljevid_svet_zigi` ne potrdi (`supabase_zemljevid_svet_zigi.sql` v repozitoriju `sola`, NI ŠE ZAGNANO 29. 12. 2026).
+    Brez nje igra deluje, žigi ostanejo na napravi in se po zagonu pošljejo sami. Lestvica bere samo dnevno igro. Ob spremembi točk ali seznama držav popravi tudi ta SQL.
+  - **Shramba**: `S.sd = { dni, zigi, svet, zdaj }`. Stari vnosi `S.skr` ostanejo shranjeni, igra jih ne rabi več.
   - **Podatki, viri in dogovori pri spornih podatkih** so v glavi `js/zemljevid-namigi.js`. Iskanih je 37 držav (brez zelo majhnih, Slovenije, Cipra in Turčije), kartice ima vseh 47.
     Po vsaki spremembi podatkov poženi `node orodja/preveri_namige.js`: preveri podatke in odigra več tisoč iger z različnim znanjem (z `--vse` izpiše vse namige, z `--igre` zglede iger).
   - **Lestvica tedna** (seštevek dnevnih iger od ponedeljka, samo uporabniška imena): `supabase_zemljevid_skrivnostna.sql` v repozitoriju `sola` (zagnano 27. 12. 2026).

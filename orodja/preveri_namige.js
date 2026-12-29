@@ -86,6 +86,15 @@ const stat = (o, z, ime) => { const U = N.obmocje(o), v = [], krat = o === 'svet
 OBM.forEach(o => { const zn = stat(o, 1, `${o}, znalec`); preveri(zn.every(x => !x.napak), 'znalec je dobil napako'); stat(o, .5, `${o}, vsak drugi dotik na slepo`); });
 if (process.argv.includes('--igre')) { const U = N.obmocje('svet'); U.iskane.forEach(c => { const g = odigraj(U, c, 1, N.seme('zgled' + c)); console.log(`  ${poK.get(c).sl}: ` + g.odkriti.map(h => N.besedilo(h, c).replace(/<[^>]+>/g, '')).join(' → ')); }); }
 { const U = N.obmocje('svet'), nak = N.seme('izbor'), st = {}; for (let i = 0; i < 3000; i++) { const a = N.izberi(nak); preveri(new Set(a.map(N.celina)).size === 3 && a.every(k => U.iskane.includes(k)), 'izbor sveta ' + a); a.forEach(k => st[N.celina(k)] = (st[N.celina(k)] || 0) + 1); } console.log('Iskanih na svetu: ' + U.iskane.length + '; celine v vaji: ' + Object.entries(st).map(([a, b]) => `${a} ${Math.round(b / 90)} %`).join(', ')); }
+// žigi: 163 držav; Cel svet najprej izbira države brez žiga, s treh celin, dokler tam še manjkajo; ves album se napolni brez ponovitev
+{ const Z = N.zaZige(), nak = N.seme('zigi'); preveri(Z.length === 163 && new Set(Z).size === 163, 'držav z žigom ni 163'); N.obmocje('svet'); let najvec = 0;
+  for (let i = 0; i < 200; i++) { const ima = []; let iger = 0; while (ima.length < 163 && iger < 100) { iger++; const manjka = Z.filter(k => !ima.includes(k)), a = N.izberi(nak, ima), novih = a.filter(k => !ima.includes(k)).length;
+      preveri(new Set(a).size === 3 && novih === Math.min(3, manjka.length), 'Cel svet: država z žigom, čeprav jih še manjka'); preveri(new Set(manjka.map(N.celina)).size < 3 || new Set(a.map(N.celina)).size === 3, 'Cel svet: celina se ponovi prezgodaj'); ima.push(...a.filter(k => !ima.includes(k))); }
+    najvec = Math.max(najvec, iger); }
+  preveri(new Set(N.izberi(nak, Z).map(N.celina)).size === 3, 'Cel svet pri polnem albumu'); console.log(`Poln album: ${najvec} iger Cel svet, če otrok najde vse`);
+  // seznam v SQL (repozitorij sola, če je zraven) mora biti enak
+  const sql = path.join(__dirname, '..', '..', 'sola', 'supabase_zemljevid_svet_zigi.sql');
+  if (fs.existsSync(sql)) { const m = fs.readFileSync(sql, 'utf8').match(/regexp_split_to_array\(\s*'([^']+)'/); preveri(m && m[1].split(/\s+/).sort().join() === Z.slice().sort().join(), 'seznam držav v SQL ni enak seznamu v igri'); } }
 N.obmocje('Evropa');
 
 const razl = new Set(), skupne = [];

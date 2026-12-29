@@ -270,12 +270,18 @@ const NAMIGI = (() => {
 
   /* tri države dneva: prva je za vse enaka (v 37 dneh se ne ponovi), drugi dve sta izpeljani iz računa in datuma, najprej iz še nerešenih */
   const NA_DAN = 3;
-  /* tri naključne države; na svetu vsaka z druge celine (Oceanija ima malo iskanih držav, zato pride redkeje) */
-  function izberi(nak = Math.random) {
+  /* tri naključne države; na svetu vsaka z druge celine (Oceanija ima malo iskanih držav, zato pride redkeje), najprej države brez žiga (resene = z žigom).
+     Ko manjkajo žigi le še na eni ali dveh celinah, se celina lahko ponovi, da otrok še vedno dobiva nove države. */
+  function izberi(nak = Math.random, resene = []) {
     if (U.id !== 'svet') return mesaj(U.iskane, nak).slice(0, NA_DAN);
-    const c = [...new Set(mesaj(['Evropa', ...CELINE, 'Evropa', ...CELINE, 'Oceanija'], nak))].slice(0, NA_DAN);
-    return c.map(x => { const a = U.iskane.filter(k => celina(k) === x); return a[Math.floor(nak() * a.length)]; });
+    const nove = mesaj(U.iskane.filter(k => !resene.includes(k)), nak), c = [...new Set(mesaj(['Evropa', ...CELINE, 'Evropa', ...CELINE, 'Oceanija'], nak))];
+    const izb = c.map(x => nove.find(k => celina(k) === x)).filter(Boolean).slice(0, NA_DAN);
+    izb.push(...nove.filter(k => !izb.includes(k)).slice(0, NA_DAN - izb.length));
+    c.forEach(x => { if (izb.length < NA_DAN && !izb.some(k => celina(k) === x)) { const a = U.iskane.filter(k => celina(k) === x); izb.push(a[Math.floor(nak() * a.length)]); } });
+    return mesaj(izb, nak);
   }
+  /* države, ki imajo žig v albumu: 37 evropskih in 126 drugih */
+  const zaZige = () => [...NAMIGI_ISKANE, ...Object.keys(SV.fora)];
   const seme = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.codePointAt(0), 16777619); return () => { h = Math.imul(h ^ h >>> 15, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); h ^= h >>> 16; h = (h + 0x6D2B79F5) | 0; return (h >>> 0) / 4294967296; }; };
   const mesaj = (a, nak) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(nak() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   function skupnaDneva(kljuc) {
@@ -289,7 +295,7 @@ const NAMIGI = (() => {
 
   const lega = k => { if (P[k] && k !== 'tr') return delIme(k); const p = SV && Object.values(SV.pokrajine).find(x => ko(x.da).includes(k)); return p ? p.ime : celina(k); };
   const imaMorje = k => !ko(SV.brezMorja).includes(k);
-  return { nastavi(d, s, v, svet) { drz = d; sos = s; vse = v; SV = svet || null; U = naredi('Evropa'); }, obmocje(id) { U = naredi(id); return U; }, izberi, celina, lega, imaMorje, fora,
+  return { nastavi(d, s, v, svet) { drz = d; sos = s; vse = v; SV = svet || null; U = naredi('Evropa'); }, obmocje(id) { U = naredi(id); return U; }, izberi, zaZige, celina, lega, imaMorje, fora,
     naslednji, ustreza, besedilo, zakaj, ikona, kljuc, siroki, ozki, zapis, TOC, tocke, zig, seme, NA_DAN, drzaveDneva, skupnaDneva, reke, oseba, znan, delIme, nasteti, sklon, vrh, vAziji };
 })();
 if (typeof module !== 'undefined') module.exports = { NAMIGI_PODATKI, NAMIGI_REKE, NAMIGI_LASTNOSTI, NAMIGI_ISKANE, NAMIGI };
