@@ -87,7 +87,7 @@ RPC `sola_zemljevid_shrani`, ki zavrne čas pod 0,4 s na državo in napačno št
     manjkajoč je siv obris, dotik pove le, v kateri igri ga dobiš (brez dejstev o državi). Preklop Vsi / Zbrani / Manjkajo.
     Med začeto državo dnevne igre je album zaprt, ker bi seznam manjkajočih pomagal pri odgovoru.
   - **Od kod so žigi**: dnevna igra (strežnik jih izračuna iz shranjenih iger) in končana igra Cel svet, poljubno velikokrat, obvelja najboljši rezultat. Vaja: Evropa žigov ne da.
-    Žigi igre Cel svet čakajo v `S.sd.svet`, dokler jih funkcija `sola_zemljevid_svet_zigi` ne potrdi (`supabase_zemljevid_svet_zigi.sql` v repozitoriju `sola`, NI ŠE ZAGNANO 29. 12. 2026).
+    Žigi igre Cel svet čakajo v `S.sd.svet`, dokler jih funkcija `sola_zemljevid_svet_zigi` ne potrdi (`supabase_zemljevid_svet_zigi.sql` v repozitoriju `sola`, ZAGNANO 29. 12. 2026).
     Brez nje igra deluje, žigi ostanejo na napravi in se po zagonu pošljejo sami. Lestvica bere samo dnevno igro. Ob spremembi točk ali seznama držav popravi tudi ta SQL.
   - **Shramba**: `S.sd = { dni, zigi, svet, zdaj }`. Stari vnosi `S.skr` ostanejo shranjeni, igra jih ne rabi več.
   - **Podatki, viri in dogovori pri spornih podatkih** so v glavi `js/zemljevid-namigi.js`. Iskanih je 37 držav (brez zelo majhnih, Slovenije, Cipra in Turčije), kartice ima vseh 47.
