@@ -1,4 +1,4 @@
-/* Zemljevid sveta: tekmovanje proti sebi (Claudio, 27. 12. 2026). Naloži jo zemljevid-igra.html za js/zemljevid-lupa.js (samo NOVO_VIDI).
+/* Zemljevid sveta: tekmovanje proti sebi (Claudio, 27. 12. 2026). Naloži jo zemljevid-igra.html za js/zemljevid-lupa.js (NOVO_ZA_VSE).
    1. senca tvojega rekorda: bledo letalo na progi in razlika do rekorda po vsaki državi (sled najboljše tekme, na napravi)
    2. medalje za čas na državo: tudi kdor ni med prvimi na lestvici, ima svoj naslednji cilj
    3. kratka dirka: 10 naključnih držav območja, brez lestvice (Afrika ima 54 držav, začetnik zanjo rabi 15 minut)

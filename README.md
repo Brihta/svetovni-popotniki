@@ -63,8 +63,8 @@ Lestvica (Moj razred / Cela šola, prvih 10 + moje mesto, 📺 velik prikaz za p
 (`brihta_profile_v1`) in se bere iz Supabase: `supabase_zemljevid_tekmovanje.sql` v repozitoriju `sola` (pisanje samo prek
 RPC `sola_zemljevid_shrani`, ki zavrne čas pod 0,4 s na državo in napačno število držav). V repozitoriju ni imen ali časov učencev.
 
-**Novosti (`js/zemljevid-novo.js`, `js/zemljevid-namigi.js`, `js/zemljevid-zanimivosti.js`; Claudio, 27. 12. 2026): zaenkrat SAMO za pik5** (`NOVO_VIDI` na koncu
-`zemljevid-igra.html`; za vse: `NOVO_ZA_VSE = true`). Drugi teh datotek sploh ne naložijo, zanje je igra enaka kot prej. Datoteka ovije funkcije iz
+**Novosti (`js/zemljevid-novo.js`, `js/zemljevid-namigi.js`, `js/zemljevid-zanimivosti.js`; Claudio, 27. 12. 2026): od 29. 12. 2026 ZA VSE, tudi brez prijave** (`NOVO_ZA_VSE = true` na koncu
+`zemljevid-igra.html`; umik: `false`, potem jih vidijo samo računi v `NOVO_VIDI`). Datoteka ovije funkcije iz
 `zemljevid-igra.html` (vprasaj, narobe, meni …), zato ob spremembi teh funkcij preveri še novosti.
 - **Obris** (oblika države; po 1. napaki začetnica, po 2. ime) in **Poimenuj** (država je označena, otrok izbere med štirimi imeni iste okolice).
 - **Posebne poti**: Sosede Slovenije, Evropska unija, Nekdanja Jugoslavija, Ob Sredozemlju, Velikani, Palčki, Ob ekvatorju (seznami v `POTI`). Brez tekmovanja.

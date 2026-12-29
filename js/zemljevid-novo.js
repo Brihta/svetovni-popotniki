@@ -1,4 +1,4 @@
-/* Zemljevid sveta: novosti (Claudio, 27. 12. 2026). Naloži jih zemljevid-igra.html, zaenkrat SAMO za pik5 (NOVO_VIDI).
+/* Zemljevid sveta: novosti (Claudio, 27. 12. 2026). Naloži jih zemljevid-igra.html, od 29. 12. 2026 za vse (NOVO_ZA_VSE).
    Datoteka ovije funkcije iz zemljevid-igra.html (kot vadba.js v Brihta-MAT); brez nje je igra natanko takšna kot prej.
    1. dva nova načina: Obris (oblika države) in Poimenuj (država je označena, otrok izbere ime)
    2. posebne poti: Sosede Slovenije, Evropska unija, Nekdanja Jugoslavija, Sredozemlje, Velikani, Palčki, Ob ekvatorju

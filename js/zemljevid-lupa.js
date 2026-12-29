@@ -1,4 +1,4 @@
-/* Zemljevid sveta: lupa za majhne države (Claudio, 27. 12. 2026). Naloži jo zemljevid-igra.html za js/zemljevid-novo.js (samo NOVO_VIDI).
+/* Zemljevid sveta: lupa za majhne države (Claudio, 27. 12. 2026). Naloži jo zemljevid-igra.html za js/zemljevid-novo.js (NOVO_ZA_VSE).
    Učenci so povedali, da majhne države med tekmo težko zadenejo. Meritev (dotik z napako prsta 7 točk, iPad): pravo državo je zadelo
    75 % dotikov v Aziji, 62 % na celem svetu; vsak zgrešen dotik je stal 3 sekunde.
    Pravila: dotik točno na iskano državo velja takoj. Če je dotik dvoumen (tik ob meji ali ob majhni državi), se odpre lupa s povečavo
