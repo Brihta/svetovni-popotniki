@@ -4,6 +4,7 @@
    2. posebne poti: Sosede Slovenije, Evropska unija, Nekdanja Jugoslavija, Sredozemlje, Velikani, Palčki, Ob ekvatorju
    3. smerokaz: po napaki pove smer neba in razdaljo do iskane države
    4. Skrivnostna država: tri države v Evropi na dan: dotik države, ki ustreza vsem namigom, prinese nov namig, napaka ga vzame; točke, žigi in vaja (podatki: js/zemljevid-namigi.js)
+      Album žigov (29. 12. 2026): pregled vseh 37 držav po delih Evrope, zbranih in manjkajočih
    5. zanimivosti v Raziskuj in na cilju, žigi za vsak način
    6. napredek za vsak račun posebej, shranjen tudi v Supabase (sola/supabase_zemljevid_napredek.sql)
    7. zemljevid se ob vrtenju tablice ali spremembi okna prilagodi */
@@ -116,6 +117,28 @@ document.head.insertAdjacentHTML('beforeend', `<style>
   .pr-karte { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
   .pr-karte article { background: #fff; border: 3px solid var(--ink); border-top: 9px solid var(--g1); border-radius: 14px; padding: 9px 12px; text-align: left; } .pr-karte .ne { border-top-color: #a9b1c4; } .pr-karte .dejstvo { margin-bottom: 0; }
   #pr-konec .potni { width: min(900px, 100%); } #pr-uvod .potni { width: min(520px, 100%); }
+  /* album žigov: čez cel zaslon, nad potnim listom */
+  .skr-kartica .pr-st-zigov { display: block; background: none; border: 0; color: #ffd35c; padding: 8px 0 5px; margin: 0; font-weight: 900; text-align: left; text-decoration: underline; text-underline-offset: 3px; } .pr-zbrani[data-album] { cursor: pointer; }
+  .skr-kartica .al-zaprt { margin: 4px 0 0; font-weight: 700; }
+  body:has(#pr-album.on) .vrh { display: none; } #pr-album { padding: 10px; } #pr-album .potni { width: min(1120px, 100%); height: 100%; max-height: none; display: flex; flex-direction: column; overflow: hidden; }
+  #pr-album .platnica { flex: none; padding: 9px 12px 8px 18px; } #pr-album .platnica svg { width: 38px; height: 38px; } #pr-album .platnica > div { flex: 1; } .al-zapri { width: 46px; height: 46px; flex: none; font-size: 1.25rem; font-weight: 900; color: var(--ink); }
+  .al-telo { flex: 1; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; position: relative; } .al-telo .stran { min-height: 100%; padding-top: 12px; }
+  .al-stanje { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 18px; text-align: left; } .al-stanje > b { font-family: 'Lilita One', system-ui, sans-serif; font-weight: 400; font-size: 2.1rem; line-height: 1; white-space: nowrap; }
+  .al-crta { flex: 1 1 220px; height: 20px; border: 3px solid var(--ink); border-radius: 99px; background: #fff; overflow: hidden; display: flex; } .al-crta i { width: calc(var(--n) / var(--vseh) * 100%); }
+  .al-barve { display: flex; flex-wrap: wrap; gap: 6px; } .al-barve > span { border: 2px solid var(--c); background: var(--b); color: var(--c); border-radius: 99px; padding: 2px 10px; font-weight: 900; font-size: .88rem; white-space: nowrap; }
+  .al-napis { margin: 12px 0 0; padding: 12px 16px; background: #fff; border: 3px solid var(--ink); border-radius: 16px; font-weight: 700; line-height: 1.35; } .al-napis .naslov { display: block; font-size: 1.4rem; line-height: 1.1; margin-bottom: 4px; } .al-napis button { margin-top: 10px; font-size: 1.15rem; padding: 7px 20px; }
+  .al-napis.poln { background: linear-gradient(135deg, #fff6d6, #ffd35c); box-shadow: var(--hard); } .al-napis.poln .naslov { font-size: 1.8rem; }
+  .al-izbira { position: sticky; top: 0; z-index: 2; display: flex; justify-content: center; gap: 8px; margin: 8px -20px 0; padding: 8px 10px 10px; background: linear-gradient(var(--paper) 82%, transparent); } .al-izbira button { min-height: 42px; }
+  .al-del { margin: 4px 0 18px; } .al-del h3 { display: flex; align-items: baseline; gap: 10px; margin: 0 0 8px; padding-bottom: 3px; border-bottom: 3px dashed var(--line); font-family: 'Lilita One', system-ui, sans-serif; font-weight: 400; font-size: 1.25rem; text-align: left; } .al-del h3 small { font-family: 'Nunito', system-ui, sans-serif; font-weight: 900; font-size: .88rem; color: var(--muted); } .al-del h3 .vse { color: #a97400; }
+  .al-mreza { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(126px, 1fr)); gap: 10px; } .al-mreza li { display: flex; }
+  .al-polje { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 9px 5px 10px; border-radius: 14px; font: inherit; color: var(--ink); }
+  .al-polje.ima { background: #fff; border: 3px solid var(--c); box-shadow: 2px 3px 0 var(--c); } .al-polje.manjka { background: rgba(255,255,255,.45); border: 3px dashed #c9bd9f; color: var(--muted); }
+  .al-slika { height: 50px; display: flex; align-items: center; justify-content: center; } .al-slika img { height: 36px; border: 2px solid var(--ink); border-radius: 4px; } .al-slika svg, .al-obris svg { display: block; height: 50px; width: 88px; } .al-slika path, .al-obris path { fill: #cfc7b3; stroke: #8f8871; stroke-width: 1.2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .al-polje > b { flex: 1; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: .92rem; line-height: 1.1; min-height: 2.2em; }
+  .al-prazno { width: 74px; height: 74px; border-radius: 50%; border: 3px dashed #c9bd9f; display: flex; align-items: center; justify-content: center; font-size: .72rem; font-weight: 800; line-height: 1.1; color: var(--muted); }
+  #pr-al-karta { padding: 14px; } #pr-al-karta .potni { width: min(460px, 100%); max-height: 100%; padding: 14px 16px 16px; } #pr-al-karta .pr-gumb { position: sticky; bottom: -16px; margin-bottom: -16px; padding: 8px 0 14px; background: var(--paper); flex-wrap: wrap; }
+  .al-obris svg { height: 130px; width: 100%; } #pr-al-karta .manjka { text-align: center; } #pr-al-karta .manjka p { margin: 8px 0 0; font-weight: 700; line-height: 1.35; } #pr-al-karta .manjka .naslov { font-size: 1.6rem; }
+  @media (max-width: 620px) { #pr-album { padding: 0; } #pr-album .potni { border-width: 0; border-radius: 0; box-shadow: none; } .al-telo .stran { padding: 10px 10px 18px; } .al-izbira { margin: 6px -10px 0; } .al-mreza { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .al-polje > b { font-size: .82rem; } .al-stanje > b { font-size: 1.8rem; } }
   @media (min-width: 901px) and (max-height: 860px) { .pr-stolpec { gap: 8px; } .pr-seznam li { font-size: .89rem; padding: 2.5px 0; } .pr-pod { font-size: .86rem; margin-top: 4px; } .pr-pod li { padding: 1.5px 0; } .pr-gumb { margin-top: 6px; } .pr-kartica { padding: 7px 12px 9px; } .pr-glava img { height: 27px; } }
   @media (max-width: 900px) {
     .pr-stolpec { left: 8px; right: 8px; width: auto; bottom: 10px; justify-content: space-between; } .pr-kartica.velika { margin-top: auto; }
@@ -160,7 +183,9 @@ document.body.insertAdjacentHTML('beforeend', `
     <section class="pr-kartica" id="pr-kartica" aria-live="polite"></section>
   </div>
   <div class="zaves" id="pr-uvod"><div class="potni"><div class="platnica"><svg><use href="#i-lupa"/></svg><div><small id="pu-vrsta"></small><div class="naslov">Skrivnostna država</div></div></div><div class="stran" id="pu-telo"></div></div></div>
-  <div class="zaves" id="pr-konec"><div class="potni"><div class="platnica"><svg><use href="#i-lupa"/></svg><div><small id="pk-vrsta"></small><div class="naslov" id="pk-glava"></div></div></div><div class="stran" id="pk-telo"></div></div></div>`);
+  <div class="zaves" id="pr-konec"><div class="potni"><div class="platnica"><svg><use href="#i-lupa"/></svg><div><small id="pk-vrsta"></small><div class="naslov" id="pk-glava"></div></div></div><div class="stran" id="pk-telo"></div></div></div>
+  <div class="zaves" id="pr-album" role="dialog" aria-modal="true" aria-labelledby="al-naslov"><div class="potni"><div class="platnica"><svg aria-hidden="true"><use href="#i-lupa"/></svg><div><small>SKRIVNOSTNA DRŽAVA</small><div class="naslov" id="al-naslov">Album žigov</div></div><button class="al-zapri trd" id="al-zapri" aria-label="Zapri album">✕</button></div><div class="al-telo" id="al-telo"><div class="stran" id="al-stran"></div></div></div></div>
+  <div class="zaves" id="pr-al-karta" role="dialog" aria-modal="true" aria-label="Kartica države"><div class="potni" id="al-karta"></div></div>`);
 document.querySelector('.vrh .desno').insertAdjacentHTML('beforebegin', '<div class="stanje" id="pr-stanje"><div class="pil trd" title="Toliko točk je zdaj vredna ta država"><span class="pr-ta">Ta država:</span> ⭐ <span id="pr-vredna">100</span></div></div>');
 $('vprasanje').insertAdjacentHTML('beforeend', '<div class="smer" id="smer" role="status"></div>');
 
@@ -191,13 +216,14 @@ const odsteviIskano = () => { gL.selectAll('path').classed('iskana', false); gM.
 function pocistiNovo() { $('izbire').classList.remove('on'); $('smer').classList.remove('on'); odsteviIskano(); }
 
 /* ============ vprašanje v novih načinih ============ */
-function obrisSVG(d) {
+function obrisSVG(d, bliznji = false) {
   // oblika države brez oddaljenih delov (Francija brez Gvajane), narisana posebej, da ni popačena kot na zemljevidu sveta
   const deli = [];
   feats.filter(f => f.d === d).forEach(f => (f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates : [f.geometry.coordinates]).forEach(c => { const p = { type: 'Polygon', coordinates: c }; deli.push({ p, a: d3.geoArea(p) }); }));
   if (!deli.length) return null;
   deli.sort((a, b) => b.a - a.a);
-  const c0 = d3.geoCentroid(deli[0].p), izb = deli.filter(x => x.a > deli[0].a * .004 && d3.geoDistance(d3.geoCentroid(x.p), c0) < .42).map(x => x.p);
+  const doKod = bliznji ? Math.min(.42, Math.max(.13, Math.sqrt(deli[0].a))) : .42;   // v albumu brez Azorov, Kanarskih otokov in Svalbarda, da je majhen obris razločen
+  const c0 = d3.geoCentroid(deli[0].p), izb = deli.filter(x => x.a > deli[0].a * .004 && d3.geoDistance(d3.geoCentroid(x.p), c0) < doKod).map(x => x.p);
   const fc = { type: 'FeatureCollection', features: izb.map(g => ({ type: 'Feature', geometry: g })) };
   const c = d3.geoCentroid(fc), pr = d3.geoAzimuthalEqualArea().rotate([-c[0], -c[1]]).fitExtent([[4, 4], [216, 136]], fc);
   const p = d3.geoPath(pr), [[x0, y0], [x1, y1]] = p.bounds(fc);
@@ -345,12 +371,78 @@ const prZig = t => { const z = NAMIGI.zig(t); if (!z) return ''; const [zv, ime,
 
 /* kartica v potnem listu z zbranimi žigi */
 function narisiPrimKartico() {
-  const r = S.sd.dni[danKljuc()], z = prZacet(), zigi = Object.entries(S.sd.zigi).filter(([k]) => PO_K.has(k)).sort((a, b) => b[1] - a[1]);
+  const r = S.sd.dni[danKljuc()], z = prZacet(), zigi = prZbrani(), odprt = prAlbumOdprt();
   $('pr-karta').innerHTML = `<b>🕵️ Skrivnostna država</b><p>${r ? `Današnja igra je končana: ${tock(r.toc)}. Jutri te čakajo nove države.` : z ? `Današnja igra te čaka. Končano: ${z.rez.length} od ${NAMIGI.NA_DAN}.` : 'Vsak dan tri države v Evropi. Pokaži, kaj veš, in zberi namige!'}</p>`
     + `<button class="trd glavni" data-s="dan">${r ? 'Poglej rezultat' : z ? 'Nadaljuj' : 'Današnja igra'}</button><button class="trd" data-s="svet">🌍 Cel svet</button><button class="trd" data-s="Evropa">Vaja: Evropa</button>`
-    + (zigi.length ? `<div class="pr-zbrani"><p>Žigi: ${zigi.length} od ${NAMIGI_ISKANE.length}</p><div>${zigi.map(([k, t]) => { const g = ZIGI[NAMIGI.zig(t)] || ZIGI.bronast, d = PO_K.get(k); return `<span style="--c:${g[2]};--b:${g[3]}" title="${d.sl}: ${g[1]} žig"><img src="${zastava(k)}" alt="${d.sl}, ${g[1]} žig"><i aria-hidden="true">${g[0]}</i></span>`; }).join('')}</div></div>` : '');
+    + (odprt ? '<button class="trd" data-album id="pr-album-gumb">📖 Album žigov</button>' : '<p class="al-zaprt">📖 Album žigov se odpre, ko končaš začeto državo.</p>')
+    + (zigi.length ? `<div class="pr-zbrani"${odprt ? ' data-album' : ''}>${odprt ? `<button class="pr-st-zigov">Žigi: ${zigi.length} od ${NAMIGI_ISKANE.length}</button>` : `<p>Žigi: ${zigi.length} od ${NAMIGI_ISKANE.length}</p>`}<div>${zigi.map(([k, t]) => { const g = ZIGI[NAMIGI.zig(t)], d = PO_K.get(k); return `<span style="--c:${g[2]};--b:${g[3]}" title="${d.sl}: ${g[1]} žig"><img src="${zastava(k)}" alt="${d.sl}, ${g[1]} žig"><i aria-hidden="true">${g[0]}</i></span>`; }).join('')}</div></div>` : '');
 }
-$('pr-karta').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; ton(1, 0, .01, .0001, 'sine'); if (b.dataset.s === 'dan' && S.sd.dni[danKljuc()]) prRezultat(danKljuc()); else prUvod(b.dataset.s); };
+$('pr-karta').onclick = e => {
+  if (e.target.closest('[data-album]')) return prAlbum();
+  const b = e.target.closest('[data-s]'); if (!b) return; ton(1, 0, .01, .0001, 'sine'); if (b.dataset.s === 'dan' && S.sd.dni[danKljuc()]) prRezultat(danKljuc()); else prUvod(b.dataset.s);
+};
+
+/* album žigov (Nino, 29. 12. 2026): vseh 37 iskanih držav po delih Evrope, zbrane in manjkajoče. Svet za žige ne šteje, zato ga tu ni.
+   Med začeto državo je zaprt: igra najprej izbira države brez žiga, zato bi seznam manjkajočih pomagal pri odgovoru. */
+const prZbrani = () => NAMIGI_ISKANE.filter(k => S.sd.zigi[k] > 0).map(k => [k, S.sd.zigi[k]]).sort((a, b) => b[1] - a[1]);
+const prAlbumOdprt = () => { const z = prZacet(); return !(z && z.stanje === 'igra'); };
+const AL_DELI = ['S', 'Z', 'SR', 'J', 'JV', 'V'].map(del => NAMIGI_ISKANE.filter(k => NAMIGI_PODATKI[k].del === del).sort((a, b) => PO_K.get(a).sl.localeCompare(PO_K.get(b).sl, 'sl')));
+const AL_IZBIRE = { vsi: 'Vsi', zbrani: 'Zbrani', manjkajo: 'Manjkajo' }, alObrisi = new Map();
+const alObris = k => { if (!alObrisi.has(k)) alObrisi.set(k, obrisSVG(PO_K.get(k), true) || ''); return alObrisi.get(k); };
+let alIzbira = 'vsi', alPrej = null;
+function alPolje(k) {
+  const d = PO_K.get(k), t = S.sd.zigi[k], g = t > 0 && ZIGI[NAMIGI.zig(t)];
+  return g ? `<li><button class="al-polje ima" data-k="${k}" style="--c:${g[2]}" aria-label="${d.sl}, ${g[1]} žig, ${tock(t)}"><span class="al-slika"><img src="${zastava(k)}" alt=""></span><b>${d.sl}</b>${prZig(t)}</button></li>`
+    : `<li><button class="al-polje manjka" data-k="${k}" aria-label="${d.sl}, žig še manjka"><span class="al-slika">${alObris(k)}</span><b>${d.sl}</b><span class="al-prazno">prostor<br>za žig</span></button></li>`;
+}
+function alNapis(n, zlatih) {
+  if (!n) return `<div class="al-napis"><b class="naslov">Tvoj album čaka na prvi žig!</b>Vsak dan te v današnji igri čakajo tri skrivnostne države. Za vsako, ki jo najdeš, dobiš žig: bronast, srebrn ali zlat.<br>${S.sd.dni[danKljuc()] ? 'Jutri te čakajo nove države.' : `<button class="velik trd" data-igra>${prZacet() ? 'Nadaljuj' : 'Današnja igra'}</button>`}</div>`;
+  const vseh = NAMIGI_ISKANE.length; if (n < vseh) return '';
+  return `<div class="al-napis poln"><b class="naslov">🏆 Album je poln!</b>Vseh ${vseh} držav je v tvojem albumu. ${zlatih === vseh ? 'In vsi žigi so zlati. Bravo!' : 'Nov izziv: naj bodo vsi žigi zlati. V današnji igri lahko žig še izboljšaš.'}</div>`;
+}
+function alNarisi() {
+  const zigi = prZbrani(), n = zigi.length, vseh = NAMIGI_ISKANE.length, po = z => zigi.filter(([, t]) => NAMIGI.zig(t) === z).length, ima = k => S.sd.zigi[k] > 0;
+  const st = { vsi: vseh, zbrani: n, manjkajo: vseh - n }, imena = { zlat: 'zlati', srebrn: 'srebrni', bronast: 'bronasti' };
+  const deli = AL_DELI.map(del => {
+    const vidni = del.filter(k => alIzbira === 'vsi' || (alIzbira === 'zbrani') === ima(k)), z = del.filter(ima).length;
+    return vidni.length ? `<section class="al-del"><h3>${NAMIGI.delIme(del[0])} <small class="${z === del.length ? 'vse' : ''}">${z === del.length ? '★ ' : ''}${z} od ${del.length}</small></h3><ul class="al-mreza">${vidni.map(alPolje).join('')}</ul></section>` : '';
+  }).join('');
+  $('al-stran').innerHTML = `<div class="al-stanje"><b>${n} od ${vseh}</b><div class="al-crta" role="img" aria-label="Zbranih žigov: ${n} od ${vseh}">${Object.keys(ZIGI).map((z, i) => `<i style="--n:${po(z)};--vseh:${vseh};background:${['#ffc531', '#a9b6c4', '#c9803f'][i]}"></i>`).join('')}</div>
+      <div class="al-barve">${Object.entries(ZIGI).map(([z, g]) => `<span style="--c:${g[2]};--b:${g[3]}"><span class="al-zv" aria-hidden="true">${g[0]}</span> ${imena[z]}: ${po(z)}</span>`).join('')}</div></div>${alNapis(n, po('zlat'))}
+    <div class="al-izbira" role="group" aria-label="Kateri žigi">${Object.entries(AL_IZBIRE).map(([i, ime]) => `<button class="chip trd" data-izbira="${i}" aria-pressed="${i === alIzbira}">${ime} (${st[i]})</button>`).join('')}</div>`
+    + (deli || `<p class="al-napis">${alIzbira === 'zbrani' ? 'Tu bodo tvoji zbrani žigi.' : 'Nič več ne manjka. Vsi žigi so tvoji!'}</p>`);
+  return n === vseh;
+}
+function prAlbum() {
+  if (!prAlbumOdprt()) return;
+  ton(1, 0, .01, .0001, 'sine'); alIzbira = 'vsi'; const poln = alNarisi();
+  $('zacetek').inert = true; $('pr-album').classList.add('on'); $('al-telo').scrollTop = 0; $('al-zapri').focus({ preventScroll: true });
+  if (poln && !matchMedia('(prefers-reduced-motion: reduce)').matches) konfeti();
+}
+function alZapri() { alKartaZapri(); $('pr-album').classList.remove('on'); $('zacetek').inert = false; const g = $('pr-album-gumb'); if (g) g.focus({ preventScroll: true }); }
+function alKarta(k) {
+  const d = PO_K.get(k), t = S.sd.zigi[k], igral = S.sd.dni[danKljuc()], nazaj = '<button class="tih trd" data-nazaj>Nazaj v album</button>';
+  $('al-karta').innerHTML = t > 0 ? prGlava(d, '✓ V tvojem albumu', prZig(t)) + prPodatki(d) + `<p class="dejstvo">💡 ${dejstvo(d)}</p><div class="pr-gumb">${nazaj}</div>`
+    : `<div class="manjka"><div class="al-obris">${alObris(k)}</div><b class="naslov">${d.sl}</b><p>Ta žig še manjka. Dobiš ga, ko državo najdeš v <b>današnji igri</b>. Vsak dan te čakajo tri države.${igral ? ' Današnjo igro že imaš za sabo, jutri pridejo nove.' : ''}</p></div>
+      <div class="pr-gumb">${igral ? '' : `<button class="velik trd" data-igra>${prZacet() ? 'Nadaljuj igro' : 'Današnja igra'}</button>`}${nazaj}</div>`;
+  alPrej = k; $('pr-album').inert = true; $('pr-al-karta').classList.add('on'); $('al-karta').scrollTop = 0; $('al-karta').querySelector('[data-nazaj]').focus({ preventScroll: true });
+}
+function alKartaZapri() {
+  if (!$('pr-al-karta').classList.contains('on')) return false;
+  $('pr-al-karta').classList.remove('on'); $('pr-album').inert = false;
+  const b = $('al-stran').querySelector(`[data-k="${alPrej}"]`); if (b) b.focus({ preventScroll: true }); return true;
+}
+const alIgra = () => { alZapri(); ton(1, 0, .01, .0001, 'sine'); prUvod('dan'); };
+$('al-zapri').onclick = alZapri;
+$('pr-album').onclick = e => {
+  if (e.target === $('pr-album')) return alZapri();
+  const k = e.target.closest('[data-k]'), i = e.target.closest('[data-izbira]');
+  if (e.target.closest('[data-igra]')) alIgra();
+  else if (k) { ton(1, 0, .01, .0001, 'sine'); alKarta(k.dataset.k); }
+  else if (i) { alIzbira = i.dataset.izbira; alNarisi(); $('al-stran').querySelector(`[data-izbira="${alIzbira}"]`).focus({ preventScroll: true }); }
+};
+$('pr-al-karta').onclick = e => { if (e.target.closest('[data-igra]')) alIgra(); else if (e.target === $('pr-al-karta') || e.target.closest('[data-nazaj]')) alKartaZapri(); };
+addEventListener('keydown', e => { if (e.key !== 'Escape' || !$('pr-album').classList.contains('on')) return; e.stopPropagation(); if (!alKartaZapri()) alZapri(); }, true);
 
 /* vrsta igre: 'dan' (Evropa, šteje), 'Evropa' (vaja) ali 'svet' */
 const prVrstaIgre = v => v === 'svet' ? 'CEL SVET · NE ŠTEJE ZA LESTVICO' : 'VAJA · NE ŠTEJE ZA LESTVICO';
@@ -554,6 +646,7 @@ async function prNalozi() {
   Object.entries(o.zigi || {}).forEach(([k, t]) => { if (PO_K.has(k) && t > (S.sd.zigi[k] || 0)) S.sd.zigi[k] = t; });
   if (o.danes && Array.isArray(o.danes.rez) && !S.sd.dni[danKljuc()] && !(prim && prim.dan)) { S.sd.dni[danKljuc()] = { toc: o.danes.toc, cas: o.danes.cas, rez: o.danes.rez, poslano: 1 }; delete S.sd.zdaj; }
   shrani(); if ($('zacetek').classList.contains('on')) narisiPrimKartico();
+  if ($('pr-album').classList.contains('on')) alNarisi();
 }
 const prLestVrstica = r => `<li class="${r.jaz ? 'jaz' : ''}"><span class="m">${['🥇', '🥈', '🥉'][r.mesto - 1] || r.mesto + '.'}</span><span class="e">${esc(r.emoji || '🙂')}</span><span class="i">${esc(r.ime || 'Učenec')}</span><span class="r">${+r.dni} ${NAMIGI.sklon(+r.dni, 'dan', 'dneva', 'dnevi', 'dni')}</span><span class="c">${+r.tocke}</span></li>`;
 async function prLestvica(el) {

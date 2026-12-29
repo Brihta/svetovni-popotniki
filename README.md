@@ -82,6 +82,9 @@ RPC `sola_zemljevid_shrani`, ki zavrne čas pod 0,4 s na državo in napačno št
     `morda` pri lastnosti in `NAMIGI_DEL_TUDI` pomenita, da viri niso enotni: tam dotik ne velja za napako.
   - **Točke na državo**: 100, vsaka napaka −15, najdena nikoli pod 20, predana 0. Žig: zlat od 70, srebrn od 40, sicer bronast. SQL je ostal isti: igra vedno pošlje `n = 2` in `spomin = najdena`
     (`NAMIGI.zapis`). Čas se meri potiho in samo loči izenačene. Ob spremembi točk ali seznama iskanih držav popravi tudi SQL.
+  - **Album žigov** (Ninova želja, 29. 12. 2026): gumb na kartici, vrstica »Žigi: 6 od 37« in sličice odprejo pregled vseh 37 držav po delih Evrope. Zbran žig pokaže zastavo, barvo in točke, dotik
+    odpre celo kartico; manjkajoč je siv obris s praznim prostorom, dotik pove le, da ga prinese današnja igra (brez dejstev o državi). Preklop Vsi / Zbrani / Manjkajo.
+    Med začeto državo dnevne igre je album zaprt, ker bi seznam manjkajočih pomagal pri odgovoru. Svet v albumu ni, ker ne šteje za žige.
   - **Shramba**: `S.sd = { dni, zigi, zdaj }`. Stari vnosi `S.skr` ostanejo shranjeni, igra jih ne rabi več.
   - **Podatki, viri in dogovori pri spornih podatkih** so v glavi `js/zemljevid-namigi.js`. Iskanih je 37 držav (brez zelo majhnih, Slovenije, Cipra in Turčije), kartice ima vseh 47.
     Po vsaki spremembi podatkov poženi `node orodja/preveri_namige.js`: preveri podatke in odigra več tisoč iger z različnim znanjem (z `--vse` izpiše vse namige, z `--igre` zglede iger).
