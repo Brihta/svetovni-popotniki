@@ -50,7 +50,15 @@ const VSI_NACINI = Object.keys(NACINI);
 /* ============ videz ============ */
 document.head.insertAdjacentHTML('beforeend', `<style>
   .zigi { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-  .zigbtn.pot { font-size: .7rem; }
+  /* krogci »Kam potuješ?« (Nino, 29. 12. 2026: besedilo je segalo čez rob): v krogu je samo odstotek, ime je pod njim */
+  .zigi { gap: 10px 4px; }
+  .zigbtn, .zigbtn.ima, .zigbtn[aria-pressed="true"] { aspect-ratio: auto; border: 0; border-radius: 12px; background: none; box-shadow: none; transform: none; justify-content: flex-start; padding: 2px 0; min-width: 0; font-size: .74rem; font-weight: 800; line-height: 1.12; }
+  .zigbtn[aria-pressed="true"] { color: var(--ink); font-weight: 900; }
+  .zigbtn:nth-child(n) { transform: none; }
+  .zigbtn b { order: -1; box-sizing: border-box; width: 62px; height: 62px; flex: none; margin-bottom: 7px; border: 3px dashed var(--muted); border-radius: 50%; display: flex; align-items: center; justify-content: center; white-space: nowrap; font-size: 1.12rem; line-height: 1; transition: transform .12s; }
+  .zigbtn:nth-child(odd) b { transform: rotate(-6deg); } .zigbtn:nth-child(even) b { transform: rotate(5deg); }
+  .zigbtn.ima b { border-style: solid; border-color: var(--c); background: color-mix(in srgb, var(--c) 10%, transparent); }
+  .zigbtn[aria-pressed="true"] b { background: var(--ink); border: 3px solid var(--ink); color: #fff; transform: none; box-shadow: 3px 4px 0 var(--red); }
   .nacini { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
   .nacin { font-size: .9rem; padding: 8px 4px; line-height: 1.1; }
   #zacetek .stran { container-type: inline-size; }
