@@ -583,9 +583,9 @@ function napredekHTML(obm, nacin) {
   const c = stej(obm, nacin), w = v => (v / c.n * 100) + '%';
   return `<div class="vrsta"><span>${obmocje(obm).ime} · ${NACINI[nacin]}</span><span>${c.z} / ${c.n} zelenih ${c.z === c.n ? '🏆' : ''}</span></div>
     <div class="bar"><i class="z" style="width:${w(c.z)}"></i><i class="r" style="width:${w(c.r)}"></i><i class="x" style="width:${w(c.x)}"></i></div>
-    <div class="leg"><span><b style="background:var(--g1)"></b>znam ${c.z}</span><span><b style="background:var(--g2)"></b>v drugo ${c.r}</span><span><b style="background:var(--miss)"></b>še ne znam ${c.x}</span><span><b style="background:var(--land)"></b>še nisem videl ${c.nic}</span></div>`;
+    <div class="leg"><span><b style="background:var(--g1)"></b>znam ${c.z}</span><span><b style="background:var(--g2)"></b>v drugo ${c.r}</span><span><b style="background:var(--miss)"></b>še ne znam ${c.x}</span><span><b style="background:var(--land)"></b>še novo ${c.nic}</span></div>`;
 }
-// 0 = še ne, 1 = vadi, 2+ = obvlada (dvakrat zapored v prvo)
+// stanje države: 0 = še nova, 1 = zelena (v prvo), 2 = rumena (v drugo ali tretje), 3 = rdeča (zgrešena)
 
 /* ============ zvok ============ */
 let AC = null, tiho = S.tiho || false;
@@ -779,6 +779,11 @@ function pokaziObl(x, y, html, ms) {
 }
 function skrijObl() { if (!oblTrajen) obl.classList.remove('on'); }
 let oblTrajen = false;
+/* množinska imena: »To so Maldivi«, vsa druga »To je …« */
+const V_MNOZINI = new Set('bs ph km mv sc mh sb cv ae us'.split(' '));
+const jeSo = d => V_MNOZINI.has(d.k) ? 'so' : 'je';
+const drzavBes = (n, sam = true) => { const m = n % 100; return (sam ? n + ' ' : '') + (m === 1 ? 'država' : m === 2 ? 'državi' : m === 3 || m === 4 ? 'države' : 'držav'); };
+const tockBes = n => { const m = n % 100; return n + ' ' + (m === 1 ? 'točka' : m === 2 ? 'točki' : m === 3 || m === 4 ? 'točke' : 'točk'); };
 function opis(d) { return `<img src="${zastava(d.k)}" alt="">${d.sl}`; }
 const OZEMLJA = { 'W. Sahara': 'Zahodna Sahara (sporno ozemlje)', 'Greenland': 'Grenlandija (del Danske)', 'Falkland Is.': 'Falklandski otoki (Združeno kraljestvo)',
   'New Caledonia': 'Nova Kaledonija (Francija)', 'Puerto Rico': 'Portoriko (ZDA)', 'Fr. Polynesia': 'Francoska Polinezija', 'Fr. S. Antarctic Lands': 'Francoska južna ozemlja',
@@ -815,7 +820,7 @@ function narisiIzbiro() {
   $('raziskuj').classList.toggle('priporoceno', zacetnik);
   $('z-namig').textContent = zacetnik ? 'Prvič tukaj? Najprej raziskuj zemljevid, potem pojdi na pot!' : 'Raziskuj: oglej si države brez točk.';
   narisiVecno(izbObm);
-  $('obvlad').innerHTML = napredekHTML(izbObm, izbNac) + `<div class="vrsta" style="margin-top:4px"><span class="muted">${rek ? 'Rekord: ' + rek + ' točk' : 'Še brez rekorda'}</span><button class="brisi" id="brisi">Pobriši napredek (${obmocje().ime}, ${NACINI[izbNac].toLowerCase()})</button></div>`;
+  $('obvlad').innerHTML = napredekHTML(izbObm, izbNac) + `<div class="vrsta" style="margin-top:4px"><span class="muted">${rek ? 'Rekord: ' + tockBes(rek) : 'Še brez rekorda'}</span><button class="brisi" id="brisi">Pobriši napredek (${obmocje().ime}, ${NACINI[izbNac].toLowerCase()})</button></div>`;
   $('brisi').onclick = () => {
     const b = $('brisi');
     if (b.dataset.res) { IGRA_DRZAVE.filter(d => vObmocju(d, izbObm)).forEach(d => { if (S.st[izbNac]) delete S.st[izbNac][d.k]; }); shrani(); narisiIzbiro(); }
@@ -859,10 +864,12 @@ function zacni(seznam) {
     const ponovi = premesaj(vse.filter(d => st(izbNac, d.k) >= 2));
     const nove = premesaj(vse.filter(d => !st(izbNac, d.k)));
     const zelene = premesaj(vse.filter(d => st(izbNac, d.k) === 1));
-    const kolikoP = Math.min(ponovi.length, Math.max(Math.ceil(N * .4), N - nove.length));
-    vrsta = ponovi.slice(0, kolikoP).concat(nove.slice(0, N - kolikoP));
+    // popotnik (js/zemljevid-popotnik.js): največ dve zeleni, ki ju otrok ni videl vsaj 3 dni, da znanje ostane
+    const utrdi = window.UTRDI && N >= 10 && nove.length + ponovi.length ? UTRDI(zelene, izbNac) : [], Nn = N - utrdi.length;
+    const kolikoP = Math.min(ponovi.length, Math.max(Math.ceil(Nn * .4), Nn - nove.length));
+    vrsta = utrdi.concat(ponovi.slice(0, kolikoP), nove.slice(0, Nn - kolikoP));
     if (vrsta.length < N) vrsta = vrsta.concat(ponovi.slice(kolikoP, kolikoP + N - vrsta.length));
-    if (vrsta.length < N) vrsta = vrsta.concat(zelene.slice(0, N - vrsta.length));
+    if (vrsta.length < N) vrsta = vrsta.concat(zelene.filter(d => !utrdi.includes(d)).slice(0, N - vrsta.length));
     vrsta = premesaj(vrsta);
   }
   const zacZel = stej(izbObm, izbNac).z;
@@ -942,7 +949,7 @@ function narobe(e, d, cilj) {
   ZVOK.narobe();
   const v = $('vprasanje'); v.classList.remove('narobe'); void v.offsetWidth; v.classList.add('narobe');
   sel(d.k).forEach(s => { s.classed('blisk', true); setTimeout(() => s.classed('blisk', false), 700); });
-  pokaziObl(e.clientX, e.clientY, 'To je ' + opis(d), 1300);
+  pokaziObl(e.clientX, e.clientY, `To ${jeSo(d)} ` + opis(d), 1300);
   igra.poskus++;
   if (igra.poskus > 3) {
     zig('ZGREŠENO', false);
@@ -958,7 +965,7 @@ function narobe(e, d, cilj) {
       svg.transition().duration(800).call(zoom.transform, xy.t).on('end interrupt', () => {
         sel(cilj.k).forEach(s => s.classed('pulz', true));
         const [sx, sy] = xy.t.apply(xy.c);
-        oblTrajen = true; pokaziObl(sx, sy - xy.vis * xy.t.k / 2, 'Tukaj je ' + opis(cilj) + (igra.nacin === 'mesto' ? ` · ${cilj.p}` : ''));
+        oblTrajen = true; pokaziObl(sx, sy - xy.vis * xy.t.k / 2, `Tukaj ${jeSo(cilj)} ` + opis(cilj) + (igra.nacin === 'mesto' ? ` · ${cilj.p}` : ''));
         setTimeout(() => { sel(cilj.k).forEach(s => s.classed('pulz', false)); oblTrajen = false; skrijObl(); igra.zaklenjeno = false; naprej(0); }, 2200);
       });
     }, 450);
@@ -1016,11 +1023,11 @@ function koncaj() {
   $('k-niz').textContent = igra.maxNiz; $('k-cas').textContent = Math.floor(sek / 60) + ':' + String(sek % 60).padStart(2, '0');
   $('k-zig').style.setProperty('--c', proc >= 80 ? 'var(--g1)' : proc >= NIZEK_REZULTAT ? '#d99a00' : 'var(--miss)');
   $('k-zig-t').textContent = proc === 100 ? 'popolno' : proc >= 80 ? 'odlično' : proc >= NIZEK_REZULTAT ? 'dobro' : 'vadi še';
-  $('k-pod2').textContent = 'Prispeli: ' + obmocje(igra.obm).ime;
+  $('k-pod2').textContent = 'Cilj: ' + obmocje(igra.obm).ime;
   $('k-zig-t').dataset.x = 1;
   $('k-naslov').textContent = proc === 100 ? 'Popolno! 🏆' : proc >= 80 ? 'Odlično! 🎉' : proc >= NIZEK_REZULTAT ? 'Dobro! 👍' : 'Vadi še malo 💪';
   const c = stej(igra.obm, igra.nacin), novih = c.z - igra.zacZel;
-  $('k-pod').textContent = `${NACINI[igra.nacin]} · ${n} držav v krogu`;
+  $('k-pod').textContent = `${NACINI[igra.nacin]} · ${drzavBes(n)} v krogu`;
   $('k-obvlad').innerHTML = (novih > 0 ? `<span class="novi">+${novih} ${novih === 1 ? 'nova zelena' : novih === 2 ? 'novi zeleni' : novih < 5 ? 'nove zelene' : 'novih zelenih'}</span>` : '') + napredekHTML(igra.obm, igra.nacin)
     + (c.z === c.n ? `<div class="rekord" style="margin-top:8px">Vse zeleno! Obvladaš ${TOZILNIK[igra.obm]} 🏆</div>` : '');
   if (c.z === c.n && igra.zacZel < c.n) setTimeout(() => { pasica(igra.obm === 'svet' ? 'Obvladaš cel svet! 🌍' : 'Obvladaš ' + TOZILNIK[igra.obm] + '!'); konfeti(); }, 900);
@@ -1129,7 +1136,7 @@ async function narisiLestvico(el, obm) {
   const vrstice = await rpc('sola_zemljevid_lestvica', { p_student: ucenec.id, p_obmocje: obm, p_razred: tekZav === 'razred' ? razred : null });
   let html;
   if (!Array.isArray(vrstice)) html = '<div class="prazno">Lestvica trenutno ni na voljo.</div>';
-  else if (!vrstice.length) html = '<div class="prazno">Še nihče. Bodi prvi! 🏁</div>';
+  else if (!vrstice.length) html = '<div class="prazno">Lestvica je še prazna. Čaka nate! 🏁</div>';
   else {
     html = '<ol class="lest">';
     vrstice.forEach((r, i) => { if (i && r.mesto > vrstice[i - 1].mesto + 1) html += '<li class="vmes">⋯</li>'; html += lestvicaLi(r, obm); });
@@ -1153,7 +1160,7 @@ async function narisiVecno(obm) {
   }
   const vse = vecnaPodatki[obm], vidne = vecnaVse ? vse : vse.filter(r => r.mesto <= 3 || r.jaz);
   let html = `<div class="vecna-vrh"><b>🏆 Najboljši vseh časov: ${esc(obm === 'svet' ? 'cel svet' : tekIme(obm))}</b><span>tekmovanje na čas</span></div>`;
-  if (!vse.length) html += '<div class="prazno">Še nihče. Bodi prvi! 🏁</div>';
+  if (!vse.length) html += '<div class="prazno">Lestvica je še prazna. Čaka nate! 🏁</div>';
   else {
     html += '<ol class="lest">';
     vidne.forEach((r, i) => { if (i && r.mesto > vidne[i - 1].mesto + 1) html += '<li class="vmes">⋯</li>'; html += lestvicaLi(r, obm); });
@@ -1320,7 +1327,7 @@ function tekKlik(e, d, f) {
   ZVOK.narobe(); kazenBlisk();
   const v = $('vprasanje'); v.classList.remove('narobe'); void v.offsetWidth; v.classList.add('narobe');
   sel(d.k).forEach(s => { s.classed('blisk', true); setTimeout(() => s.classed('blisk', false), 500); });
-  pokaziObl(e.clientX, e.clientY, 'To je ' + opis(d), 1000);
+  pokaziObl(e.clientX, e.clientY, `To ${jeSo(d)} ` + opis(d), 1000);
   if (tek.napakeTu < 3) { plavajoce(e.clientX, e.clientY, '+3 s', true); return; }
   // tretja napaka: država utripne, +10 s, naprej (ura med prikazom stoji, ker otrok le gleda)
   tek.kazen += KAZEN_ZGRESENO; tek.zgresenih++;
@@ -1335,7 +1342,7 @@ function tekKlik(e, d, f) {
       if (tek !== t0) return;
       sel(cilj.k).forEach(s => s.classed('pulz', true));
       const [sx, sy] = xy.t.apply(xy.c);
-      oblTrajen = true; pokaziObl(sx, sy - xy.vis * xy.t.k / 2, 'Tukaj je ' + opis(cilj));
+      oblTrajen = true; pokaziObl(sx, sy - xy.vis * xy.t.k / 2, `Tukaj ${jeSo(cilj)} ` + opis(cilj));
       tek.cas = setTimeout(() => {
         if (tek !== t0) return;
         sel(cilj.k).forEach(s => s.classed('pulz', false)); oblTrajen = false; skrijObl();
@@ -1383,7 +1390,7 @@ async function tekKoncaj() {
   if (!tek || tek.obm !== obm) return; // otrok je medtem že odšel
   $('tk-obm').textContent = 'CILJ · ' + tekIme(obm).toUpperCase();
   $('tk-cas').textContent = fmtCas(cas);
-  $('tk-drzav').textContent = n; $('tk-napak').textContent = tek.napak; $('tk-kazen').textContent = Math.round(tek.kazen / 1000) + ' s';
+  $('tk-drzav').textContent = n; $('tk-drzav').nextElementSibling.textContent = drzavBes(n, false); $('tk-napak').textContent = tek.napak; $('tk-kazen').textContent = Math.round(tek.kazen / 1000) + ' s';
   let rekordHTML, naslov = 'Na cilju!';
   if (prej == null) rekordHTML = '<span class="rekord">Prvi čas na tem območju! 🎉</span>';
   else if (cas < prej) { naslov = 'Nov rekord!'; rekordHTML = `<span class="rekord">Nov osebni rekord! Hitreje za ${fmtCas(prej - cas).replace(' s', '')} s 🎉</span>`; }
@@ -1415,7 +1422,7 @@ async function narisiProjektor() {
   $('p-zav').innerHTML = `<button class="chip trd" data-r="" aria-pressed="${!pRaz}">Cela šola</button>` + rs.map(r => `<button class="chip trd" data-r="${esc(r)}" aria-pressed="${r === pRaz}">${esc(r)}</button>`).join('');
   const vrstice = await rpc('sola_zemljevid_lestvica', { p_student: null, p_obmocje: pObm, p_razred: pRaz });
   if (!Array.isArray(vrstice)) { $('p-lest').innerHTML = '<li class="proj-prazno" style="background:none">Lestvica trenutno ni na voljo.</li>'; return; }
-  if (!vrstice.length) { $('p-lest').innerHTML = '<li class="proj-prazno" style="background:none">Še nihče. Kdo bo prvi? 🏁</li>'; return; }
+  if (!vrstice.length) { $('p-lest').innerHTML = '<li class="proj-prazno" style="background:none">Lestvica je še prazna. Kdo bo prvi na njej? 🏁</li>'; return; }
   $('p-lest').innerHTML = vrstice.filter(r => r.mesto <= 10).map(r => {
     const medalja = ['🥇', '🥈', '🥉'][r.mesto - 1] || r.mesto + '.';
     const prvak = pObm === 'svet' && r.mesto === 1 ? '<span class="prvak">👑 SVETOVNI PRVAK</span>' : '';
@@ -1619,6 +1626,8 @@ const tekmaIzNaslova = new URLSearchParams(location.search).get('tekma');
 // Novosti (js/zemljevid-novo.js: Obris, Poimenuj, Skrivnostna država, posebne poti, smerokaz): od 29. 12. 2026 ZA VSE (Nino: »ready to be published for all students«), tudi za goste.
 // Če bi bilo treba novosti hitro umakniti: NOVO_ZA_VSE = false (potem jih vidijo samo računi v NOVO_VIDI).
 const NOVO_ZA_VSE = true, NOVO_VIDI = ['pik5'];
+// Popotnik (js/zemljevid-popotnik.js: Čez meje, vozila, utrjevanje; 29. 12. 2026): zaenkrat SAMO za pik5. Za vse: true.
+const POPOTNIK_ZA_VSE = false;
 const zazeni = () => nalozi().then(() => {
   if (!obmocje()) izbObm = 'Evropa';
   narisiIzbiro(); fit(obmocje(), 0);
@@ -1626,7 +1635,7 @@ const zazeni = () => nalozi().then(() => {
 }).catch(err => { $('nalaga').textContent = 'Zemljevida ni bilo mogoče naložiti.'; console.error(err); });
 if (NOVO_ZA_VSE || (ucenec && NOVO_VIDI.includes(String(ucenec.username).toLowerCase()))) {
   const nalozeno = src => new Promise(r => { const s = document.createElement('script'); s.src = src; s.onload = s.onerror = r; document.head.append(s); });
-  Promise.all([nalozeno('js/zemljevid-zanimivosti.js?v=1'), nalozeno('js/zemljevid-namigi.js?v=6'), nalozeno('js/zemljevid-namigi-svet.js?v=1')]).then(() => nalozeno('js/zemljevid-novo.js?v=13')).then(() => nalozeno('js/zemljevid-lupa.js?v=1')).then(() => nalozeno('js/zemljevid-dirka.js?v=1')).then(zazeni);
+  Promise.all([nalozeno('js/zemljevid-zanimivosti.js?v=2'), nalozeno('js/zemljevid-namigi.js?v=7'), nalozeno('js/zemljevid-namigi-svet.js?v=2')]).then(() => nalozeno('js/zemljevid-novo.js?v=14')).then(() => nalozeno('js/zemljevid-lupa.js?v=1')).then(() => nalozeno('js/zemljevid-dirka.js?v=2')).then(() => POPOTNIK_ZA_VSE || (ucenec && NOVO_VIDI.includes(String(ucenec.username).toLowerCase())) ? nalozeno('js/zemljevid-popotnik.js?v=1') : 0).then(zazeni);
 } else zazeni();
 </script>
 </body>

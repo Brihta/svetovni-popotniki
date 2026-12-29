@@ -243,7 +243,7 @@ function obrisSVG(d, bliznji = false) {
 }
 function namigObris(d, poskus) {
   if (igra.nacin !== 'obris' || poskus < 2) return '';
-  return poskus === 2 ? `Začne se na <b>${d.sl[0]}</b>` : `To je <b>${d.sl}</b>`;
+  return poskus === 2 ? `Začne se na <b>${d.sl[0]}</b>` : `To ${jeSo(d)} <b>${d.sl}</b>`;
 }
 function izbireZa(d) {
   // napačni odgovori: najprej bližnje države z istega območja, da ni prelahko
@@ -299,7 +299,7 @@ narobe = function (e, d, cilj) {
   narobePrej(e, d, cilj);
   const el = $('smer');
   if (igra.poskus > 3) { el.classList.remove('on'); if (igra.nacin === 'poimenuj') $('izbire').querySelectorAll('button').forEach(b => { b.classList.toggle('prava', b.dataset.k === cilj.k); b.disabled = true; }); return; }
-  if (igra.nacin === 'poimenuj') { el.innerHTML = `${d.sl} je tam, kjer je utripnilo. Poskusi še enkrat.`; el.classList.add('on'); return; }
+  if (igra.nacin === 'poimenuj') { el.innerHTML = `Tam, kjer je utripnilo, ${jeSo(d)} ${d.sl}. Poskusi še enkrat.`; el.classList.add('on'); return; }
   const k = kot(d, cilj), obris = namigObris(cilj, igra.poskus);
   const kje = meji(d, cilj) ? `Zelo blizu! Pojdi proti <b>${stran8(k)}</b>, državi mejita.` : `Pojdi proti <b>${stran8(k)}</b>, še okoli ${fmtKm(kmMed(d, cilj))}.`;
   el.innerHTML = puscica(k) + `<span>${kje}${obris ? ' ' + obris + '.' : ''}</span>`;
@@ -425,7 +425,7 @@ const alGumbSvet = () => '<button class="velik trd" data-igra="svet">🌍\u00a0 
 function alNapis(n, zlatih, celina, vCelini) {
   const vseh = ZIGOV.length;
   if (!n) return `<div class="al-napis"><b class="naslov">Tvoj album čaka na prvi žig!</b>Za vsako skrivnostno državo, ki jo najdeš, dobiš žig: bronast, srebrn ali zlat. Države iz Evrope te čakajo v današnji igri, države z vsega sveta pa v igri Cel svet.<div class="al-gumba">${alGumbDan()}${alGumbSvet()}</div></div>`;
-  if (n === vseh) return `<div class="al-napis poln"><b class="naslov">🏆\u00a0 Album je poln!</b>Vseh ${vseh} držav sveta je v tvojem albumu. ${zlatih === vseh ? 'In vsi žigi so zlati. Bravo!' : 'Nov izziv: naj bodo vsi žigi zlati. Z vsako igro lahko žig še izboljšaš.'}</div>`;
+  if (n === vseh) return `<div class="al-napis poln"><b class="naslov">🏆\u00a0 Album je poln!</b>Vseh ${vseh} držav je v tvojem albumu. ${zlatih === vseh ? 'In vsi žigi so zlati. Bravo!' : 'Nov izziv: naj bodo vsi žigi zlati. Z vsako igro lahko žig še izboljšaš.'}</div>`;
   return vCelini === ZIGOV.filter(k => NAMIGI.celina(k) === celina).length ? `<div class="al-napis poln"><b class="naslov">🏆\u00a0 ${celina} je zbrana!</b>Vseh ${vCelini} držav te celine je v tvojem albumu.</div>` : '';
 }
 /* nariše album; vrne, kaj je polno ('vse', celina ali null) */
@@ -550,13 +550,13 @@ function prKlik(e, d) {
   const obl = t => pokaziObl(e.clientX, e.clientY, opis(d) + ' · ' + t, 1300);
   if (!vObmocju(d, p.obm)) return obl('ni v Evropi');
   if (p.rez.some(r => r.k === d.k)) return obl('ta je že mimo');
-  if (p.ugibi.includes(d.k) || p.napake.includes(d.k)) return obl('to si že poskusil');
+  if (p.ugibi.includes(d.k) || p.napake.includes(d.k)) return obl('to si že poskusil/a');
   skrijObl();
   const c = prCilj(); if (d === c) return prNajdena();
   const kriv = p.odkriti.find(h => !NAMIGI.ustreza(h, d.k, c.k));
   if (!kriv) {
     p.ugibi.push(d.k); const h = prDodaj(d.k);
-    p.odziv = { ok: true, t: `<em>✓ ${d.sl} ustreza, a ni prava.${h ? ' Nov namig!' : ''}</em>${dejstvo(d) ? `<small>💡 ${dejstvo(d)}</small>` : ''}` };
+    p.odziv = { ok: true, t: `<em>✓ ${d.sl}: ustreza, a ni prava.${h ? ' Nov namig!' : ''}</em>${dejstvo(d) ? `<small>💡 ${dejstvo(d)}</small>` : ''}` };
     ton(700, 0, .1, .08, 'sine'); ton(930, .08, .14, .08, 'sine'); prNamigi(!!h);
   } else {
     const prej = NAMIGI.tocke(NAMIGI.zapis(c.k, true, p.napake.length)), vzet = p.odkriti.length > 1; p.napake.push(d.k); if (vzet) p.odkriti.pop();
@@ -706,7 +706,7 @@ async function prLestvica(el) {
   const zav = razred ? `<div class="zav"><button class="chip trd" data-zav="razred" aria-pressed="${prZav === 'razred'}">Moj razred</button><button class="chip trd" data-zav="sola" aria-pressed="${prZav === 'sola'}">Cela šola</button></div>` : '';
   let html = glava;
   if (!Array.isArray(v)) html += `<div class="prazno">Lestvica trenutno ni na voljo.${dan ? ' Tvoje točke so shranjene na tej napravi.' : ''}</div>`;
-  else if (!v.length) html += zav + '<div class="prazno">Ta teden še ni nihče igral. Začni prvi!</div>';
+  else if (!v.length) html += zav + '<div class="prazno">Ta teden še ni nihče igral. Lestvica čaka nate!</div>';
   else html += zav + '<ol class="lest">' + v.map((r, i) => (i && r.mesto > v[i - 1].mesto + 1 ? '<li class="vmes">⋯</li>' : '') + prLestVrstica(r)).join('') + '</ol>';
   if (dan && dan.poslano === -1) html += '<div class="namig-prijava">Današnje točke niso prišle na lestvico.</div>';
   el.innerHTML = html;

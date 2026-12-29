@@ -152,7 +152,7 @@ const NAMIGI_LASTNOSTI = {
   rdeca: { ikona: '🚩', namig: 'Na zastavi ima rdečo barvo.', ne: 'Na zastavi nima rdeče barve.', zakaj: 'na zastavi nima rdeče barve', zakajNe: 'ima na zastavi rdečo barvo', da: 'al ad at be bg by ch cz de dk es fr gb hr hu is it li lt lu lv mc md me mk mt nl no pl pt ro rs ru si sk tr', morda: 'sm va cy' },
   slov: { ikona: '💬', namig: 'Tam govorijo slovanski jezik, soroden slovenščini.', zakaj: 'nima slovanskega jezika', da: 'pl cz sk si hr ba rs me mk bg ua ru by', morda: 'xk md lv ee lt' },
   kralj: { ikona: '👑', namig: 'Tam imajo kralja ali kraljico.', zakaj: 'nima kralja', da: 'gb es nl be dk no se', morda: 'lu mc li ad va' },
-  jugo: { ikona: '🧩', namig: 'Nekoč je bila v isti državi kot Slovenija: v Jugoslaviji.', zakaj: 'ni bila v Jugoslaviji', da: 'si hr ba rs me mk xk', morda: '' },
+  jugo: { ikona: '🧩', namig: 'Nekoč je bila v isti državi kot Slovenija: v Jugoslaviji.', zakaj: 'ni del nekdanje Jugoslavije', da: 'si hr ba rs me mk xk', morda: '' },
 };
 /* deli Evrope se v virih razlikujejo: tu dotik ne velja za napako */
 const NAMIGI_DEL_TUDI = { ee: 'S', lv: 'S', lt: 'S', gb: 'S', ie: 'S', hr: 'SR J', ro: 'V SR', gr: 'JV', bg: 'V J', al: 'J', ba: 'J', me: 'J', mk: 'J', rs: 'J', xk: 'J', de: 'Z', at: 'Z', ch: 'Z', li: 'Z', si: 'J JV', pl: 'V', cz: 'V', sk: 'V', hu: 'V', md: 'JV', cy: 'JV', tr: 'J', mc: 'J', fr: 'J' };
@@ -194,6 +194,7 @@ const NAMIGI = (() => {
   const vAziji = k => drz(k).c.includes('Azija');
   const znan = k => P[k].znan.replace(/^\+/, ''), jeZnan = k => `Tam ${P[k].znan[0] === '+' ? 'so' : 'je'} ${znan(k)}`;
   const MNOZINA = { 'Združeni arabski emirati': 'Združene arabske emirate', 'Marshallovi otoki': 'Marshallove otoke', 'Salomonovi otoki': 'Salomonove otoke', 'Zelenortski otoki': 'Zelenortske otoke', Bahami: 'Bahame', Filipini: 'Filipine', Komori: 'Komore', Maldivi: 'Maldive', 'Sejšeli': 'Sejšele', 'Sveti Tomaž in Princ': 'Svetega Tomaža in Princ', 'Sveti Krištof in Nevis': 'Svetega Krištofa in Nevis', 'Sveti Vincencij in Grenadine': 'Svetega Vincencija in Grenadine' };
+  const V_MNOZINI = new Set('bs ph km mv sc mh sb cv ae us'.split(' '));
   const tozilnik = ime => MNOZINA[ime] || ime.replace(/a(?=\s|$)/g, 'o');   // Italija → Italijo, Črna gora → Črno goro; moška in srednja imena so enaka
   const prva = k => [...drz(k).sl][0].toLocaleUpperCase('sl');
   const crka = c => `<b class="crka">${c}</b>`;
@@ -231,7 +232,7 @@ const NAMIGI = (() => {
   }
   /* zakaj država u ne ustreza namigu */
   function zakaj(h, u, c) {
-    const ime = `<b>${drz(u).sl}</b> `;
+    const ime = `${V_MNOZINI.has(u) ? 'Država ' : ''}<b>${drz(u).sl}</b> `;   // množinska imena: »Država Maldivi leži …«
     if (h.id === 'celina') return `${ime}leži ${vCelini(u)}.`;
     if (U.L[h.id]) return ime + (h.x ? U.L[h.id].zakaj : U.L[h.id].zakajNe) + '.';
     if (h.id === 'del') return `${ime}leži ${P[u] ? vDelu(u) : vCelini(u)}.`;
