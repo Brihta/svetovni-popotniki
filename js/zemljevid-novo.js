@@ -127,7 +127,6 @@ document.head.insertAdjacentHTML('beforeend', `<style>
   #pr-konec .potni { width: min(900px, 100%); } #pr-uvod .potni { width: min(520px, 100%); }
   /* album žigov: čez cel zaslon, nad potnim listom */
   .skr-kartica .pr-st-zigov { display: block; background: none; border: 0; color: #ffd35c; padding: 8px 0 5px; margin: 0; font-weight: 900; text-align: left; text-decoration: underline; text-underline-offset: 3px; } .pr-zbrani[data-album] { cursor: pointer; }
-  .skr-kartica .al-zaprt { margin: 4px 0 0; font-weight: 700; }
   body:has(#pr-album.on) .vrh { display: none; } #pr-album { padding: 10px; } #pr-album .potni { width: min(1120px, 100%); height: 100%; max-height: none; display: flex; flex-direction: column; overflow: hidden; }
   #pr-album .platnica { flex: none; padding: 9px 12px 8px 18px; } #pr-album .platnica svg { width: 38px; height: 38px; } #pr-album .platnica > div { flex: 1; } .al-zapri { width: 46px; height: 46px; flex: none; font-size: 1.25rem; font-weight: 900; color: var(--ink); }
   .al-telo { flex: 1; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; position: relative; } .al-telo .stran { min-height: 100%; padding-top: 12px; }
@@ -386,11 +385,11 @@ const prZig = t => { const z = NAMIGI.zig(t); if (!z) return ''; const [zv, ime,
 
 /* kartica v potnem listu z zbranimi žigi */
 function narisiPrimKartico() {
-  const r = S.sd.dni[danKljuc()], z = prZacet(), zigi = prZbrani(), odprt = prAlbumOdprt();
+  const r = S.sd.dni[danKljuc()], z = prZacet(), zigi = prZbrani();
   $('pr-karta').innerHTML = `<b>🕵️ Skrivnostna država</b><p>${r ? `Današnja igra je končana: ${tock(r.toc)}. Jutri te čakajo nove države.` : z ? `Današnja igra te čaka. Končano: ${z.rez.length} od ${NAMIGI.NA_DAN}.` : 'Vsak dan tri države v Evropi. Pokaži, kaj veš, in zberi namige!'}</p>`
     + `<button class="trd glavni" data-s="dan">${r ? 'Poglej rezultat' : z ? 'Nadaljuj' : 'Današnja igra'}</button><button class="trd" data-s="svet">🌍 Cel svet</button><button class="trd" data-s="Evropa">Vaja: Evropa</button>`
-    + (odprt ? '<button class="trd" data-album id="pr-album-gumb">📖 Album žigov</button>' : '<p class="al-zaprt">📖 Album žigov se odpre, ko končaš začeto državo.</p>')
-    + (zigi.length ? `<div class="pr-zbrani"${odprt ? ' data-album' : ''}>${odprt ? `<button class="pr-st-zigov">Žigi: ${zigi.length} od ${ZIGOV.length}</button>` : `<p>Žigi: ${zigi.length} od ${ZIGOV.length}</p>`}<div>${zigi.map(([k, t]) => { const g = ZIGI[NAMIGI.zig(t)], d = PO_K.get(k); return `<span style="--c:${g[2]};--b:${g[3]}" title="${d.sl}: ${g[1]} žig"><img src="${zastava(k)}" alt="${d.sl}, ${g[1]} žig"><i aria-hidden="true">${g[0]}</i></span>`; }).join('')}</div></div>` : '');
+    + '<button class="trd" data-album id="pr-album-gumb">📖 Album žigov</button>'
+    + (zigi.length ? `<div class="pr-zbrani" data-album><button class="pr-st-zigov">Žigi: ${zigi.length} od ${ZIGOV.length}</button><div>${zigi.map(([k, t]) => { const g = ZIGI[NAMIGI.zig(t)], d = PO_K.get(k); return `<span style="--c:${g[2]};--b:${g[3]}" title="${d.sl}: ${g[1]} žig"><img src="${zastava(k)}" alt="${d.sl}, ${g[1]} žig"><i aria-hidden="true">${g[0]}</i></span>`; }).join('')}</div></div>` : '');
 }
 $('pr-karta').onclick = e => {
   if (e.target.closest('[data-album]')) return prAlbum();
@@ -398,9 +397,8 @@ $('pr-karta').onclick = e => {
 };
 
 /* album žigov (Nino, 29. 12. 2026): vseh 163 iskanih držav, stran za vsako celino, zbrane in manjkajoče. Rusija je v Evropi, Turčija v Aziji, vsaka samo enkrat.
-   Med začeto državo dnevne igre je zaprt: igra najprej izbira države brez žiga, zato bi seznam manjkajočih pomagal pri odgovoru. */
+   V potnem listu je vedno odprt, tudi med začeto dnevno igro (Nino, 29. 12. 2026: zapora je bila nerazumljiva). */
 const prZbrani = () => ZIGOV.filter(k => S.sd.zigi[k] > 0).map(k => [k, S.sd.zigi[k]]).sort((a, b) => b[1] - a[1]);
-const prAlbumOdprt = () => { const z = prZacet(); return !(z && z.stanje === 'igra'); };
 /* boljši rezultat ostane; vrne število novih žigov */
 function prDodajZige(rez, svet) {
   let novih = 0;
@@ -449,7 +447,6 @@ function alNarisi() {
 /* konfeti samo enkrat na obisk za vsako polno celino in za poln album */
 function alSlavi(polno) { if (!polno || alSlavili.has(polno)) return; alSlavili.add(polno); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) konfeti(); }
 function prAlbum(celina = null, odpiralec = 'pr-album-gumb') {
-  if (!prAlbumOdprt()) return;
   ton(1, 0, .01, .0001, 'sine'); alIzbira = 'vsi'; if (celina) alCelina = celina; const polno = alNarisi();
   alOzadje = document.querySelector('.zaves.on'); alOdpiralec = odpiralec; if (alOzadje) alOzadje.inert = true;
   $('pr-album').classList.add('on'); $('al-telo').scrollTop = 0; $('al-zapri').focus({ preventScroll: true }); alSlavi(polno);
@@ -659,7 +656,7 @@ async function prPokaziKonec(r, dan, obm = 'Evropa') {
   $('pk-vrsta').textContent = dan ? `DANAŠNJA IGRA · ${fmtDan(dan)}` : prVrstaIgre(obm);
   $('pk-glava').textContent = naj === NAMIGI.NA_DAN ? 'Vse tri najdene!' : naj ? 'Dobro iskanje!' : 'Igra je končana';
   $('pk-telo').innerHTML = `<div class="tk-cas">${r.toc}</div><p class="pr-pod-cas">od ${NAJVEC} možnih točk${dan || obm === 'svet' ? '' : ' · vaja ne da žigov'}</p>${r.novih ? `<p class="pr-novi">📖 ${r.novih} ${NAMIGI.sklon(r.novih, 'nov žig', 'nova žiga', 'novi žigi', 'novih žigov')} v albumu!</p>` : ''}
-    <div class="gumbi"><button class="velik trd" id="pk-vaja">${dan ? '🌍 Cel svet' : 'Še enkrat'}</button>${(dan || obm === 'svet') && prAlbumOdprt() ? '<button class="tih trd" id="pk-album">📖 Album žigov</button>' : ''}<button class="tih trd" id="pk-meni">Potni list</button></div>${dan ? '<div class="t-lest" id="pk-lest"></div>' : ''}
+    <div class="gumbi"><button class="velik trd" id="pk-vaja">${dan ? '🌍 Cel svet' : 'Še enkrat'}</button>${dan || obm === 'svet' ? '<button class="tih trd" id="pk-album">📖 Album žigov</button>' : ''}<button class="tih trd" id="pk-meni">Potni list</button></div>${dan ? '<div class="t-lest" id="pk-lest"></div>' : ''}
     <h2>Te države zdaj poznaš</h2><div class="pr-karte">${r.rez.map(x => { const d = PO_K.get(x.k);
       return `<article class="${x.ok ? 'ok' : 'ne'}">${prGlava(d, x.ok ? '✓ Najdena' : '🏳️ Predana', prZig(NAMIGI.tocke(x)))}<p class="pr-racun">${prRacun(x)}</p>${prPodatki(d)}<p class="dejstvo">💡 ${dejstvo(d)}</p></article>`; }).join('')}</div>`;
   $('pk-vaja').onclick = () => { ton(1, 0, .01, .0001, 'sine'); if (dan) { prUvod('svet'); } else prZacni(obm); }; $('pk-meni').onclick = () => meni();

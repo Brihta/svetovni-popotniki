@@ -85,7 +85,7 @@ RPC `sola_zemljevid_shrani`, ki zavrne čas pod 0,4 s na državo in napačno št
   - **Album žigov** (Ninova želja, 29. 12. 2026): gumb na kartici, vrstica »Žigi: 6 od 163« in sličice odprejo pregled vseh 163 iskanih držav (37 evropskih, 126 drugih). Stran za vsako celino s svojim štetjem,
     znotraj nje pokrajine; Rusija je v Evropi, Turčija v Aziji, vsaka samo enkrat (Iran v Zahodni Aziji, Južni Sudan v Vzhodni Afriki). Zbran žig pokaže zastavo, barvo in točke, dotik odpre celo kartico;
     manjkajoč je siv obris, dotik pove le, v kateri igri ga dobiš (brez dejstev o državi). Preklop Vsi / Zbrani / Manjkajo.
-    Med začeto državo dnevne igre je album zaprt, ker bi seznam manjkajočih pomagal pri odgovoru.
+    Album je vedno odprt, tudi ko je dnevna igra začeta (zapora med začeto državo je bila za otroka nerazumljiva; Nino, 29. 12. 2026).
   - **Od kod so žigi**: dnevna igra (strežnik jih izračuna iz shranjenih iger) in končana igra Cel svet, poljubno velikokrat, obvelja najboljši rezultat. Vaja: Evropa žigov ne da.
     Žigi igre Cel svet čakajo v `S.sd.svet`, dokler jih funkcija `sola_zemljevid_svet_zigi` ne potrdi (`supabase_zemljevid_svet_zigi.sql` v repozitoriju `sola`, ZAGNANO 29. 12. 2026).
     Brez nje igra deluje, žigi ostanejo na napravi in se po zagonu pošljejo sami. Lestvica bere samo dnevno igro. Ob spremembi točk ali seznama držav popravi tudi ta SQL.
