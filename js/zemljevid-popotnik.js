@@ -1,6 +1,7 @@
 /* Zemljevid sveta: popotnik (Claudio, 29. 12. 2026). Naloži jo zemljevid-igra.html za js/zemljevid-dirka.js, dokler ni POPOTNIK_ZA_VSE = true, samo za pik5.
-   1. Čez meje: nova igra. Od začetne države do cilja potuješ samo po sosednjih državah. Najkrajša pot brez pomoči = tri zvezdice. Vsaka prvič prečkana meja gre v zbirko.
-      Danes = ista pot za vse (en izziv na dan, šteje dneve zapored), sicer naključna pot: kratka, srednja ali dolga.
+   1. Čez meje (predelano 30. 12. 2026, Nino: »make it so students need to really think«): uganka z načrtovanjem. Otrok vnaprej načrta celo pot po sosednjih državah,
+      ki mora držati vsa pravila (prepovedi, postanki z namigi, število mej). Igra med načrtovanjem ne pove, ali je prav; trije poskusi, tri vprašanja o državah.
+      Uganke ustvari in preverja js/zemljevid-uganke.js (preizkus: node preveri-uganke.js). Današnja uganka je ista za vse, ob koncu tedna mojstrska.
    2. Vozila: vsako odkritje (zelena država v katerem koli načinu, žig skrivnostne države, prečkana meja) šteje eno točko; z njimi se odklepajo vozila,
       ki potujejo po progi na dnu zaslona. Nič se ne kupuje in nič se ne izgubi.
    3. Utrjevanje: v krog prideta največ dve zeleni državi, ki je otrok ni videl vsaj 3 dni. Kdor uganko enkrat zadene, je sicer ne bi nikoli več ponovil.
@@ -28,28 +29,14 @@ const POD = [
   { id: 'cm-af', ime: 'Afrika', cel: 'Afrika', ext: [[-20, -35], [52, 37]] },
   { id: 'cm-am', ime: 'Amerika', cel: ['Severna Amerika', 'Južna Amerika'], ext: [[-125, -55], [-35, 58]] },
 ];
-const STOPNJE = [{ i: 1, ime: 'Kratka', od: 2, do: 3, e: '🚲' }, { i: 2, ime: 'Srednja', od: 4, do: 5, e: '🚂' }, { i: 3, ime: 'Dolga', od: 6, do: 9, e: '🚀' }];
+const STOPNJE = UGANKE.STOPNJE;
 const vPod = (d, p) => [].concat(p.cel).some(c => d.c.includes(c)) && M.has(d.k);
 POD.forEach(p => { p.k = new Set(IGRA_DRZAVE.filter(d => vPod(d, p)).map(d => d.k)); p.k.forEach(k => PO_K.get(k).c.push(p.id)); });
 const vsehMej = new Set(); M.forEach((s, a) => s.forEach(b => { if (POD.some(p => p.k.has(a) && p.k.has(b))) vsehMej.add(kljucMeje(a, b)); }));
-const sosedi = (k, p) => [...M.get(k)].filter(x => p.k.has(x));
-/* razdalje (število mej) od države z do vseh drugih v področju */
-function razdalje(z, p) { const r = new Map([[z, 0]]), v = [z]; while (v.length) { const a = v.shift(); sosedi(a, p).forEach(b => { if (!r.has(b)) { r.set(b, r.get(a) + 1); v.push(b); } }); } return r; }
-function najkrajsa(z, c, p) { const r = razdalje(c, p), pot = [z]; while (pot.at(-1) !== c) pot.push(sosedi(pot.at(-1), p).find(x => r.get(x) === r.get(pot.at(-1)) - 1)); return pot; }
-/* začetek in cilj: brez držav, ki jih otrok na tem zemljevidu komaj vidi */
-const DROBNE = new Set('ad li lu mc sm va mt cy bh qa sg xk me'.split(' '));
-function izberiPot(p, st, nak = Math.random) {
-  const vse = [...p.k].filter(k => !DROBNE.has(k) && k !== 'ru').sort();
-  for (let i = 0; i < 400; i++) {
-    const z = st.i === 0 ? 'si' : vse[Math.floor(nak() * vse.length)], r = razdalje(z, p);
-    const c = vse.filter(k => k !== z && r.get(k) >= st.od && r.get(k) <= st.do && !(S.cm.zadnja === z + k)); if (c.length) return { z, c: c[Math.floor(nak() * c.length)] };
-  }
-  return null;
-}
 const seme = t => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h = Math.imul(h ^ h >>> 15, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; };
-/* današnja pot: vedno iz Slovenije, da otrok sčasoma spozna vso okolico; cilj se ponovi šele, ko so bili na vrsti vsi */
-const DNEVNI = (() => { const r = razdalje('si', POD[0]), n = seme('cez-meje'), a = [...POD[0].k].filter(k => !DROBNE.has(k) && r.get(k) >= 3).sort(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(n() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; })();
-function dnevna(dan = danes()) { return { z: 'si', c: DNEVNI[Math.round(Date.parse(dan + 'T00:00:00Z') / 864e5) % DNEVNI.length] }; }
+/* današnja uganka: ista za vse, Evropa; od ponedeljka do petka težka, v soboto in nedeljo mojstrska */
+const dnevne = new Map();
+function dnevna(dan = danes()) { if (!dnevne.has(dan)) { const v = new Date(dan + 'T12:00:00Z').getUTCDay(), st = STOPNJE[v === 0 || v === 6 ? 2 : 1]; let u = null; for (let i = 0; i < 9 && !u; i++) u = UGANKE.ustvari(POD[0], st, M, seme(`uganka ${dan} ${i}`)); dnevne.set(dan, u); } return dnevne.get(dan); }
 function dniZapored() { let n = 0, z = S.cm.dni[danes()] ? 0 : -1; while (S.cm.dni[danes(z)]) { n++; z--; } return n; }
 
 /* ============ vozila ============ */
@@ -96,17 +83,23 @@ document.head.insertAdjacentHTML('beforeend', `<style>
   .cm-zv { font-size: 2.6rem; letter-spacing: .1em; line-height: 1; } .cm-zv span { filter: grayscale(1); opacity: .35; }
   .cm-pravila { list-style: none; margin: 0 0 6px; padding: 0; text-align: left; } .cm-pravila li { display: flex; gap: 10px; padding: 5px 0; line-height: 1.3; font-weight: 700; } .cm-pravila i { font-style: normal; font-size: 1.3rem; width: 1.4em; text-align: center; flex: none; }
   .cm-izb { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 6px 0 12px; } .cm-izb.tri { grid-template-columns: repeat(3, minmax(0, 1fr)); } .cm-izb button { padding: 9px 4px; font-weight: 900; line-height: 1.15; } .cm-izb small { display: block; color: var(--muted); font-size: .8rem; } .cm-izb [aria-pressed="true"] { background: var(--ink); color: #fff; } .cm-izb [aria-pressed="true"] small { color: #d8def0; }
-  body.cez .domov-wrap { display: none; }
+  .cm-zgoraj { width: min(640px, calc(100vw - 330px)); text-align: left; } .cm-smer { justify-content: flex-start; flex-wrap: wrap; gap: 2px 10px; } .cm-smer .skrit { font-family: Nunito, system-ui, sans-serif; font-size: 1.02rem; line-height: 1.25; font-weight: 700; } .cm-smer .skrit b { font-weight: 900; }
+  .cm-prav { list-style: none; margin: 6px 0 0; padding: 0; } .cm-prav li { display: flex; gap: 8px; padding: 3px 0; line-height: 1.25; font-weight: 600; font-size: .96rem; } .cm-prav i { font-style: normal; flex: none; width: 1.5em; text-align: center; } .cm-prav b { font-weight: 900; } .cm-prav .ne { color: #b3261a; } .cm-prav .ok { color: #14683f; }
+  .cm-odziv { border-top: 2px dashed rgba(24,33,59,.25); padding-top: 5px; } .cm-odziv ul { margin: 2px 0 0; padding-left: 1.2em; } .cm-odziv img { height: 20px; border: 1.5px solid var(--ink); border-radius: 3px; vertical-align: -4px; margin-right: 5px; }
+  .cm-spodaj .glavni { background: var(--g1); color: #fff; } .cm-spodaj [aria-pressed="true"] { background: var(--ink); color: #fff; } .cm-spodaj button:disabled { opacity: .5; }
+  .land.cm-krive, .mark.cm-krive { fill: #ff8f7a; stroke-width: 2.4; } .cm-vozi { font-size: 30px; text-anchor: middle; pointer-events: none; }
+  .cm-razlaga { text-align: left; line-height: 1.4; font-weight: 600; margin: 8px 0; } .cm-razlaga p { margin: 6px 0; } .cm-razlaga b { font-weight: 900; }
+  body.cez .domov-wrap, body.cez .napredek { display: none; }
   @media (max-width: 900px) { .cm-zgoraj { top: 62px; width: calc(100vw - 20px); } .cm-smer { font-size: 1.1rem; } }
-  @media (max-width: 620px) { .platnica { flex-wrap: wrap; } .garaza { flex: 1 1 100%; margin: 4px 0 0; } .cm-izb { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cm-spodaj { left: 8px; right: 62px; bottom: 8px; } .cm-sled { font-size: .86rem; } .cm-spodaj button { padding: 5px 10px; font-size: .92rem; } }
+  @media (max-width: 620px) { .platnica { flex-wrap: wrap; } .garaza { flex: 1 1 100%; margin: 4px 0 0; } .cm-izb { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cm-zgoraj { padding: 6px 10px; } .cm-prav li { font-size: .86rem; padding: 1px 0; } .cm-odziv { font-size: .88rem; } .cm-spodaj { left: 8px; right: 62px; bottom: 8px; } .cm-sled { font-size: .86rem; } .cm-spodaj button { padding: 5px 10px; font-size: .92rem; } }
 </style>`);
 
 /* ============ potni list: garaža in kartica ============ */
 document.querySelector('#zacetek .platnica').insertAdjacentHTML('beforeend', '<button class="garaza" id="garaza" aria-label="Moja vozila"></button>');
 $('pr-karta').insertAdjacentHTML('afterend', '<div class="cm-kartica" id="cm-karta"></div>');
 document.body.insertAdjacentHTML('beforeend', `
-  <div class="cm-zgoraj" id="cm-zgoraj"><div class="cm-smer" id="cm-smer"></div><div class="cm-odziv" id="cm-odziv" role="status"></div></div>
-  <div class="cm-spodaj" id="cm-spodaj"><div><div class="cm-sled" id="cm-sled"></div><button class="trd" id="cm-nazaj">↩ Korak nazaj</button><button class="trd" id="cm-namig">💡 Namig</button></div></div>
+  <div class="cm-zgoraj" id="cm-zgoraj"><div class="cm-smer" id="cm-smer"></div><ul class="cm-prav" id="cm-pravila"></ul><div class="cm-odziv" id="cm-odziv" role="status"></div></div>
+  <div class="cm-spodaj" id="cm-spodaj"><div><div class="cm-sled" id="cm-sled"></div><button class="trd" id="cm-nazaj">↩ Nazaj</button><button class="trd" id="cm-vpr" aria-pressed="false"></button><button class="trd glavni" id="cm-pojdi">Odpotuj!</button></div></div>
   <div class="zaves" id="cm-okno"><div class="potni" style="width:min(560px,100%)"><div class="platnica"><svg><use href="#i-globus"/></svg><div><small id="cm-nad"></small><div class="naslov" id="cm-naslov"></div></div></div><div class="stran" id="cm-telo"></div></div></div>`);
 function narisiGarazo() {
   const n = odkritij(), i = vozilo(), v = VOZILA[i + 1], od = VOZILA[i][0];
@@ -114,9 +107,9 @@ function narisiGarazo() {
   narisiVozilo();
 }
 function narisiCmKartico() {
-  const d = S.cm.dni[danes()], z = dniZapored(), n = Object.keys(S.cm.meje).length, p = dnevna();
-  $('cm-karta').innerHTML = `<b class="n">🧭 Čez meje</b><p>Od Slovenije do cilja potuj samo po sosednjih državah. ${d ? `Današnja pot je končana: ${'⭐'.repeat(d)}` : `Današnji cilj: <b>${PO_K.get(p.c).sl}</b>.`}${z > 1 ? ` 🔥 ${z} ${sklon(z, 'dan', 'dneva', 'dnevi', 'dni')} zapored!` : ''}<br>Prečkane meje: ${n} od ${vsehMej.size}</p>`
-    + `${d ? '' : '<button class="trd glavni" data-cm="dan">Današnja pot</button>'}<button class="trd${d ? ' glavni' : ''}" data-cm="izbira">Izberi svojo pot</button>`;
+  const t = danes(), d = S.cm.dni[t], z = dniZapored(), n = Object.keys(S.cm.meje).length, kon = d || S.cm.dan && S.cm.dan.d === t && S.cm.dan.konec;
+  $('cm-karta').innerHTML = `<b class="n">🧭 Čez meje</b><p>Uganka za bistre glave: načrtuj pot, ki drži vsa pravila. ${d ? `Današnja uganka je rešena: ${'⭐'.repeat(d)}` : kon ? 'Današnje uganke ti ni uspelo rešiti. Jutri te čaka nova.' : ''}${z > 1 ? ` 🔥 ${z} ${sklon(z, 'dan', 'dneva', 'dnevi', 'dni')} zapored!` : ''}<br>Prečkane meje: ${n} od ${vsehMej.size}</p>`
+    + `${kon ? '' : '<button class="trd glavni" data-cm="dan">Današnja uganka</button>'}<button class="trd${kon ? ' glavni' : ''}" data-cm="izbira">Izberi uganko</button>`;
 }
 $('cm-karta').onclick = e => { const b = e.target.closest('[data-cm]'); if (!b) return; klikZvok(); if (b.dataset.cm === 'dan') uvod(); else izbira(); };
 const okno = (nad, naslov, html) => { $('cm-nad').textContent = nad; $('cm-naslov').textContent = naslov; $('cm-telo').innerHTML = html; $('cm-okno').classList.add('on'); $('cm-okno').querySelector('.potni').scrollTop = 0; };
@@ -130,24 +123,24 @@ $('garaza').onclick = () => {
 };
 
 /* ============ igra Čez meje ============ */
-let cm = null, obmPrej = null;   // cm = { p, st, dan, z, c, min, pot: [kode], napak, namigov, nove: [], konec }
-const PRAVILA = `<ul class="cm-pravila"><li><i>👆</i><span>Dotakni se države, ki <b>meji na državo, v kateri si</b>. Tja se premakneš.</span></li><li><i>🏁</i><span>Tako potuješ do cilja. Pot čez morje ni dovoljena.</span></li><li><i>⭐</i><span>Tri zvezdice dobiš za <b>najkrajšo pot</b> brez napake in brez namiga.</span></li></ul>`;
+let cm = null, obmPrej = null;   // cm = { p, st, dan, u: uganka, pot: [kode], poskus: porabljeni, vpr: preostala vprašanja, sprasuje, znane: Set, krive: [], izid, nove, konec, kje }
+const POSKUSOV = 3, VPRASANJ = 3, ime = k => PO_K.get(k).sl, mejB = n => `${n} ${sklon(n, 'meja', 'meji', 'meje', 'mej')}`, mejT = n => `${n} ${sklon(n, 'mejo', 'meji', 'meje', 'mej')}`;
+const PRAVILA = `<ul class="cm-pravila"><li><i>🗺️</i><span>Najprej preberi <b>vsa pravila</b>. Nato na zemljevidu načrtaj celo pot od začetka do cilja, vedno po sosednjih državah.</span></li><li><i>🤫</i><span>Igra ti med načrtovanjem <b>ne pove</b>, ali je prav. Najkrajša pot je vedno past!</span></li><li><i>🧳</i><span>Ko je načrt gotov, pritisni <b>Odpotuj!</b> Imaš 3 poskuse: prvi prinese ⭐⭐⭐.</span></li><li><i>❓</i><span>Trikrat lahko vprašaš o državi. Dobro premisli, o kateri.</span></li></ul>`;
 function uvod() {
-  const p = dnevna(), prvic = !S.cm.videl;
-  if (!prvic) return zacniCm(POD[0], STOPNJE[1], true);
+  if (S.cm.videl === 2) return zacniCm(null, null, true);
   $('zacetek').classList.remove('on');
-  okno('ČEZ MEJE · DANAŠNJA POT', `Slovenija → ${PO_K.get(p.c).sl}`, PRAVILA + '<div class="gumbi"><button class="velik trd" data-z>Začni</button><button class="tih trd" data-meni>Potni list</button></div>');
-  $('cm-telo').onclick = e => { if (e.target.closest('[data-z]')) { S.cm.videl = 1; shrani(); klikZvok(); zacniCm(POD[0], STOPNJE[1], true); } else if (e.target.closest('[data-meni]')) meni(); };
+  okno('ČEZ MEJE', 'Današnja uganka', PRAVILA + '<div class="gumbi"><button class="velik trd" data-z>Začni</button><button class="tih trd" data-meni>Potni list</button></div>');
+  $('cm-telo').onclick = e => { if (e.target.closest('[data-z]')) { klikZvok(); zacniCm(null, null, true); } else if (e.target.closest('[data-meni]')) meni(); };
 }
 function izbira() {
-  const p = POD.find(x => x.id === S.cm.pod) || POD[0], st = STOPNJE.find(x => x.i === S.cm.stop) || STOPNJE[0]; $('zacetek').classList.remove('on');
-  const zb = x => { const v = [...vsehMej].filter(m => x.k.has(m.slice(0, 2)) && x.k.has(m.slice(2))); return `${v.filter(m => S.cm.meje[m]).length} od ${v.length}`; };
-  okno('ČEZ MEJE', 'Izberi svojo pot', `${PRAVILA}<h2>Kje potuješ?</h2><div class="cm-izb">${POD.map(x => `<button class="trd" data-p="${x.id}" aria-pressed="${x === p}">${x.ime}<small>meje: ${zb(x)}</small></button>`).join('')}</div>
-    <h2>Kako dolga pot?</h2><div class="cm-izb tri">${STOPNJE.map(x => `<button class="trd" data-s="${x.i}" aria-pressed="${x === st}">${x.e} ${x.ime}<small>${x.i === 3 ? '6 ali več mej' : `${x.od} ali ${x.do} ${x.i === 1 ? 'meje' : 'mej'}`}</small></button>`).join('')}</div>
+  const p = POD.find(x => x.id === S.cm.pod) || POD[0], st = STOPNJE.find(x => x.i === S.cm.stop) || STOPNJE[0], R = S.cm.res = S.cm.res || {}; $('zacetek').classList.remove('on');
+  const res = (x, i) => { const n = (R[x.id.slice(3) + i] || [0])[0]; return n ? `rešenih: ${n}` : 'še nobena'; };
+  okno('ČEZ MEJE', 'Izberi uganko', `${PRAVILA}<h2>Kje potuješ?</h2><div class="cm-izb">${POD.map(x => `<button class="trd" data-p="${x.id}" aria-pressed="${x === p}">${x.ime}</button>`).join('')}</div>
+    <h2>Kako zahtevna uganka?</h2><div class="cm-izb tri">${STOPNJE.map(x => `<button class="trd" data-s="${x.i}" aria-pressed="${x === st}">${x.e} ${x.ime}<small>${x.opis}</small><small>${res(p, x.i)}</small></button>`).join('')}</div>
     <div class="gumbi"><button class="velik trd" data-z>Na pot!</button><button class="tih trd" data-meni>Potni list</button></div>`);
   $('cm-telo').onclick = e => { const a = e.target.closest('[data-p]'), b = e.target.closest('[data-s]');
     if (a) { S.cm.pod = a.dataset.p; shrani(); izbira(); } else if (b) { S.cm.stop = +b.dataset.s; shrani(); izbira(); }
-    else if (e.target.closest('[data-z]')) { S.cm.videl = 1; shrani(); klikZvok(); zacniCm(p, st, false); } else if (e.target.closest('[data-meni]')) meni(); };
+    else if (e.target.closest('[data-z]')) { klikZvok(); zacniCm(p, st, false); } else if (e.target.closest('[data-meni]')) meni(); };
 }
 function pocistiCm() {
   $('cm-okno').classList.remove('on'); if (!cm) return; cm = null; document.body.classList.remove('cez');
@@ -155,75 +148,103 @@ function pocistiCm() {
   const i = OBMOCJA.findIndex(o => o.id === izbObm); if (i >= 0 && izbObm.startsWith('cm-')) OBMOCJA.splice(i, 1);
   if (obmPrej !== null) { izbObm = obmPrej; obmPrej = null; }
 }
-const gCm = svg.append('g');   // črta poti in imena že obiskanih držav, zunaj povečave
-const razredi = pobrisi => ['cm-pot', 'cm-tu', 'cm-cilj', 'cm-namig', 'cm-prava'].forEach(r => { const je = k => !pobrisi && cm && (r === 'cm-tu' ? cm.pot.at(-1) === k : r === 'cm-pot' ? cm.pot.includes(k) : r === 'cm-cilj' ? cm.c === k : r === 'cm-namig' ? !!cm.sij && cm.sij.includes(k) : !!cm.prava && cm.prava.includes(k)); gL.selectAll('path').classed(r, f => !!f.d && je(f.d.k)); gM.selectAll('circle.mark').classed(r, m => je(m.d.k)); });
+const gCm = svg.append('g');   // črta načrta in imena držav v načrtu, zunaj povečave
+const ciljViden = () => cm && (cm.konec || cm.u.st === 1);
+const razredi = pobrisi => ['cm-pot', 'cm-tu', 'cm-cilj', 'cm-krive'].forEach(r => { const je = k => !pobrisi && !!cm && (r === 'cm-tu' ? cm.pot[cm.kje ?? cm.pot.length - 1] === k : r === 'cm-pot' ? cm.pot.includes(k) : r === 'cm-cilj' ? ciljViden() && cm.u.c === k : cm.krive.includes(k)); gL.selectAll('path').classed(r, f => !!f.d && je(f.d.k)); gM.selectAll('circle.mark').classed(r, m => je(m.d.k)); });
 function zacniCm(p, st, dnevni) {
-  const u = dnevni ? dnevna() : izberiPot(p, st); if (!u) return;
-  pocistiCm(); $('zacetek').classList.remove('on');
+  let u = null; if (dnevni) u = dnevna(); else for (let i = 0; i < 9 && !u; i++) { u = UGANKE.ustvari(p, st, M); if (u && i < 5 && S.cm.zadnja === u.z + u.c) u = null; }
+  if (!u) return pasica('Uganke ni bilo mogoče pripraviti. Poskusi znova.');
+  pocistiCm(); $('zacetek').classList.remove('on'); p = POD.find(x => x.id === u.p); st = STOPNJE.find(x => x.i === u.st);
   obmPrej = izbObm; OBMOCJA.push({ id: p.id, barva: '#0f5c63', ime: p.ime, ext: p.ext }); izbObm = p.id;
-  S.cm.zadnja = u.z + u.c; shrani();
-  cm = { p, st, dan: dnevni ? danes() : null, z: u.z, c: u.c, min: razdalje(u.z, p).get(u.c), pot: [u.z], napak: 0, namigov: 0, nove: [], konec: false, sij: null, prava: null };
+  S.cm.zadnja = u.z + u.c; S.cm.videl = 2; const t = danes(); if (dnevni && !(S.cm.dan && S.cm.dan.d === t)) S.cm.dan = { d: t, poskus: 0, vpr: VPRASANJ }; shrani();
+  const d = dnevni ? S.cm.dan : null;   // porabljeni poskusi današnje uganke ostanejo, tudi če otrok vmes odide
+  cm = { p, st, dan: dnevni ? t : null, u, pot: [u.z], poskus: d ? d.poskus : 0, vpr: d ? d.vpr : VPRASANJ, sprasuje: false, znane: new Set(), krive: [], izid: null, nove: [], konec: false };
   document.body.classList.add('cez'); $('nazaj-meni').style.display = '';
   gL.selectAll('path').attr('class', f => 'land ' + (!f.d ? 'neigra' : p.k.has(f.d.k) ? 'igra' : 'off')); gM.selectAll('circle.mark').attr('class', m => 'mark ' + (p.k.has(m.d.k) ? 'igra' : 'off'));
   gM.selectAll('circle.hit').style('display', m => p.k.has(m.d.k) ? null : 'none');
   $('cm-zgoraj').classList.add('on'); $('cm-spodaj').classList.add('on');
-  narisiCm(`Si v državi <b>${PO_K.get(u.z).sl}</b>. Dotakni se sosednje države proti cilju.`); fit(obmocje());
+  narisiCm(`Začneš v državi <b>${ime(u.z)}</b>. Preberi pravila in načrtaj pot.`); fit(obmocje());
 }
+const vej = t => (t.startsWith('z ') ? ' ' : ', ') + t;   // »državo z glavnim mestom …«, a »državo, v kateri …«
 const zast = k => `<img src="${zastava(k)}" alt="">`;
+const skrijZastave = () => !cm.konec && cm.u.prepovedi.some(id => UGANKE.POD.get(id).zastava);   // pri pravilu o zastavah jih igra ne pokaže zastonj
 function narisiCm(t, vrsta = '') {
-  const o = $('cm-odziv'); $('cm-smer').innerHTML = `<span>${zast(cm.z)}${PO_K.get(cm.z).sl}</span> <span>→</span> <span>${zast(cm.c)}${PO_K.get(cm.c).sl}</span>`;
+  const o = $('cm-odziv'), u = cm.u, x = cm.izid, znak = (e, ok) => x ? `<li class="${ok ? 'ok' : 'ne'}"><i>${ok ? '✓' : '✕'}</i>` : `<li><i>${e}</i>`, zz = k => skrijZastave() ? '' : zast(k);
+  $('cm-smer').innerHTML = `<span>${zz(u.z)}${ime(u.z)}</span> <span>→</span> ${u.ciljNamig && !cm.konec ? `<span class="skrit">🏁 država${vej(u.ciljNamig)}</span>` : `<span>${zz(u.c)}${ime(u.c)}</span>`}`;
+  $('cm-pravila').innerHTML = `${znak('📏', x && x.dolzina)}<span>Prečkaj <b>${u.natanko ? 'natanko' : 'največ'} ${mejT(u.n)}</b>.</span></li>`
+    + u.prepovedi.map((id, i) => { const q = UGANKE.POD.get(id); return `${znak(q.e, x && x.prepovedi[i])}<span>${q.t}</span></li>`; }).join('')
+    + u.postanki.map((q, i) => `${znak('📍', x && x.postanki[i])}<span>Obišči državo${vej(q.t)}${/«$/.test(q.t) ? '' : '.'}</span></li>`).join('') + (x && !x.cilj ? '<li class="ne"><i>✕</i><span>Zadnja država v načrtu ni cilj.</span></li>' : '');
   o.className = 'cm-odziv ' + vrsta; if (t) o.innerHTML = t;
-  const n = cm.pot.length - 1; $('cm-sled').innerHTML = `<i>Najkrajša pot: ${cm.min} ${sklon(cm.min, 'meja', 'meji', 'meje', 'mej')} ·</i> prečkane: ${n}`;
-  $('cm-nazaj').disabled = n === 0; $('cm-nazaj').style.opacity = n ? '' : .5; razredi(); crtaCm();
+  const n = cm.pot.length - 1; $('cm-sled').innerHTML = `Načrt: ${mejB(n)}<i>· ${u.natanko ? 'natanko' : 'največ'} ${u.n} ·</i><span aria-label="Preostali poskusi: ${POSKUSOV - cm.poskus}">${'🧳'.repeat(POSKUSOV - cm.poskus)}</span>`;
+  $('cm-nazaj').disabled = n === 0; $('cm-pojdi').disabled = n === 0; $('cm-vpr').disabled = cm.vpr === 0; $('cm-vpr').textContent = `❓ Vprašaj (${cm.vpr})`; $('cm-vpr').setAttribute('aria-pressed', cm.sprasuje);
+  razredi(); crtaCm();
 }
 function crtaCm() {
   gCm.selectAll('*').remove(); if (!cm) return; const t = k => { const s = sidroDrzave(PO_K.get(k), cm.p.id); return T.apply([s.x, s.y]); };
   if (cm.pot.length > 1) gCm.append('path').attr('class', 'cm-crta').attr('d', 'M' + cm.pot.map(t).join('L'));
-  const im = new Set([...cm.pot, cm.c, ...(cm.sij || []), ...(cm.prava || [])]); const zas = []; im.forEach(k => { const [x, y] = t(k), ime = PO_K.get(k).sl, w = ime.length * 7.4 / 2;   // imeni sosednjih malih držav se ne smeta prekriti
-    const dy = [0, 17, -17, 32, -32].find(o => !zas.some(z => Math.abs(z.x - x) < z.w + w && Math.abs(z.y - y - o) < 15)) ?? 0; zas.push({ x, y: y + dy, w }); gCm.append('text').attr('class', 'cm-ime').attr('x', x).attr('y', y + dy + 4).text(k === cm.c ? '🏁 ' + ime : ime); });
+  const im = new Set([...cm.pot, ...(ciljViden() ? [cm.u.c] : []), ...cm.znane]); const zas = []; im.forEach(k => { const [x, y] = t(k), i = cm.pot.indexOf(k), ozko = W < 620 && i > 0 && i < cm.pot.length - 1 && !cm.znane.has(k), n = ozko ? String(i) : (k === cm.u.c && ciljViden() ? '🏁 ' : i > 0 ? i + '. ' : '') + ime(k), w = n.length * 7.4 / 2;   // imeni sosednjih malih držav se ne smeta prekriti
+    const dy = [0, 17, -17, 32, -32].find(o => !zas.some(z => Math.abs(z.x - x) < z.w + w && Math.abs(z.y - y - o) < 15)) ?? 0; zas.push({ x, y: y + dy, w }); gCm.append('text').attr('class', 'cm-ime').attr('x', x).attr('y', y + dy + 4).text(n); });
+  if (cm.kje !== undefined) { const [x, y] = t(cm.pot[cm.kje]); gCm.append('text').attr('class', 'cm-vozi').attr('x', x).attr('y', y - 12).text(VOZILA[izbrano()][1]); }
 }
-zoom.on('zoom.cm', () => { if (cm) crtaCm(); });
-const mejita = (a, b) => `${PO_K.get(a).sl} in ${PO_K.get(b).sl} nista sosedi.`;
-function klikCm(e, d) {
-  if (!d || cm.konec) { if (d) pokaziObl(e.clientX, e.clientY, opis(d), 1300); return; }
-  const tu = cm.pot.at(-1), k = d.k; if (k === tu) return narisiCm(`Tu si zdaj: <b>${d.sl}</b>. Izberi sosednjo državo.`);
-  if (!cm.p.k.has(k)) return pokaziObl(e.clientX, e.clientY, opis(d) + ' · ni na tej poti', 1300);
-  cm.sij = null;
-  if (!M.get(tu).has(k)) {
-    if (posebna(tu, k)) return narisiCm(`Meja med državama ${PO_K.get(tu).sl} in ${d.sl} je tako kratka, da je na zemljevidu ne vidimo. Izberi drugo pot.`);
-    cm.napak++; ZVOK.narobe(); sel(k).forEach(s => { s.classed('blisk', true); setTimeout(() => s.classed('blisk', false), 700); });
-    return narisiCm('✕ ' + mejita(tu, k) + ' Poišči državo, ki se dotika tvoje.', 'ne');
-  }
-  const m = kljucMeje(tu, k), nova = !S.cm.meje[m]; if (nova) { S.cm.meje[m] = 1; cm.nove.push(m); shrani(); plavajoce(e.clientX, e.clientY, 'Nova meja!'); }
-  cm.pot.push(k); ZVOK.prav();
-  if (k === cm.c) return ciljCm();
-  const r = razdalje(cm.c, cm.p), bl = r.get(k), pr = r.get(tu);
-  narisiCm(`✓ Zdaj si v državi <b>${d.sl}</b>. ${bl < pr ? 'Bližje cilju si!' : bl === pr ? 'Do cilja je še enako daleč.' : 'Od cilja se oddaljuješ.'}`, bl < pr ? 'ok' : '');
-}
-$('cm-nazaj').onclick = () => { if (!cm || cm.konec || cm.pot.length < 2) return; klikZvok(); cm.pot.pop(); cm.sij = null; narisiCm(`Vrnil/a si se. Si v državi <b>${PO_K.get(cm.pot.at(-1)).sl}</b>.`); };
-$('cm-namig').onclick = () => {
-  if (!cm || cm.konec) return; klikZvok(); const tu = cm.pot.at(-1); if (!cm.sij) cm.namigov++;
-  cm.sij = sosedi(tu, cm.p); const n = cm.sij.length; narisiCm(`💡 ${PO_K.get(tu).sl}: ${n === 1 ? 'sosednja država je ena' : `rumeno ${n === 2 ? 'sta označeni sosednji državi' : n < 5 ? `so označene ${n} sosednje države` : `je označenih ${n} sosednjih držav`}`}. Katera vodi proti cilju?`);
+/* zemljevid naj se vidi med pravili zgoraj in gumbi spodaj */
+const fitPrej = fit; fit = function (o, cas = 750) {
+  if (!cm) return fitPrej(o, cas); const [[x0, y0], [x1, y1]] = obmMeje(o), top = $('cm-zgoraj').getBoundingClientRect().bottom + 8, dno = H - $('cm-spodaj').getBoundingClientRect().top + 8;
+  const k = Math.min(60, Math.max(1, Math.min((W - 24) / (x1 - x0), (H - top - dno) / (y1 - y0)))); svg.transition().duration(cas).call(zoom.transform, d3.zoomIdentity.translate(W / 2, top + (H - top - dno) / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2));
 };
-function ciljCm() {
-  cm.konec = true; const x = cm, n = x.pot.length - 1, vec = n - x.min + x.napak + x.namigov, zv = vec === 0 ? 3 : vec <= 2 ? 2 : 1;
-  if (n > x.min) x.prava = najkrajsa(x.z, x.c, x.p); narisiCm('🏁 Na cilju!', 'ok');
-  if (x.dan) { S.cm.dni[x.dan] = Math.max(zv, S.cm.dni[x.dan] || 0); Object.keys(S.cm.dni).sort().slice(0, -60).forEach(k => delete S.cm.dni[k]); }
-  const kl = x.p.id.slice(3) + x.st.i; if (!x.dan && zv === 3) S.cm.zv[kl] = (S.cm.zv[kl] || 0) + 1; shrani();
-  const vz = preveriVozilo(), z = dniZapored(), kje = PO_K.get(x.c), dej = typeof ZANIMIVOSTI !== 'undefined' && ZANIMIVOSTI[x.c] || '';
-  const razlaga = zv === 3 ? 'Najkrajša pot, brez napake in brez namiga!' : [n > x.min ? `${n - x.min} ${sklon(n - x.min, 'meja', 'meji', 'meje', 'mej')} več od najkrajše poti` : 'pot je bila najkrajša', x.napak ? `${x.napak} ${sklon(x.napak, 'napaka', 'napaki', 'napake', 'napak')}` : '', x.namigov ? `${x.namigov} ${sklon(x.namigov, 'namig', 'namiga', 'namigi', 'namigov')}` : ''].filter(Boolean).join(' · ');
-  if (window.POPOTNIK_OBLAK) window.POPOTNIK_OBLAK();
-  setTimeout(() => {
-    if (cm !== x) return; ZVOK.konec(); if (zv === 3) konfeti(); ['cm-zgoraj', 'cm-spodaj'].forEach(id => $(id).classList.remove('on'));
-    okno(x.dan ? 'ČEZ MEJE · DANAŠNJA POT' : `ČEZ MEJE · ${x.p.ime.toUpperCase()}`, `Cilj: ${kje.sl}`, `<div class="cm-zv" role="img" aria-label="${zv} od 3 zvezdic">${'⭐'.repeat(zv)}<span>${'⭐'.repeat(3 - zv)}</span></div><p style="margin:8px 0;font-weight:800;line-height:1.35">${razlaga}</p>${vz}
-      ${x.nove.length ? `<p class="pr-novi">🧭 ${x.nove.length} ${sklon(x.nove.length, 'nova meja', 'novi meji', 'nove meje', 'novih mej')} v zbirki!</p>` : ''}${x.dan && z > 1 ? `<p style="margin:4px 0;font-weight:900">🔥 Današnjo pot rešuješ že ${z} ${sklon(z, 'dan', 'dneva', 'dnevi', 'dni')} zapored!</p>` : ''}
-      <p style="margin:8px 0;line-height:1.5;font-weight:700"><b>Tvoja pot:</b> ${x.pot.map(k => PO_K.get(k).sl).join(' → ')}${x.prava ? `<br><b>Najkrajša pot:</b> ${x.prava.map(k => PO_K.get(k).sl).join(' → ')}` : ''}</p>
-      <div class="nasvet">${zast(x.c).replace('alt=""', 'alt="" style="height:26px;border:2px solid var(--ink);border-radius:4px"')}<span><b>Ali veš?</b> ${dej}</span></div><p style="margin:8px 0 0;color:var(--muted);font-weight:800">${doNaslednjegaVozila()}</p>
-      <div class="gumbi"><button class="velik trd" data-se>${x.dan ? 'Izberi svojo pot' : 'Nova pot'}</button>${zv < 3 ? '<button class="tih trd" data-znova>Še enkrat ista</button>' : ''}<button class="tih trd" data-meni>Potni list</button></div>`);
-    $('cm-telo').onclick = e => { if (e.target.closest('[data-se]')) { klikZvok(); if (x.dan) { pocistiCm(); izbira(); } else zacniCm(x.p, x.st, false); } else if (e.target.closest('[data-znova]')) { klikZvok(); istaPot(x); } else if (e.target.closest('[data-meni]')) meni(); };
-  }, x.prava ? 2200 : 900);
+zoom.on('zoom.cm', () => { if (cm) crtaCm(); });
+function odgovorO(k) {   // kartica države: dejstva, sklep naredi otrok sam
+  const d = PO_K.get(k), vr = cm.u.prepovedi.map(id => UGANKE.POD.get(id).d).filter(Boolean).map(f => f(k)), n = cm.u.postanki.some(q => q.k === k) ? '📍 To je država iz namiga.' : cm.u.ciljNamig && cm.u.c === k ? '🏁 To je cilj.' : '';
+  return `❓ ${zast(k)}<b>${d.sl}</b> · glavno mesto: ${d.p}${vr.length ? ' · ' + [...new Set(vr)].join(' · ') : ''}${n ? `<br><b>${n}</b>` : ''}`;
 }
-function istaPot(x) { zacniCm(x.p, x.st, !!x.dan); if (!x.dan) { cm.z = x.z; cm.c = x.c; cm.min = x.min; cm.pot = [x.z]; S.cm.zadnja = x.z + x.c; } narisiCm(`Si v državi <b>${PO_K.get(cm.z).sl}</b>. Poskusi najti krajšo pot brez napake.`); }
+function klikCm(e, d) {
+  if (!d) return; if (cm.konec) return pokaziObl(e.clientX, e.clientY, opis(d), 1300);
+  const tu = cm.pot.at(-1), k = d.k;
+  if (!cm.p.k.has(k)) return pokaziObl(e.clientX, e.clientY, d.sl + ' · ni na tem zemljevidu poti', 1300);
+  if (cm.sprasuje) { cm.sprasuje = false; if (!cm.znane.has(k)) { cm.vpr--; cm.znane.add(k); if (cm.dan) { S.cm.dan.vpr = cm.vpr; shrani(); } } klikZvok(); return narisiCm(odgovorO(k)); }
+  if (k === tu) return narisiCm(`<b>${d.sl}</b> je zadnja država v tvojem načrtu.`);
+  if (cm.pot.includes(k)) return narisiCm(`<b>${d.sl}</b> je že v načrtu. Vsako državo lahko obiščeš samo enkrat.`);
+  if (!M.get(tu).has(k)) return narisiCm(posebna(tu, k) ? 'Ta meja je tako kratka, da je na zemljevidu ne vidimo. Izberi drugo pot.' : `Ta država se ne dotika države ${ime(tu)}. Izberi njeno sosedo.`);
+  if (cm.pot.length > cm.u.n) return narisiCm(`Načrt že ima ${mejT(cm.u.n)}, več jih ne smeš prečkati. Popravi ga z gumbom Nazaj.`);
+  cm.izid = null; cm.pot.push(k); klikZvok(); narisiCm(`Dodano: <b>${d.sl}</b>.`);
+}
+$('cm-nazaj').onclick = () => { if (!cm || cm.konec || cm.pot.length < 2) return; klikZvok(); const k = cm.pot.pop(); cm.izid = null; narisiCm(`Iz načrta je izbrisana država <b>${ime(k)}</b>.`); };
+$('cm-vpr').onclick = () => { if (!cm || cm.konec || !cm.vpr) return; klikZvok(); cm.sprasuje = !cm.sprasuje; narisiCm(cm.sprasuje ? '❓ Dotakni se države, o kateri želiš izvedeti več.' : 'Vprašanje si prihranil/a.'); };
+$('cm-pojdi').onclick = () => preveriNacrt();
+function preveriNacrt() {
+  if (!cm || cm.konec || cm.pot.length < 2) return; if (cm.izid) return narisiCm('Načrt je še enak kot prej. Najprej ga popravi.', 'ne'); const x = UGANKE.preveri(cm.u, cm.pot); cm.sprasuje = false;
+  if (x.prav) return ciljCm(true);
+  cm.poskus++; cm.izid = x; if (cm.dan) { S.cm.dan.poskus = cm.poskus; shrani(); } ZVOK.narobe();
+  if (cm.poskus >= POSKUSOV) return ciljCm(false);
+  const n = x.krive.length;
+  if (cm.poskus === 1) return narisiCm(`Ta načrt še ne drži. Poglej, kje je ✕, in ga popravi.${n ? ` Pravilo krši ${n} ${sklon(n, 'država', 'državi', 'države', 'držav')}.` : ''} Ostaneta ti še 2 poskusa.`, 'ne');
+  cm.krive = [...new Set([...cm.krive, ...x.krive])]; narisiCm(`${n ? 'Države, ki kršijo pravilo, so rdeče. ' : 'Poglej, kje je ✕. '}Še zadnji poskus, zato dobro premisli.`, 'ne');
+}
+function ciljCm(uspeh) {
+  const x = cm, u = x.u, zv = uspeh ? POSKUSOV - x.poskus : 0; x.konec = true; x.izid = uspeh ? UGANKE.preveri(u, x.pot) : null; x.krive = []; x.tvoja = x.pot; if (!uspeh) x.pot = u.resitev;
+  if (uspeh) {
+    x.pot.forEach((k, i) => { if (!i) return; const m = kljucMeje(x.pot[i - 1], k); if (!S.cm.meje[m]) { S.cm.meje[m] = 1; x.nove.push(m); } });
+    if (x.dan) { S.cm.dni[x.dan] = Math.max(zv, S.cm.dni[x.dan] || 0); Object.keys(S.cm.dni).sort().slice(0, -60).forEach(k => delete S.cm.dni[k]); }
+    else { const R = S.cm.res = S.cm.res || {}, kl = x.p.id.slice(3) + x.st.i, r = R[kl] || [0, 0]; R[kl] = [r[0] + 1, r[1] + (zv === 3 ? 1 : 0)]; }
+  }
+  if (x.dan) S.cm.dan.konec = 1; shrani(); if (window.POPOTNIK_OBLAK) window.POPOTNIK_OBLAK();
+  x.kje = 0; narisiCm(uspeh ? '🏁 Načrt drži! Srečno pot!' : 'Zdaj pa poglej, kje je šla prava pot.', uspeh ? 'ok' : '');
+  const korak = () => { if (cm !== x) return; if (x.kje < x.pot.length - 1) { x.kje++; if (uspeh) ton(420 + x.kje * 60, 0, .09, .05, 'sine'); razredi(); crtaCm(); setTimeout(korak, uspeh ? 420 : 700); } else setTimeout(() => konecCm(x, uspeh, zv), 700); };
+  setTimeout(korak, 700);
+}
+function konecCm(x, uspeh, zv) {
+  if (cm !== x) return; const u = x.u, z = dniZapored(), dej = ZANIMIVOSTI[u.c] || '', vz = uspeh ? preveriVozilo() : '';
+  if (uspeh) { ZVOK.konec(); if (zv === 3) konfeti(); } ['cm-zgoraj', 'cm-spodaj'].forEach(id => $(id).classList.remove('on'));
+  const vrsta = p => p.map(ime).join(' → '), kr = u.past.slice(1, -1).map(k => [k, UGANKE.krsi(u, k)]).filter(a => a[1].length);
+  const isk = [...u.postanki.map(q => `📍 <b>${ime(q.k)}</b> je država${vej(q.t)}${/«$/.test(q.t) ? '' : '.'}`), ...(u.ciljNamig ? [`🏁 <b>${ime(u.c)}</b> je država${vej(u.ciljNamig)}${/«$/.test(u.ciljNamig) ? '' : '.'}`] : [])];
+  okno(x.dan ? 'ČEZ MEJE · DANAŠNJA UGANKA' : `ČEZ MEJE · ${x.p.ime.toUpperCase()} · ${x.st.ime.toUpperCase()}`, uspeh ? (zv === 3 ? 'Mojstrski načrt!' : 'Uganka je rešena!') : 'Tokrat ni šlo', `<div class="cm-zv" role="img" aria-label="${zv} od 3 zvezdic">${'⭐'.repeat(zv)}<span>${'⭐'.repeat(3 - zv)}</span></div>
+    <p style="margin:8px 0;font-weight:800;line-height:1.35">${zv === 3 ? 'Rešeno v prvem poskusu!' : zv === 2 ? 'Rešeno v drugem poskusu.' : zv === 1 ? 'Rešeno v tretjem poskusu.' : 'Ta je bila trda. Poglej razlago in poskusi z novo uganko.'}</p>${vz}
+    ${x.nove.length ? `<p class="pr-novi">🧭 ${x.nove.length} ${sklon(x.nove.length, 'nova meja', 'novi meji', 'nove meje', 'novih mej')} v zbirki!</p>` : ''}${x.dan && uspeh && z > 1 ? `<p style="margin:4px 0;font-weight:900">🔥 Današnjo uganko rešuješ že ${z} ${sklon(z, 'dan', 'dneva', 'dnevi', 'dni')} zapored!</p>` : ''}
+    <div class="cm-razlaga"><p><b>${uspeh ? 'Tvoja pot' : u.stResitev > 1 ? 'Ena od pravih poti' : 'Prava pot'}:</b> ${vrsta(x.pot)}</p>${isk.map(t => `<p>${t}</p>`).join('')}
+      <p>🪤 <b>Past:</b> ${vrsta(u.past)}. To je krajša pot, vendar ni dovoljena: ${kr.map(([k, q]) => `${ime(k)} (${q.map(r => r.z(k)).join(', ')})`).join(', ')}.</p></div>
+    ${dej ? `<div class="nasvet">${zast(u.c).replace('alt=""', 'alt="" style="height:26px;border:2px solid var(--ink);border-radius:4px"')}<span><b>Ali veš?</b> ${dej}</span></div>` : ''}<p style="margin:8px 0 0;color:var(--muted);font-weight:800">${doNaslednjegaVozila()}</p>
+    <div class="gumbi"><button class="velik trd" data-se>${x.dan ? 'Izberi uganko' : 'Nova uganka'}</button>${x.dan ? '' : '<button class="tih trd" data-izb>Druga stopnja</button>'}<button class="tih trd" data-meni>Potni list</button></div>`);
+  $('cm-telo').onclick = e => { const se = e.target.closest('[data-se]'); if (e.target.closest('[data-izb]') || se && x.dan) { klikZvok(); pocistiCm(); izbira(); } else if (se) { klikZvok(); zacniCm(x.p, x.st, false); } else if (e.target.closest('[data-meni]')) meni(); };
+}
 
 /* ============ vezava na igro ============ */
 const klikPrej = klik; klik = function (e, d, f) { return cm ? klikCm(e, d) : klikPrej(e, d, f); };
@@ -253,5 +274,5 @@ window.POPOTNIK_OBLAK = async function () {
 };
 window.POPOTNIK_OBLAK();
 narisiVozilo();
-window.POPOTNIK = { M, POD, STOPNJE, razdalje, najkrajsa, izberiPot, dnevna, vsehMej, odkritij, vozilo, VOZILA, cm: () => cm, zacniCm, klikCm, S: () => S };
+window.POPOTNIK = { M, POD, STOPNJE, dnevna, preveriNacrt: () => preveriNacrt(), vsehMej, odkritij, vozilo, VOZILA, cm: () => cm, zacniCm, klikCm, S: () => S };
 }

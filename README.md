@@ -217,9 +217,10 @@ npx serve -l 3456 .
 Nato odpri `http://localhost:3456/zastave.html`.
 
 **Popotnik (`js/zemljevid-popotnik.js`; Claudio, 29. 12. 2026): zaenkrat SAMO pik5** (`POPOTNIK_ZA_VSE = false` na koncu `zemljevid-igra.html`; `true` = za vse).
-- **Čez meje**: od začetka do cilja samo po sosednjih državah. Današnja pot vedno iz Slovenije (cilj po datumu, brez ponavljanja, dokler niso na vrsti vsi),
-  »Izberi svojo pot«: Evropa, Azija, Afrika, Amerika × Kratka (2–3 meje), Srednja (4–5), Dolga (6+). 3 zvezdice = najkrajša pot brez napake in namiga.
-  Sosede se izračunajo iz zemljevida; posebni primeri (npr. Bocvana–Zambija) niso napaka, le ne štejejo.
+- **Čez meje** (predelano 30. 12. 2026, težja različica): uganka z načrtovanjem. Otrok vnaprej načrta celo pot po sosednjih državah, ki mora držati vsa pravila
+  (prepovedi, postanki z namigi, število mej). Igra med načrtovanjem ne pove, ali je prav; 3 poskusi (⭐⭐⭐, ⭐⭐, ⭐), 3 vprašanja o državah. Stopnje: Zvito, Težko, Mojstrsko.
+  Uganke sproti ustvari `js/zemljevid-uganke.js`: vsaka ima 1 do 4 rešitve, najkrajša pot je vedno past, sporni podatki so izločeni. Preizkus: `node preveri-uganke.js 100`.
+  Današnja uganka je ista za vse (Evropa; pon. do pet. težka, sobota in nedelja mojstrska).
 - **Vozila** (superge … raketa): napredek po »odkritjih« = zelene države + žigi Skrivnostne države + prečkane meje.
 - **Utrjevanje** (`UTRDI`): v krog z 10+ državami prideta največ 2 zeleni, ki ju otrok ni videl 3 dni.
 - Shranjevanje v račun: `supabase_zemljevid_popotnik.sql` v repozitoriju `sola` (zapora na strežniku: tabela `sola_novosti`; odprtje:
