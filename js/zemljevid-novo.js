@@ -24,6 +24,7 @@ if (ucenec) {
   S = moj;
   S.st = S.st || {}; S.rek = S.rek || {}; S.izbor = S.izbor || {}; S.tek = S.tek || {}; S.tekKonc = S.tekKonc || [];
   izbObm = S.izbor.obm || 'Evropa'; izbNac = S.izbor.nac || 'ime'; izbDol = S.izbor.dol ?? 10; tekObm = S.tekObm || 'Evropa';
+  GL.on = S.glasba ?? true; glasbaGumb();   // izbira ♫ velja za račun; stran jo je prebrala še iz skupne shrambe
 }
 S.skr = S.skr || {};   // stara igra Skrivnostna država (toplo–hladno, do 27. 12. 2026): { 'YYYY-MM-DD': število poskusov }; samo še hranimo, igra jih ne rabi
 

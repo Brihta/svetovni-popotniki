@@ -101,7 +101,7 @@ tekKoncaj = async function () {
   pokaziCilj(cas, n);
   $('tk-lest').innerHTML = `<div class="prazno">Kratka dirka je za ogrevanje. Za lestvico izberi vse države (${tekN(t.obm)}).</div>`;
   fit(obmocje(t.obm));
-  setTimeout(() => { if (tek !== t) return; $('tek-konec').classList.add('on'); ZVOK.konec(); if (prej == null || cas < prej) konfeti(); }, 500);
+  setTimeout(() => { if (tek !== t) return; $('tek-konec').classList.add('on'); ZVOK.konec(); tekGlasba('meni', 1100); if (prej == null || cas < prej) konfeti(); }, 500);
 };
 $('tk-vadi').onclick = () => {
   const z = tek && tek.zgr ? tek.zgr.slice() : [], o = tek && tek.obm; if (!z.length) return;

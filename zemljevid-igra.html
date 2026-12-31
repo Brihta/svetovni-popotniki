@@ -545,6 +545,7 @@
 <script src="js/topojson-client.min.js"></script>
 <script src="js/igra-podatki.js"></script>
 <script src="js/svet-50m.js"></script>
+<script src="js/zemljevid-glasba.js?v=1"></script>
 <script>
 'use strict';
 // Pod tem deležem držav, najdenih v prvo (v %), konec igre prijazno svetuje Raziskuj.
@@ -655,14 +656,18 @@ function glasbaZacni() {
     }, 30);
   } catch (e) {}
 }
-function glasbaUstavi() {
+function glasbaUstavi() { tekGlasba(null); glasbaUtihni(); }
+function glasbaUtihni() {
   if (!GL.timer) return;
   clearInterval(GL.timer); GL.timer = null;
   const o = GL.out; try { o.gain.cancelScheduledValues(AC.currentTime); o.gain.setValueAtTime(o.gain.value, AC.currentTime); o.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + .4); setTimeout(() => o.disconnect(), 600); } catch (e) {}
 }
 function glasbaGumb() { $('glasba').classList.toggle('izklop', !GL.on); }
 glasbaGumb();
-$('glasba').onclick = () => { GL.on = !GL.on; S.glasba = GL.on; shrani(); glasbaGumb(); if (GL.on && igra && !igra.konec) glasbaZacni(); else glasbaUstavi(); };
+$('glasba').onclick = () => { GL.on = !GL.on; S.glasba = GL.on; shrani(); glasbaGumb(); if (GL.on && igra && !igra.konec) glasbaZacni(); else glasbaUtihni(); if (typeof TGLASBA !== 'undefined') TGLASBA.osvezi(); };
+/* glasba tekmovanja je v js/zemljevid-glasba.js; če se datoteka ne naloži, tekmovanje dela brez nje */
+function tekGlasba(kaj, zamik) { if (typeof TGLASBA !== 'undefined') TGLASBA.nastavi(kaj, zamik); }
+if (typeof TGLASBA !== 'undefined') TGLASBA.pripravi({ ctx: () => AC = AC || new (window.AudioContext || window.webkitAudioContext)(), vklop: () => GL.on });
 $('zvok').textContent = tiho ? '🔇' : '🔊';
 $('zvok').onclick = () => { tiho = !tiho; S.tiho = tiho; shrani(); $('zvok').textContent = tiho ? '🔇' : '🔊'; if (!tiho) ZVOK.prav(); };
 
@@ -1251,7 +1256,7 @@ async function odpriTekMeni() {
   koncajRazisk(); tekPocisti(); glasbaUstavi(); igra = null; oblTrajen = false; skrijObl();
   ['zacetek', 'konec', 'tek-konec', 'vprasanje', 'stanje', 'napredek'].forEach(id => $(id).classList.remove('on'));
   $('k-nazaj').style.display = 'none'; $('nazaj-meni').style.display = 'none';
-  $('tek-meni').classList.add('on');
+  $('tek-meni').classList.add('on'); tekGlasba('meni');
   narisiTekMeni(); pobarvajTek(); fit(obmocje(tekObm));
   if (ucenec) { await naloziJaz(); if ($('tek-meni').classList.contains('on')) narisiTekMeni(); }
 }
@@ -1283,7 +1288,7 @@ function tekPocisti() {
 }
 function tekZacni() {
   if (tekObm === 'svet' && !pokalOdklenjen()) return;
-  tekPocisti(); glasbaUstavi(); dirka(true);
+  tekPocisti(); glasbaUstavi(); dirka(true); tekGlasba('odst');
   ['tek-meni', 'tek-konec', 'projektor'].forEach(id => $(id).classList.remove('on'));
   const vrsta = premesaj(IGRA_DRZAVE.filter(d => vObmocju(d, tekObm)));
   tek = { obm: tekObm, vrsta, i: 0, napakeTu: 0, napak: 0, zgresenih: 0, kazen: 0, pavza: 0, pavzaOd: null,
@@ -1302,7 +1307,7 @@ function tekZacni() {
     const el = document.createElement('div'); el.className = 'odstevanje'; el.textContent = txt;
     document.body.appendChild(el); setTimeout(() => el.remove(), 700);
     ton(i < 3 ? 520 : 880, 0, i < 3 ? .12 : .3, .12, 'triangle');
-    if (i === 3) { tek.zacetek = performance.now(); tek.zaklenjeno = false; tekVprasaj(); uraTeci(); glasbaZacni(); }
+    if (i === 3) { tek.zacetek = performance.now(); tek.zaklenjeno = false; tekVprasaj(); uraTeci(); tekGlasba('dirka'); }
   }, 150 + i * 750));
 }
 function tekVprasaj() {
@@ -1403,7 +1408,7 @@ async function tekKoncaj() {
   fit(obmocje(obm));
   setTimeout(() => {
     if (!tek || tek.obm !== obm) return;
-    $('tek-konec').classList.add('on'); ZVOK.konec();
+    $('tek-konec').classList.add('on'); ZVOK.konec(); tekGlasba('meni', 1100);
     if (prej == null || cas < prej) konfeti();
     if (!bilOdkl && pokalOdklenjen()) setTimeout(() => pasica('Svetovni pokal odklenjen! 🌍👑'), 700);
   }, 500);
@@ -1432,12 +1437,12 @@ async function narisiProjektor() {
 }
 function odpriProjektor(obm) {
   pObm = obm || tekObm; pRaz = null;
-  $('projektor').classList.add('on'); narisiProjektor();
+  $('projektor').classList.add('on'); narisiProjektor(); if (typeof TGLASBA !== 'undefined') TGLASBA.osvezi();
   clearInterval(pOsvezi); pOsvezi = setInterval(() => { if ($('projektor').classList.contains('on')) narisiProjektor(); else clearInterval(pOsvezi); }, 20000);
 }
 $('p-obm').onclick = e => { const b = e.target.closest('[data-o]'); if (b) { pObm = b.dataset.o; pRaz = null; narisiProjektor(); } };
 $('p-zav').onclick = e => { const b = e.target.closest('[data-r]'); if (b) { pRaz = b.dataset.r || null; narisiProjektor(); } };
-$('p-zapri').onclick = () => { $('projektor').classList.remove('on'); clearInterval(pOsvezi); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} };
+$('p-zapri').onclick = () => { $('projektor').classList.remove('on'); if (typeof TGLASBA !== 'undefined') TGLASBA.osvezi(); clearInterval(pOsvezi); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} };
 $('p-full').onclick = () => { const el = document.documentElement; try { (el.requestFullscreen || el.webkitRequestFullscreen).call(el); } catch (e) {} };
 $('t-projektor').onclick = () => odpriProjektor(tekObm);
 $('tk-projektor').onclick = () => odpriProjektor(tek ? tek.obm : tekObm);
@@ -1635,7 +1640,7 @@ const zazeni = () => nalozi().then(() => {
 }).catch(err => { $('nalaga').textContent = 'Zemljevida ni bilo mogoče naložiti.'; console.error(err); });
 if (NOVO_ZA_VSE || (ucenec && NOVO_VIDI.includes(String(ucenec.username).toLowerCase()))) {
   const nalozeno = src => new Promise(r => { const s = document.createElement('script'); s.src = src; s.onload = s.onerror = r; document.head.append(s); });
-  Promise.all([nalozeno('js/zemljevid-zanimivosti.js?v=2'), nalozeno('js/zemljevid-namigi.js?v=7'), nalozeno('js/zemljevid-namigi-svet.js?v=2')]).then(() => nalozeno('js/zemljevid-novo.js?v=14')).then(() => nalozeno('js/zemljevid-lupa.js?v=1')).then(() => nalozeno('js/zemljevid-dirka.js?v=2')).then(() => POPOTNIK_ZA_VSE || (ucenec && NOVO_VIDI.includes(String(ucenec.username).toLowerCase())) ? nalozeno('js/zemljevid-uganke.js?v=1').then(() => nalozeno('js/zemljevid-popotnik.js?v=2')) : 0).then(zazeni);
+  Promise.all([nalozeno('js/zemljevid-zanimivosti.js?v=2'), nalozeno('js/zemljevid-namigi.js?v=7'), nalozeno('js/zemljevid-namigi-svet.js?v=2')]).then(() => nalozeno('js/zemljevid-novo.js?v=15')).then(() => nalozeno('js/zemljevid-lupa.js?v=1')).then(() => nalozeno('js/zemljevid-dirka.js?v=3')).then(() => POPOTNIK_ZA_VSE || (ucenec && NOVO_VIDI.includes(String(ucenec.username).toLowerCase())) ? nalozeno('js/zemljevid-uganke.js?v=1').then(() => nalozeno('js/zemljevid-popotnik.js?v=2')) : 0).then(zazeni);
 } else zazeni();
 </script>
 </body>

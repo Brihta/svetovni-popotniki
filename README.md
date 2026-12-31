@@ -103,6 +103,9 @@ RPC `sola_zemljevid_shrani`, ki zavrne čas pod 0,4 s na državo in napačno št
   kazni na iPadu s 25 % (Azija) in 38 % (cel svet) na 1–2 %, na telefonu (cel svet) s 70 % na 11 %.
 - **Tekmovanje proti sebi** (`js/zemljevid-dirka.js`, 28. 12. 2026): senca lastnega rekorda na progi (`S.tekSled`), medalje za povprečen čas na državo (`MEDALJE`), **Kratka dirka** 10 držav
   brez lestvice (`S.tekKr`, na strežnik ne gre nič) in »Vadi zgrešene« na cilju. Pravila in lestvica velike tekme so nespremenjeni.
+- **Glasba tekmovanja** (`js/zemljevid-glasba.js`, 31. 12. 2026, Nino): živahna skladba na izbiri tekme in po cilju, bobni med odštevanjem, tih ritem med tekmo (vsakih 8 taktov druga
+  sestava). Vse je zloženo v Web Audio, brez zvočnih datotek. Stran kliče samo `tekGlasba('meni' | 'odst' | 'dirka' | null)`; ♫, skrit zavihek in prvi dotik ureja datoteka sama. Lestvica za projektor je
+  brez glasbe. Glasnost je v `GLASNOST`; izmerjeno nad 300 Hz (zvočnik tablice), povprečje: pravilen odgovor −31 dB, meni −32 dB, dirka −41 do −44 dB (stara glasba −53 dB). Glasba vadbe (`GL`) je nespremenjena.
 
 Majhne države imajo krogec, kadar so pri trenutni povečavi manjše od ~16 × 16 točk (`MIN_PLOSCINA`); ob povečavi krogec izgine.
 Pri prekrivajočih se krogcih velja najbližji prstu, zunanji rob krogca pa odstopi kopnemu sosednje države. Oceanija se pokaže
